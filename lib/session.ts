@@ -1,0 +1,41 @@
+// تعريف المستخدم والمحل بكوكي بسيطة. مفيش تسجيل دخول في النسخة الأولى.
+import { cookies } from "next/headers";
+import { newId, readDB, update } from "./db";
+import type { Gender } from "./types";
+
+const YEAR = 60 * 60 * 24 * 365;
+
+export async function getUserId(create = true): Promise<string | null> {
+  const jar = await cookies();
+  let uid = jar.get("uid")?.value ?? null;
+  if (!uid && create) {
+    uid = newId("user");
+    jar.set("uid", uid, { httpOnly: true, sameSite: "lax", maxAge: YEAR, path: "/" });
+  }
+  return uid;
+}
+
+export async function setUserId(uid: string) {
+  (await cookies()).set("uid", uid, { httpOnly: true, sameSite: "lax", maxAge: YEAR, path: "/" });
+}
+
+export function getGender(uid: string): Gender {
+  return readDB().profiles.find((p) => p.id === uid)?.gender ?? "unisex";
+}
+
+export function setGender(uid: string, gender: Gender) {
+  update((db) => {
+    const p = db.profiles.find((x) => x.id === uid);
+    if (p) p.gender = gender;
+    else db.profiles.push({ id: uid, gender, createdAt: new Date().toISOString() });
+  });
+}
+
+export async function getShopId(): Promise<string | null> {
+  const sid = (await cookies()).get("sid")?.value ?? null;
+  return sid && readDB().shops.some((s) => s.id === sid) ? sid : null;
+}
+
+export async function setShopId(sid: string) {
+  (await cookies()).set("sid", sid, { httpOnly: true, sameSite: "lax", maxAge: YEAR, path: "/" });
+}

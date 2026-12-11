@@ -1,0 +1,25 @@
+:root { --bg: #faf7f3; --card: #fff; --ink: #222; --muted: #6b6b6b; --accent: #7a3e48; --line: #e8e1d8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; font-size: 16px; line-height: 1.6; }
+main { max-width: 560px; margin: 0 auto; padding: 16px 16px 96px; }
+h1 { font-size: 22px; margin: 8px 0 16px; }
+h2 { font-size: 18px; margin: 20px 0 10px; }
+a { color: var(--accent); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+.btn { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 12px 16px; font-size: 16px; text-decoration: none; cursor: pointer; width: 100%; text-align: center; }
+.btn.secondary { background: #fff; color: var(--accent); border: 1px solid var(--accent); }
+.btn:disabled { opacity: .5; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.thumb { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #eee; display: block; }
+.muted { color: var(--muted); font-size: 14px; }
+.row { display: flex; gap: 8px; align-items: center; }
+label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
+input, select { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; background: #fff; font-family: inherit; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 8px 14px; border-radius: 20px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; font-size: 15px; }
+.chip.on { background: var(--accent); color: #fff; }
+.outfit { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.shopTag { background: #fff3d6; border: 1px solid #e6c229; border-radius: 10px; padding: 8px; font-size: 14px; margin-top: 8px; }
+.error { color: #b00020; font-size: 14px; }
+nav.bottom { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 10px 0 14px; }
+nav.bottom a { text-decoration: none; font-size: 15px; }

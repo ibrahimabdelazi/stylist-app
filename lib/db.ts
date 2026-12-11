@@ -1,0 +1,53 @@
+// تخزين بسيط في ملف JSON. كفاية للنسخة الأولى، ويتغير لقاعدة بيانات حقيقية بعدين.
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import type { Item, Shop, Gender } from "./types";
+
+export interface Profile { id: string; gender: Gender; createdAt: string }
+export interface UsageLog { at: string; kind: "classify" | "outfits"; costUsd: number; inputTokens: number; outputTokens: number; ms: number }
+export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[] }
+
+export const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data");
+export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
+const DB_FILE = () => path.join(DATA_DIR, "db.json");
+
+const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [] });
+
+export function readDB(): DB {
+  try { return { ...empty(), ...JSON.parse(fs.readFileSync(DB_FILE(), "utf8")) }; }
+  catch { return empty(); }
+}
+
+export function writeDB(db: DB) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const tmp = DB_FILE() + "." + process.pid + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
+  fs.renameSync(tmp, DB_FILE());
+}
+
+export function update<T>(fn: (db: DB) => T): T {
+  const db = readDB();
+  const r = fn(db);
+  writeDB(db);
+  return r;
+}
+
+export const newId = (prefix: string) => `${prefix}_${crypto.randomBytes(6).toString("hex")}`;
+
+const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg" };
+
+export function saveImage(buf: Buffer, mime: string): string {
+  const ext = EXT[mime];
+  if (!ext) throw new Error("نوع الصورة مش مدعوم");
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  const name = `${crypto.randomBytes(8).toString("hex")}.${ext}`;
+  fs.writeFileSync(path.join(UPLOAD_DIR, name), buf);
+  return name;
+}
+
+export function imagePath(name: string): string | null {
+  if (!/^[a-z0-9_-]+\.(jpg|png|webp|gif|svg)$/i.test(name)) return null;
+  const p = path.join(UPLOAD_DIR, name);
+  return fs.existsSync(p) ? p : null;
+}
