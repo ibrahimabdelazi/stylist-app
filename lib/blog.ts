@@ -108,6 +108,15 @@ export function getPosts(): Post[] {
     .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug));
 }
 
+const outbound = (p: Post) => new Set([...p.body.matchAll(/\]\(\/blog\/([a-z0-9-]+)/g)].map((m) => m[1]));
+
+/** مقالات قريبة من المقال ومش موجودة جوه نصه: نفس التصنيف الأول، وبعده اللي بينهم لينكات مشتركة. */
+export function relatedPosts(post: Post, count = 3): Post[] {
+  const mine = outbound(post);
+  const score = (p: Post) => { const theirs = outbound(p); return (p.tag === post.tag ? 3 : 0) + (theirs.has(post.slug) ? 2 : 0) + [...theirs].filter((s) => mine.has(s)).length; };
+  return getPosts().filter((p) => p.slug !== post.slug && !mine.has(p.slug)).map((p) => ({ p, s: score(p) })).sort((a, b) => b.s - a.s).slice(0, count).map(({ p }) => p);
+}
+
 export const getPost = (slug: string): Post | undefined => getPosts().find((p) => p.slug === slug);
 
 /** اللي محتاجه كارت المقال بس، من غير نص المقال. */

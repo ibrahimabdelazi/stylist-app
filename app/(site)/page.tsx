@@ -4,9 +4,13 @@ import DemoButton from "@/components/DemoButton";
 import HeroLooks from "@/components/HeroLooks";
 import PostCard from "@/components/PostCard";
 import { artUrl, LOOKS } from "@/lib/art";
-import { getPosts, summary } from "@/lib/blog";
+import { getPost, summary } from "@/lib/blog";
 import { sampleArt, sampleItems } from "@/lib/sample";
 import { absoluteUrl, jsonLd, SITE_NAME, SITE_NAME_AR } from "@/lib/site";
+
+// مقالات الصفحة الرئيسية: بتتغير مع الموسم
+const FEATURED = ["malabis-ramadan", "malabis-hodoor-alfarah", "tansiq-alwan-almalabis"];
+const GUIDES = [["malabis-aldawam", "لبس الدوام"], ["malabis-moqabalat-alamal", "مقابلات العمل"], ["malabis-alkhotoba", "الخطوبة"], ["malabis-aleid", "ملابس العيد"], ["lawn-altarha-maa-alfustan", "لون الطرحة مع الفستان"], ["tansiq-alabaya", "تنسيق العباية"], ["alwan-althawb-walshimagh", "الثوب والشماغ"], ["malabis-shatawiya-rijali", "شتوي رجالي"]];
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -43,7 +47,8 @@ export default function Home() {
       </div></section>
       <section className="wrap">
         <div className="sectionHead"><h2>من المدونة</h2><a href="/blog">كل المقالات</a></div>
-        <div className="three">{getPosts().slice(0, 3).map((p) => <PostCard key={p.slug} post={summary(p)} />)}</div>
+        <div className="three">{FEATURED.map((slug) => <PostCard key={slug} post={summary(getPost(slug)!)} />)}</div>
+        <nav className="chips guides" aria-label="أدلة التنسيق">{GUIDES.map(([slug, name]) => <a key={slug} className="chip" href={`/blog/${slug}`}>{name}</a>)}<a className="chip" href="/alwan">أداة تنسيق الألوان</a></nav>
       </section>
       <section className="wrap"><div className="feature shopCall"><div><h2>عندك محل لبس أو إكسسوارات؟</h2><p>منتجك يظهر للعميل وهو محتاجه عشان يكمّل طقمه. الاشتراك مجاني لفترة محدودة.</p></div><a className="btn secondary auto" href="/shops">سجّل محلك</a></div></section>
     </>

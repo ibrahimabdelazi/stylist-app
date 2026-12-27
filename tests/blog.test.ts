@@ -1,7 +1,7 @@
 // فحص المقالات والسيو: بيتشغل على كل ملف في content/blog، فأي مقال جديد بيتفحص لوحده.
 import fs from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getPosts, renderPost } from "../lib/blog";
+import { getPosts, relatedPosts, renderPost } from "../lib/blog";
 import { COLOR_GUIDE } from "../lib/colorguide";
 import { COLOR_FAMILIES, COLOR_HEX, pairScore } from "../lib/colors";
 import { isIndexable, siteUrl } from "../lib/site";
@@ -18,6 +18,16 @@ describe("المقالات", () => {
   it("العناوين والأوصاف مش مكررة", () => {
     expect(new Set(posts.map((p) => p.title)).size).toBe(posts.length);
     expect(new Set(posts.map((p) => p.description)).size).toBe(posts.length);
+  });
+
+  it("كل مقال فيه مقال تاني بيشاور عليه، والمقالات القريبة مش مكررة", () => {
+    const linked = new Set(posts.flatMap((p) => [...p.body.matchAll(/\]\(\/blog\/([a-z0-9-]+)/g)].map((m) => m[1])));
+    for (const p of posts) {
+      expect(linked.has(p.slug), p.slug).toBe(true);
+      const near = relatedPosts(p);
+      expect(new Set(near.map((r) => r.slug)).size).toBe(3);
+      for (const r of near) expect(r.slug !== p.slug && !p.body.includes(`/blog/${r.slug})`), r.slug).toBe(true);
+    }
   });
 
   for (const p of posts) {

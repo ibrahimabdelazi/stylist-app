@@ -34,6 +34,7 @@ export default function Shops() {
         <div className="say"><h2>سجّل محلك</h2><p>الاشتراك مجاني لفترة محدودة. ينفع محل في الشارع، أونلاين، أو الاتنين. لازم عنوان أو لينك.</p></div>
         <ShopForm />
       </section>
+      <section className="wrap"><p>عايز تعرف العملاء بيسألوا عن إيه؟ شوف <a href="/blog/tansiq-albleezer">أدلة تنسيق القطع زي البليزر</a> و<a href="/blog/lawn-alhitha-maa-albadla">لون الجزمة مع البدلة</a>، وصوّر منتجاتك بالألوان اللي بتتطلب معاها.</p></section>
     </>
   );
 }

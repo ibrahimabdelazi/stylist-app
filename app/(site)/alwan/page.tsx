@@ -34,8 +34,9 @@ export default function Colors() {
         <ul>
           <li>لونان واضحان يكفيان في الطقم، والثالث للحذاء أو الحقيبة. ويشرح <a href="/blog/tansiq-alwan-almalabis">دليل تنسيق ألوان الملابس</a> كيف توزع المساحات بينها.</li>
           <li>إذا كان اللونان غامقين، فأضف قطعة فاتحة قرب الوجه أو في الحذاء.</li>
-          <li>البنطلون هو أصعب قطعة في التبديل، فابدأ به. ولدينا أطقم جاهزة <a href="/blog/tansiq-albantalon-alkohli">للبنطلون الكحلي</a> و<a href="/blog/tansiq-albantalon-albeij">للبنطلون البيج</a> و<a href="/blog/tansiq-albantalon-alzaiti">للبنطلون الزيتي</a>.</li>
-          <li>للعباية ترتيب مختلف، لأن اللون الثاني يظهر في الطرحة والحذاء، وتجدين أمثلته في <a href="/blog/tansiq-alabaya">دليل تنسيق العباية</a>.</li>
+          <li>البنطلون هو أصعب قطعة في التبديل، فابدأ به. ولدينا أطقم جاهزة <a href="/blog/tansiq-albantalon-alkohli">للبنطلون الكحلي</a> و<a href="/blog/tansiq-albantalon-albeij">للبنطلون البيج</a> و<a href="/blog/tansiq-albantalon-alzaiti">للبنطلون الزيتي</a> و<a href="/blog/tansiq-albantalon-alaswad">الأسود</a> و<a href="/blog/tansiq-albantalon-alramadi">الرمادي</a> و<a href="/blog/tansiq-albantalon-albunni">البني</a> و<a href="/blog/tansiq-albantalon-alabyad">الأبيض</a> و<a href="/blog/tansiq-albantalon-aljamali-walnabiti">النبيتي</a>.</li>
+          <li>للعباية ترتيب مختلف، لأن اللون الثاني يظهر في الطرحة والحذاء، وتجدين أمثلته في <a href="/blog/tansiq-alabaya">دليل تنسيق العباية</a>. وللفساتين جدولان: <a href="/blog/lawn-altarha-maa-alfustan">لون الطرحة</a> و<a href="/blog/lawn-alhitha-maa-alfustan">لون الحذاء</a>.</li>
+          <li>اللون القريب من الوجه يتأثر ببشرتك، فقارن النتيجة مع <a href="/blog/alwan-almalabis-hasab-albashra">الألوان المناسبة لكل بشرة</a>.</li>
         </ul>
         <aside className="card">
           <h2>جرّب الألوان على ملابسك</h2>
