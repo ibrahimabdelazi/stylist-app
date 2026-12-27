@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Marked } from "marked";
+import { LOOKS, type ArtId } from "./art";
 import { COLOR_HEX } from "./colors";
 import { garmentShape } from "./svg";
 import { CATEGORY_AR, type Category } from "./types";
@@ -16,6 +17,8 @@ export interface Post {
   published: string; // YYYY-MM-DD
   updated: string;
   cover: string;
+  tag: string; // تصنيف قصير بيظهر على الكارت
+  look: ArtId[]; // الطقم المرسوم على الكارت، اسمه من LOOKS في lib/art.ts
   minutes: number;
   body: string; // Markdown
 }
@@ -81,6 +84,7 @@ function parse(slug: string, raw: string): Post {
     if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
   }
   for (const key of ["title", "description", "published"]) if (!meta[key]) throw new Error(`${slug}: ناقص ${key}`);
+  if (meta.look && !(meta.look in LOOKS)) throw new Error(`${slug}: طقم مش معروف "${meta.look}"`);
   const cover = `/blog/${slug}.png`;
   return {
     slug,
@@ -89,6 +93,8 @@ function parse(slug: string, raw: string): Post {
     published: meta.published,
     updated: meta.updated || meta.published,
     cover: fs.existsSync(path.join(process.cwd(), "public", cover)) ? cover : FALLBACK_COVER,
+    tag: meta.tag || "مقالات",
+    look: LOOKS[(meta.look || "workMen") as keyof typeof LOOKS],
     minutes: Math.max(1, Math.round(m[2].split(/\s+/).length / 200)),
     body: m[2],
   };
@@ -103,6 +109,9 @@ export function getPosts(): Post[] {
 }
 
 export const getPost = (slug: string): Post | undefined => getPosts().find((p) => p.slug === slug);
+
+/** اللي محتاجه كارت المقال بس، من غير نص المقال. */
+export const summary = ({ slug, title, description, tag, look }: Post) => ({ slug, title, description, tag, look });
 
 export const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso));

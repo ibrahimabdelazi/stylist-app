@@ -21,11 +21,11 @@ export const LEVELS: Array<{ id: Level; name: string; min: number; max: number }
   { id: "formal", name: "رسمي", min: 4, max: 5 },
 ];
 
-export interface Filter { level: Level; color: string | null }
+export interface Filter { level: Level; color: string | null; idle?: boolean } // idle: ملبستوش من شهر
 
-export function filterItems(items: Item[], { level, color }: Filter): Item[] {
+export function filterItems<T extends Item & { idle?: boolean }>(items: T[], { level, color, idle }: Filter): T[] {
   const l = LEVELS.find((x) => x.id === level)!;
-  return items.filter((i) => i.formality >= l.min && i.formality <= l.max && (!color || i.color === color));
+  return items.filter((i) => i.formality >= l.min && i.formality <= l.max && (!color || i.color === color) && (!idle || i.idle));
 }
 
 /** الأقسام اللي فيها قطع بس، وكل قطعة في قسم واحد. */

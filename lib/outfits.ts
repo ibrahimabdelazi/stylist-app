@@ -94,6 +94,21 @@ export function swapOptions(parts: Item[], pieceId: string, wardrobe: Item[], sh
     .map((o) => o.i);
 }
 
+/** 3 أطقم مختلفة على قطعة معينة من الدولاب. */
+export function buildAround(piece: Item, wardrobe: Item[], occ: Occasion, limit = 3): Outfit[] {
+  const chosen: Item[][] = [];
+  const seen = new Set<string>();
+  for (const { parts } of outfitsWith(piece, wardrobe, occ).sort((a, b) => b.score - a.score)) {
+    // الطقم يعتبر جديد لو فيه قطعة أساسية تانية غير القطعة نفسها
+    const base = parts.filter((p) => p.id !== piece.id && ["top", "bottom", "dress"].includes(p.category)).map((p) => p.id).join();
+    if (seen.has(base)) continue;
+    seen.add(base);
+    chosen.push(piece.category === "accessory" ? parts : withAccessory(parts, wardrobe.filter((i) => i.category === "accessory" && fitsOccasion(i, occ, true)), occ));
+    if (chosen.length === limit) break;
+  }
+  return chosen.map((parts) => ({ itemIds: parts.map((p) => p.id), shopItemIds: [], score: scoreOutfit(parts, occ), reason: templateReason(parts, occ) }));
+}
+
 export interface BuildResult {
   candidates: Outfit[]; // مرتبة من الأحسن، متنوعة
   gaps: string[]; // أنواع ناقصة من الدولاب للمناسبة دي

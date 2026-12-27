@@ -13,9 +13,10 @@ interface Props {
   onSubmit?: (d: Draft) => Promise<string | void>; // بدل الحفظ. بترجّع رسالة لو فيه غلط
   pickLabel?: string;
   submitLabel?: string;
+  preview?: (d: Draft) => React.ReactNode; // "كده هيظهر للعميل"
 }
 
-export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel = "صوّر قطعة جديدة", submitLabel = "حفظ" }: Props) {
+export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel = "صوّر قطعة جديدة", submitLabel = "حفظ", preview }: Props) {
   const [d, setD] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(""); const [err, setErr] = useState(""); const [note, setNote] = useState("");
   const [cut, setCut] = useState<"" | "working" | { original: string; clean: string }>(""); // شيل الخلفية
@@ -82,7 +83,7 @@ export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel = "صو�
       )}
       {busy && <p className="muted">{busy}</p>}
       {note && <p className="muted">{note}</p>}
-      {err && <p className="error">{err}</p>}
+      {!d && err && <p className="error" role="alert">{err}</p>}
       {d && (
         <>
           <img className="thumb" style={{ width: 140 }} src={`/api/img/${d.image}`} alt="" />
@@ -93,16 +94,14 @@ export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel = "صو�
           <PieceFields value={d} onChange={set} />
           {shop && (
             <>
-              <label>السعر (جنيه)</label>
-              <input inputMode="numeric" value={d.price} onChange={(e) => set("price", e.target.value)} />
-              <label>المقاسات (افصل بفاصلة)</label>
-              <input value={d.sizes} onChange={(e) => set("sizes", e.target.value)} placeholder="M, L, XL" />
-              <label>لينك المنتج أونلاين (اختياري)</label>
-              <input dir="ltr" value={d.link} onChange={(e) => set("link", e.target.value)} placeholder="https://" />
-              <label>عنوان مختلف عن عنوان المحل (اختياري)</label>
-              <input value={d.address} onChange={(e) => set("address", e.target.value)} />
+              <label>السعر (جنيه)<input inputMode="numeric" value={d.price} onChange={(e) => set("price", e.target.value)} /></label>
+              <label>المقاسات (افصل بفاصلة)<input value={d.sizes} onChange={(e) => set("sizes", e.target.value)} placeholder="M, L, XL" /></label>
+              <label>لينك المنتج أونلاين (اختياري)<input dir="ltr" value={d.link} onChange={(e) => set("link", e.target.value)} placeholder="https://" /></label>
+              <label>عنوان مختلف عن عنوان المحل (اختياري)<input value={d.address} onChange={(e) => set("address", e.target.value)} /></label>
             </>
           )}
+          {preview?.(d)}
+          {err && <p className="error" role="alert">{err}</p>}
           <div className="row" style={{ marginTop: 14 }}>
             <button className="btn" onClick={save} disabled={!!busy}>{submitLabel}</button>
             <button className="btn secondary" onClick={close}>إلغاء</button>

@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { readDB, update, newId } from "@/lib/db";
 import { getUserId, getShopId } from "@/lib/session";
 import { parseItemFields } from "@/lib/validate";
+import { dayOf } from "@/lib/days";
+import { isIdle } from "@/lib/today";
 import type { Item } from "@/lib/types";
 
 export async function GET(req: Request) {
@@ -10,7 +12,9 @@ export async function GET(req: Request) {
   const owner = source === "shop" ? await getShopId() : await getUserId();
   if (!owner) return NextResponse.json({ items: [] });
   const items = readDB().items.filter((i) => i.source === source && i.owner === owner).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  return NextResponse.json({ items });
+  if (source === "shop") return NextResponse.json({ items });
+  const wears = readDB().wears.filter((w) => w.owner === owner), today = dayOf();
+  return NextResponse.json({ items: items.map((i) => ({ ...i, idle: isIdle(i, wears, today) })) });
 }
 
 export async function POST(req: Request) {
