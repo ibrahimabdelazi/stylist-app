@@ -5,9 +5,12 @@ import { getUserId } from "@/lib/session";
 import { parseItemFields, type ItemFields } from "@/lib/validate";
 import { readImage, type ImageType } from "@/lib/upload";
 import { MAX_PIECES } from "@/lib/scan";
+import { DEMO_CLOSED, DEMO_USER } from "@/lib/sample";
 import type { Item } from "@/lib/types";
 
 export async function POST(req: Request) {
+  const owner = (await getUserId())!;
+  if (owner === DEMO_USER) return NextResponse.json({ error: DEMO_CLOSED }, { status: 403 });
   const form = await req.formData();
   let list: unknown;
   try { list = JSON.parse(String(form.get("items"))); } catch { list = null; }
@@ -21,7 +24,7 @@ export async function POST(req: Request) {
     if (typeof img === "string") return NextResponse.json({ error: `القطعة ${i + 1}: ${img}` }, { status: 400 });
     ready.push({ fields, ...img });
   }
-  const owner = (await getUserId())!, createdAt = new Date().toISOString();
+  const createdAt = new Date().toISOString();
   const items: Item[] = ready.map((r) => ({ ...r.fields, image: saveImage(r.buf, r.mime), id: newId("w"), owner, source: "wardrobe", createdAt }));
   update((db) => db.items.push(...items));
   return NextResponse.json({ items });

@@ -3,6 +3,8 @@
 import type { Item, Shop, Category, Gender } from "./types";
 
 export const DEMO_USER = "user_demo";
+// كل الزوار بيشوفوا نفس الدولاب التجريبي، فمحدش يضيف فيه حاجة من عنده
+export const DEMO_CLOSED = "ده دولاب تجريبي بيشوفه كل الناس، فمينفعش تضيف فيه. اعمل دولابك من صفحة النهارده.";
 export const DEMO_SHOP = "shop_demo";
 
 type Row = [string, Category, string, number, Gender];
