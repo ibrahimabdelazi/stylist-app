@@ -1,27 +1,21 @@
-"use client";
-import { useEffect, useState } from "react";
+import type { Metadata } from "next";
+import HomeStart from "@/components/HomeStart";
+import PostList from "@/components/PostList";
+import { getPosts } from "@/lib/blog";
+import { absoluteUrl, jsonLd, SITE_NAME, SITE_NAME_AR } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
-  const [me, setMe] = useState<{ demo: boolean; ai: boolean; gender: string } | null>(null);
-  useEffect(() => { fetch("/api/me").then((r) => r.json()).then(setMe); }, []);
-  const useDemo = async () => { await fetch("/api/me", { method: "POST", body: JSON.stringify({ demo: true }) }); location.href = "/style"; };
+  const org = { "@type": "Organization", "@id": absoluteUrl("/#org"), name: SITE_NAME, alternateName: SITE_NAME_AR, url: absoluteUrl("/"), logo: absoluteUrl("/icons/icon-512.png") };
+  const site = { "@type": "WebSite", name: SITE_NAME, alternateName: SITE_NAME_AR, url: absoluteUrl("/"), inLanguage: "ar", publisher: { "@id": org["@id"] } };
   return (
     <>
-      <h1>ستايليستك الشخصي بالذكاء الاصطناعي</h1>
-      <div className="card">
-        <p>صوّر قطع لبسك، اختار المناسبة، وخد 3 أطقم من دولابك. ولو ناقصك حاجة، نقولك تلاقيها فين.</p>
-        <a className="btn" href="/wardrobe">ابدأ بدولابك</a>
-      </div>
-      <div className="card">
-        <p className="muted">عايز تجرب الأول؟ فيه دولاب تجريبي فيه 20 قطعة ومحل تجريبي فيه 10 منتجات (بيانات مش حقيقية).</p>
-        <button className="btn secondary" onClick={useDemo}>جرّب الدولاب التجريبي</button>
-      </div>
-      <div className="card">
-        <p className="muted">عندك محل لبس أو إكسسوارات؟ ضيف منتجاتك مجانًا لفترة محدودة.</p>
-        <a className="btn secondary" href="/shop">سجّل محلك</a>
-      </div>
-      {me && !me.ai && <p className="muted">ملحوظة: التعرف التلقائي على الصور مش شغال دلوقتي. تقدر تدخل بيانات القطعة بإيدك.</p>}
-      {me?.demo && <p className="muted">إنت دلوقتي على الدولاب التجريبي.</p>}
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ "@context": "https://schema.org", "@graph": [org, site] })} />
+      <HomeStart />
+      <h2>من المدونة</h2>
+      <PostList posts={getPosts().slice(0, 3)} heading="h3" />
+      <a href="/blog">كل المقالات</a>
     </>
   );
 }
