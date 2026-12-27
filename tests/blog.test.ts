@@ -2,6 +2,8 @@
 import fs from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getPosts, renderPost } from "../lib/blog";
+import { COLOR_GUIDE } from "../lib/colorguide";
+import { COLOR_FAMILIES, COLOR_HEX, pairScore } from "../lib/colors";
 import { isIndexable, siteUrl } from "../lib/site";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
@@ -37,6 +39,21 @@ describe("المقالات", () => {
       for (const s of internal) { expect(slugs.has(s), s).toBe(true); expect(s).not.toBe(p.slug); }
     });
   }
+});
+
+describe("أداة الألوان", () => {
+  it("كل لون موجود مرة، وألوانه معروفة ومش متضاربة مع قواعد التطبيق", () => {
+    expect(COLOR_GUIDE.map((g) => g.color).sort()).toEqual(COLOR_FAMILIES.filter((c) => c !== "متعدد").sort());
+    expect(new Set(COLOR_GUIDE.map((g) => g.id)).size).toBe(COLOR_GUIDE.length);
+    for (const g of COLOR_GUIDE) {
+      expect(new Set(g.matches).size, g.color).toBe(g.matches.length);
+      for (const c of g.matches) expect(c !== g.color && c in COLOR_HEX && pairScore(g.color, c) > 0, `${g.color} + ${c}`).toBe(true);
+    }
+  });
+
+  it("المقالات بتفتح الأداة على لون موجود", () => {
+    for (const p of posts) for (const [, id] of p.body.matchAll(/\(\/alwan#(\w+)\)/g)) expect(COLOR_GUIDE.some((g) => g.id === id), id).toBe(true);
+  });
 });
 
 describe("الظهور في جوجل", () => {

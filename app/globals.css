@@ -220,7 +220,7 @@ h1.mid { font-size: 22px; line-height: 32px; margin: 0; }
 .verdict p { margin: 6px 0 0; font-size: 15px; line-height: 24px; }
 
 /* ستايلي */
-.palette { display: flex; height: 64px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--line); }
+div.palette { display: flex; height: 64px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--line); }
 .menu { margin-top: 20px; }
 .menu a { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
 .menu small { margin-inline-start: auto; }
@@ -354,3 +354,30 @@ main.site .pickRow h2 { font-size: 16px; line-height: 24px; margin-top: 14px; }
 body:has(> main.site) { min-height: 100dvh; display: flex; flex-direction: column; }
 body > main.site { flex: 1; width: 100%; }
 @media (min-width: 900px) { .homeTop img { visibility: hidden; height: 0; } }
+
+/* أداة تنسيق الألوان */
+.alwan { padding-block: 24px 64px; }
+.alwan .post { max-width: 860px; margin-top: 28px; }
+.matcher { display: grid; gap: 24px; margin-top: 20px; }
+.matcher > * { min-width: 0; margin: 0; }
+.matcher h2 { margin: 0 0 12px; font-size: 20px; }
+.matcher p { margin: 10px 0 0; }
+.colorGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.colorGrid button { display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; border: 2px solid transparent; border-radius: var(--radius-md); background: none; color: var(--ink); font: 400 14px/20px var(--font-sans); cursor: pointer; }
+.colorGrid button.on { border-color: var(--nile); background: var(--surface-raised); font-weight: 600; }
+.colorGrid i { width: 40px; height: 40px; border-radius: var(--radius-pill); border: 1px solid var(--line); }
+.matcher .postOutfit ul { justify-content: center; }
+.matcher .postOutfit li { max-width: 150px; }
+@media (min-width: 900px) { .matcher { grid-template-columns: 1fr 1fr; align-items: start; gap: 40px; } }
+@media (max-width: 599px) {
+  .colorGrid { grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .colorGrid button { padding: 6px 0; font-size: 13px; }
+  .colorGrid i { width: 32px; height: 32px; }
+  .alwan table, .alwan tbody, .alwan tr, .alwan tbody th, .alwan td { display: block; }
+  .alwan thead { display: none; }
+  .alwan tr { padding: 12px; border-bottom: 1px solid var(--line); }
+  .alwan tr:last-child { border-bottom: 0; }
+  .alwan tbody th, .alwan td { padding: 2px 0; border: 0; }
+  .alwan td:last-child { color: var(--ink-muted); }
+  .alwan td:last-child::before { content: "بحذر: "; font-weight: 600; }
+}
