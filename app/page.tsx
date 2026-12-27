@@ -7,7 +7,7 @@ export default function Home() {
   const useDemo = async () => { await fetch("/api/me", { method: "POST", body: JSON.stringify({ demo: true }) }); location.href = "/style"; };
   return (
     <>
-      <h1>ستايلست: نسّق لبسك حسب المناسبة</h1>
+      <h1>ستايليستك الشخصي بالذكاء الاصطناعي</h1>
       <div className="card">
         <p>صوّر قطع لبسك، اختار المناسبة، وخد 3 أطقم من دولابك. ولو ناقصك حاجة، نقولك تلاقيها فين.</p>
         <a className="btn" href="/wardrobe">ابدأ بدولابك</a>
