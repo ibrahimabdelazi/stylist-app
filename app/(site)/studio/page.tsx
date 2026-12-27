@@ -60,6 +60,7 @@ export default function Studio() {
         <div className="chips">{OCCASIONS.map((o) => <button key={o.id} className={`chip ${occ === o.id ? "on" : ""}`} aria-pressed={occ === o.id} onClick={() => fill(o.id)}>{o.name}</button>)}</div>
         <Board pieces={chosen.map(toPiece)} label={chosen.length ? undefined : "الطقم لسه فاضي"} />
         <div className="row studioEnd"><div><b>من المحلات: {total ? `${total} جنيه` : "ولا حاجة"}</b><div className="muted">والباقي من دولابك</div></div><button className="btn auto" disabled={!full} onClick={save}>احفظ الطقم</button></div>
+        <p className="muted">محتار في لون؟ <a href="/alwan">شوف إيه اللي يليق معاه</a>، أو اقرأ <a href="/blog/tansiq-alwan-almalabis">إزاي توزع الألوان في الطقم</a>.</p>
         <p className="muted" role="status">{note || (full ? "" : "الطقم محتاج قطعة فوق وقطعة تحت أو فستان، وجزمة.")}</p>
       </section>
     </div>
