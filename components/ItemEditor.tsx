@@ -1,8 +1,9 @@
 "use client";
 // فورم إضافة قطعة: صورة من الكاميرا، تعرّف تلقائي، وتأكيد البيانات
-import { useState } from "react";
+import { useRef, useState } from "react";
 import PieceFields, { type PieceValues } from "./PieceFields";
 import { toCanvas, toJpeg } from "@/lib/photo";
+import { removeBackground } from "@/lib/cutout";
 
 export interface Draft extends PieceValues { image: string; price?: string; sizes?: string; link?: string; address?: string }
 
@@ -17,19 +18,39 @@ interface Props {
 export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel = "صوّر قطعة جديدة", submitLabel = "حفظ" }: Props) {
   const [d, setD] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(""); const [err, setErr] = useState(""); const [note, setNote] = useState("");
+  const [cut, setCut] = useState<"" | "working" | { original: string; clean: string }>(""); // شيل الخلفية
+  const turn = useRef(0); // عشان نتيجة صورة قديمة متنزلش على صورة جديدة
   const set = (k: keyof Draft, v: string | number) => setD((x) => (x ? { ...x, [k]: v } : x));
+
+  const close = () => { turn.current++; setCut(""); setD(null); };
+
+  async function clean(photo: HTMLCanvasElement, original: string, mine: number) {
+    setCut("working");
+    const blob = await removeBackground(photo);
+    let image = "";
+    if (blob) {
+      const fd = new FormData(); fd.append("image", blob, "piece");
+      image = await fetch("/api/image", { method: "POST", body: fd }).then((r) => r.json()).then((r) => r.image ?? "", () => "");
+    }
+    if (mine !== turn.current) return;
+    if (image) set("image", image);
+    setCut(image ? { original, clean: image } : "");
+  }
 
   async function pick(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; if (!f) return;
     setErr(""); setNote(""); setBusy("بنرفع الصورة ونتعرف عليها...");
+    const mine = ++turn.current;
     try {
-      const fd = new FormData(); fd.append("image", await toJpeg(await toCanvas(f, 1024)), "photo.jpg");
+      const photo = await toCanvas(f, 1024);
+      const fd = new FormData(); fd.append("image", await toJpeg(photo), "photo.jpg");
       const r = await fetch("/api/classify", { method: "POST", body: fd }).then((r) => r.json());
       if (r.error) throw new Error(r.error);
       const g = r.guess;
       if (g && !g.isClothing) setNote("مش واضح إن دي قطعة لبس. اتأكد من البيانات.");
       else if (r.note) setNote(r.note);
       setD({ image: r.image, name: g?.name ?? "", category: g?.category ?? "top", color: g?.color ?? "أبيض", formality: g?.formality ?? 3, gender: g?.gender ?? "unisex", price: "", sizes: "", link: "", address: "" });
+      void clean(photo, r.image, mine);
     } catch (e) { setErr((e as Error).message); } finally { setBusy(""); e.target.value = ""; }
   }
 
@@ -42,13 +63,13 @@ export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel = "صو�
       const e = await onSubmit(d).catch(() => "حصلت مشكلة في الاتصال. جرّب تاني.");
       setBusy("");
       if (e) return setErr(e);
-      return setD(null);
+      return close();
     }
     setBusy("بنحفظ...");
     const r = await fetch("/api/items", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...d, source: shop ? "shop" : "wardrobe" }) }).then((r) => r.json());
     setBusy("");
     if (r.error) return setErr(r.error);
-    setD(null); onSaved?.();
+    close(); onSaved?.();
   }
 
   return (
@@ -65,6 +86,10 @@ export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel = "صو�
       {d && (
         <>
           <img className="thumb" style={{ width: 140 }} src={`/api/img/${d.image}`} alt="" />
+          <div role="status">
+            {cut === "working" && <p className="muted">بنشيل خلفية الصورة. تقدر تكمّل البيانات لحد ما نخلص.</p>}
+            {typeof cut === "object" && <button className="link" onClick={() => set("image", d.image === cut.clean ? cut.original : cut.clean)}>{d.image === cut.clean ? "القص مش مظبوط؟ رجّع الصورة الأصلية" : "شيل الخلفية تاني"}</button>}
+          </div>
           <PieceFields value={d} onChange={set} />
           {shop && (
             <>
@@ -80,7 +105,7 @@ export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel = "صو�
           )}
           <div className="row" style={{ marginTop: 14 }}>
             <button className="btn" onClick={save} disabled={!!busy}>{submitLabel}</button>
-            <button className="btn secondary" onClick={() => setD(null)}>إلغاء</button>
+            <button className="btn secondary" onClick={close}>إلغاء</button>
           </div>
         </>
       )}

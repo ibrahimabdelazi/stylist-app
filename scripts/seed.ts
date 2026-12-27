@@ -2,13 +2,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { sampleItems, sampleShop, DEMO_USER } from "../lib/sample";
-import { garmentSvg } from "../lib/svg";
 
 const dataDir = process.env.DATA_DIR || path.join(process.cwd(), "data");
-const up = path.join(dataDir, "uploads");
-fs.mkdirSync(up, { recursive: true });
+fs.mkdirSync(dataDir, { recursive: true });
 const items = sampleItems();
-for (const it of items) fs.writeFileSync(path.join(up, it.image), garmentSvg(it.category, it.color, it.name));
 const dbFile = path.join(dataDir, "db.json");
 const db = fs.existsSync(dbFile) ? JSON.parse(fs.readFileSync(dbFile, "utf8")) : { items: [], shops: [], profiles: [], usage: [] };
 db.items = [...db.items.filter((i: { id: string }) => !items.some((s) => s.id === i.id)), ...items];

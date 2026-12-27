@@ -70,4 +70,9 @@ updated: 2026-12-27
 - `lib/purchase.ts`: "أشتريها ولا لأ؟". قواعد ثابتة على دولاب المستخدم، من غير ذكاء اصطناعي.
 - `lib/share.ts`: لينك تصويت الصحاب (`/v/...`). فيه الأطقم بس، وبينتهي بعد 48 ساعة.
 - `tests/ideas.test.ts`: اختبارات الأفكار التلاتة دي.
+- `lib/cutout.ts` و`lib/mask.ts`: شيل خلفية صورة القطعة على الموبايل نفسه (نموذج U-2-Net الصغير في `public/models/`). لو القص مش نضيف بنسيب الصورة الأصلية.
+- `lib/wardrobe.ts` و`components/Closet.tsx`: أقسام الدولاب والفلتر، والشماعات والرف.
+- `lib/flatlay.ts` و`components/FlatLay.tsx`: أماكن القطع في الطقم المفرود. تغيير قطعة لوحدها: `swapOptions` في `lib/outfits.ts`.
+- `public/samples/`: رسومات القطع التجريبية.
+- `tests/design.test.ts`: اختبارات كارت H.
 - `tests/checks.test.ts`: الاختبارات الثابتة اللي بتتشغل آليًا.

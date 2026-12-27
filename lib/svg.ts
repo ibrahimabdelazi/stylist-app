@@ -1,6 +1,5 @@
-// صور بسيطة للقطع التجريبية (بدل الصور الحقيقية لحد ما توصل)
+// أشكال قطع بسيطة لرسومات مقالات المدونة
 import type { Category } from "./types";
-import { COLOR_HEX } from "./colors";
 
 const SHAPES: Record<Category, string> = {
   top: "M60 40 L90 30 Q100 45 110 30 L140 40 L165 75 L145 88 L135 75 L135 165 L65 165 L65 75 L55 88 L35 75 Z",
@@ -12,8 +11,3 @@ const SHAPES: Record<Category, string> = {
 };
 
 export const garmentShape = (category: Category, fill: string) => `<path d="${SHAPES[category]}" fill="${fill}" stroke="#333" stroke-width="2"/>`;
-
-export function garmentSvg(category: Category, color: string, label: string): string {
-  const fill = COLOR_HEX[color] ?? "#999";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#f4efe9"/>${garmentShape(category, fill)}<text x="100" y="192" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#333">${label}</text></svg>`;
-}
