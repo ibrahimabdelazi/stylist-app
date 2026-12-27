@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absoluteUrl("/") },
     { url: absoluteUrl("/shops") },
+    { url: absoluteUrl("/alwan") },
     { url: absoluteUrl("/blog"), lastModified: latest },
     ...posts.map((p) => ({ url: absoluteUrl(`/blog/${p.slug}`), lastModified: p.updated })),
   ];

@@ -11,7 +11,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <main className="site">{children}</main>
       <footer className="site"><div className="wrap">
         <b>ستايليستي</b>
-        <a href="/studio">جرّب التنسيق</a><a href="/blog">المدونة</a><a href="/shops">للمحلات</a><a href="/privacy">الخصوصية</a>
+        <a href="/studio">جرّب التنسيق</a><a href="/alwan">تنسيق الألوان</a><a href="/blog">المدونة</a><a href="/shops">للمحلات</a><a href="/privacy">الخصوصية</a>
       </div></footer>
     </>
   );

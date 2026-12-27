@@ -22,6 +22,7 @@ export const ART = {
   "trouser-navy": a("بنطلون كحلي قماش", "bottom", "كحلي", 4, "men"),
   "trouser-gray": a("بنطلون رمادي قماش", "bottom", "رمادي", 4, "men"),
   "chino-beige": a("تشينو بيج", "bottom", "بيج", 3, "men"),
+  "chino-olive": a("تشينو زيتي", "bottom", "زيتي", 3, "men"),
   "pants-wide-cream": a("بنطلون واسع كريمي", "bottom", "بيج", 3, "women"),
   "skirt-beige": a("جيبة بيج", "bottom", "بيج", 4, "women"),
   "skirt-olive": a("جيبة زيتي", "bottom", "زيتي", 3, "women"),
@@ -69,6 +70,13 @@ export const LOOKS = {
   modest: ["blouse-ivory", "skirt-olive", "heel-black", "bag-beige"],
   navyTrousers: ["denim-jacket", "tee-white", "trouser-navy", "sneaker-white", "watch"],
   colors: ["blouse-rose", "skirt-beige", "heel-gold", "bag-beige"],
+  beigeMen: ["shirt-navy", "chino-beige", "oxford-brown", "belt-brown"],
+  oliveMen: ["denim-jacket", "tee-white", "chino-olive", "sneaker-white"],
+  abaya: ["abaya-black", "scarf-sand", "heel-gold"],
+  ketbKetab: ["blazer-navy", "shirt-white", "trouser-gray", "oxford-brown"],
+  fatihaMen: ["shirt-sky", "trouser-gray", "oxford-brown", "watch"],
+  noDress: ["blouse-ivory", "pants-wide-cream", "heel-gold", "bag-black"],
+  eid: ["dress-nile", "heel-gold", "bag-beige"],
 } satisfies Record<string, ArtId[]>;
 
 export const BASICS: Record<Gender, ArtId[]> = {
