@@ -1,7 +1,7 @@
 // "أشتريها ولا لأ؟": قرار بقواعد ثابتة من دولاب المستخدم نفسه
 import type { Gender, Item } from "./types";
 import type { ItemFields } from "./validate";
-import { OCCASIONS } from "./occasions";
+import { OCCASIONS, type Occasion } from "./occasions";
 import { buildOutfits, fitsGender, outfitsWith } from "./outfits";
 
 export const CANDIDATE_ID = "candidate";
@@ -31,6 +31,19 @@ export function isSimilar(a: Pick<Item, "category" | "color" | "formality" | "na
   return a.category === "accessory" ? sameName && gap <= 1 : gap === 0 || (sameName && gap <= 1);
 }
 
+export interface PieceValue { count: number; best: Array<{ occ: Occasion; parts: Item[]; score: number }>; unlocks: Occasion[] }
+
+/** المناسبات اللي الدولاب لوحده بيطلّع ليها طقم كامل. */
+export const coveredOccasions = (wardrobe: Item[], gender: Gender) =>
+  new Set(OCCASIONS.filter((occ) => buildOutfits(wardrobe, [], occ, gender, 1).candidates.length).map((o) => o.id));
+
+/** القطعة دي هتزوّد إيه للدولاب: كام طقم، وأحسن طقم لكل مناسبة، وأنهي مناسبات مكنش ليها طقم. */
+export function pieceValue(piece: Item, wardrobe: Item[], covered: Set<string>): PieceValue {
+  const { all, count } = wearings(piece, wardrobe);
+  const best = OCCASIONS.flatMap((occ) => all.filter((o) => o.occ.id === occ.id).sort((a, b) => b.score - a.score).slice(0, 1)).sort((a, b) => b.score - a.score);
+  return { count, best, unlocks: best.filter((o) => !covered.has(o.occ.id)).map((o) => o.occ) };
+}
+
 function wearings(piece: Item, wardrobe: Item[]) {
   const all = OCCASIONS.flatMap((occ) => outfitsWith(piece, wardrobe, occ).map((o) => ({ occ, ...o })));
   // الجاكت والجزمة بيضاعفوا العدد من غير ما الطقم يتغير بجد، فبنعد اختلاف القطع الأساسية بس
@@ -41,11 +54,8 @@ function wearings(piece: Item, wardrobe: Item[]) {
 export function evaluatePurchase(fields: ItemFields, owner: string, wardrobe: Item[], shopItems: Item[], gender: Gender): PurchaseResult {
   const piece: Item = { ...fields, id: CANDIDATE_ID, owner, source: "wardrobe", createdAt: "" };
   const similar = wardrobe.filter((w) => isSimilar(piece, w));
-  const { all, count } = wearings(piece, wardrobe);
-
-  // أحسن طقم من كل مناسبة، والأعلى درجة الأول
-  const best = OCCASIONS.flatMap((occ) => all.filter((o) => o.occ.id === occ.id).sort((a, b) => b.score - a.score).slice(0, 1)).sort((a, b) => b.score - a.score);
-  const unlocks = best.filter((o) => !buildOutfits(wardrobe, [], o.occ, gender, 1).candidates.length).map((o) => o.occ.name);
+  const { count, best, unlocks: opened } = pieceValue(piece, wardrobe, coveredOccasions(wardrobe, gender));
+  const unlocks = opened.map((o) => o.name);
 
   let verdict: Verdict, reason: string;
   if (similar.length) {

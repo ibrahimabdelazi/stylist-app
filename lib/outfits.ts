@@ -68,6 +68,47 @@ export function outfitsWith(piece: Item, wardrobe: Item[], occ: Occasion): Array
     .filter((c) => c.score > 0);
 }
 
+/** بيزوّد أنسب إكسسوار من الدولاب، لو مش هيبوّظ ألوان الطقم. */
+function withAccessory(parts: Item[], accessories: Item[], occ: Occasion): Item[] {
+  const best = accessories
+    .map((a) => ({ a, score: scoreOutfit([...parts, a], occ) }))
+    .sort((x, y) => y.score - x.score)[0];
+  return best && best.score > scoreOutfit(parts, occ) - 0.5 ? [...parts, best.a] : parts;
+}
+
+/**
+ * القطع اللي ينفع تدخل مكان قطعة في الطقم من غير ما باقي الطقم يتغير: نفس النوع، ومناسبة للمناسبة.
+ * من الدولاب الأول، ومن المحلات بس لو الدولاب مفيهوش حاجة تنفع. القطعة الحالية دايمًا في القايمة،
+ * والترتيب ثابت طول ما باقي الطقم ثابت، عشان الضغطات ورا بعض تلف على كل البدايل.
+ */
+export function swapOptions(parts: Item[], pieceId: string, wardrobe: Item[], shopItems: Item[], occ: Occasion, gender: Gender): Item[] {
+  const piece = parts.find((p) => p.id === pieceId);
+  if (!piece) return [];
+  const fits = (i: Item) => i.category === piece.category && fitsOccasion(i, occ, piece.category === "accessory");
+  const own = wardrobe.filter(fits);
+  const pool = own.length ? own : shopItems.filter((i) => fits(i) && fitsGender(i, gender));
+  return [...pool.filter((i) => i.id !== piece.id), piece]
+    .map((i) => ({ i, score: scoreOutfit(parts.map((p) => (p.id === piece.id ? i : p)), occ) }))
+    .filter((o) => o.score > -1 || o.i.id === piece.id)
+    .sort((a, b) => b.score - a.score || (a.i.id < b.i.id ? -1 : 1))
+    .map((o) => o.i);
+}
+
+/** 3 أطقم مختلفة على قطعة معينة من الدولاب. */
+export function buildAround(piece: Item, wardrobe: Item[], occ: Occasion, limit = 3): Outfit[] {
+  const chosen: Item[][] = [];
+  const seen = new Set<string>();
+  for (const { parts } of outfitsWith(piece, wardrobe, occ).sort((a, b) => b.score - a.score)) {
+    // الطقم يعتبر جديد لو فيه قطعة أساسية تانية غير القطعة نفسها
+    const base = parts.filter((p) => p.id !== piece.id && ["top", "bottom", "dress"].includes(p.category)).map((p) => p.id).join();
+    if (seen.has(base)) continue;
+    seen.add(base);
+    chosen.push(piece.category === "accessory" ? parts : withAccessory(parts, wardrobe.filter((i) => i.category === "accessory" && fitsOccasion(i, occ, true)), occ));
+    if (chosen.length === limit) break;
+  }
+  return chosen.map((parts) => ({ itemIds: parts.map((p) => p.id), shopItemIds: [], score: scoreOutfit(parts, occ), reason: templateReason(parts, occ) }));
+}
+
 export interface BuildResult {
   candidates: Outfit[]; // مرتبة من الأحسن، متنوعة
   gaps: string[]; // أنواع ناقصة من الدولاب للمناسبة دي
@@ -115,7 +156,7 @@ export function buildOutfits(wardrobe: Item[], shopItems: Item[], occ: Occasion,
 
   return {
     gaps,
-    candidates: chosen.map((parts) => ({
+    candidates: chosen.map((parts) => withAccessory(parts, own.accessory, occ)).map((parts) => ({
       itemIds: parts.map((p) => p.id),
       shopItemIds: parts.filter((p) => p.source === "shop").map((p) => p.id),
       score: scoreOutfit(parts, occ),

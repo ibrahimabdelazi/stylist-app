@@ -9,6 +9,15 @@ export async function toCanvas(file: File, max: number): Promise<HTMLCanvasEleme
   return c;
 }
 
+/** حتة القطعة من الصورة زي ما هي، عشان شيل الخلفية. */
+export function cropTight(src: HTMLCanvasElement, b: { x: number; y: number; w: number; h: number } | null): HTMLCanvasElement {
+  if (!b) return src;
+  const c = document.createElement("canvas");
+  c.width = b.w; c.height = b.h;
+  c.getContext("2d")!.drawImage(src, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
+  return c;
+}
+
 /** القطعة في نص صورة مربعة، عشان الجزمة العريضة أو البنطلون الطويل ميتقصوش في عرض الدولاب. */
 export function crop(src: HTMLCanvasElement, b: { x: number; y: number; w: number; h: number } | null): HTMLCanvasElement {
   if (!b) return src;

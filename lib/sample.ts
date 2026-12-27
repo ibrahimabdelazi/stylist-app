@@ -50,13 +50,23 @@ export function sampleShop(): Shop {
   return { id: DEMO_SHOP, name: "محل تجريبي (بيانات مش حقيقية)", address: "شارع تجريبي، القاهرة", link: "https://example.com/demo-shop", freeUntil: "2027-03-11", createdAt: NOW };
 }
 
-// image بيتحسب بعدين في سكريبت الـ seed. هنا بنحط اسم ثابت.
+// رسومات القطع التجريبية في public/samples، بنفس ترتيب القوايم اللي فوق
+const WARDROBE_ART = ["shirt-white", "shirt-sky", "shirt-navy", "tee-black", "tee-white", "polo-olive", "sweat-gray", "shirt-burg", "trouser-navy", "trouser-black", "jeans-blue", "jeans-black", "chino-beige", "sneaker-white", "sneaker-black", "sandal-brown", "denim-jacket", "leather-jacket", "watch", "belt-brown"];
+const PRODUCT_ART = ["oxford-black", "oxford-brown", "blazer-navy", "blazer-gray", "shirt-white", "tie-burg", "trouser-gray", "dress-burg", "bag-beige", "sneaker-white"];
+
+/** مكان رسمة القطعة التجريبية، أو null لو دي مش صورة تجريبية. */
+export function sampleArt(image: string): string | null {
+  const m = /^sample-([ws])(\d+)\.(?:svg|webp)$/.exec(image);
+  const art = m && (m[1] === "w" ? WARDROBE_ART : PRODUCT_ART)[Number(m[2]) - 1];
+  return art ? `/samples/${art}.webp` : null;
+}
+
 export function sampleItems(): Item[] {
   const w: Item[] = WARDROBE.map(([name, category, color, formality, gender], i) => ({
-    id: `w${i + 1}`, owner: DEMO_USER, source: "wardrobe", name, category, color, formality, gender, image: `sample-w${i + 1}.svg`, createdAt: NOW,
+    id: `w${i + 1}`, owner: DEMO_USER, source: "wardrobe", name, category, color, formality, gender, image: `sample-w${i + 1}.webp`, createdAt: NOW,
   }));
   const s: Item[] = PRODUCTS.map(([name, category, color, formality, gender, price, sizes], i) => ({
-    id: `s${i + 1}`, owner: DEMO_SHOP, source: "shop", name, category, color, formality, gender, image: `sample-s${i + 1}.svg`, createdAt: NOW,
+    id: `s${i + 1}`, owner: DEMO_SHOP, source: "shop", name, category, color, formality, gender, image: `sample-s${i + 1}.webp`, createdAt: NOW,
     shop: { shopId: DEMO_SHOP, price, sizes, address: "شارع تجريبي، القاهرة", link: "https://example.com/demo-shop" },
   }));
   return [...w, ...s];

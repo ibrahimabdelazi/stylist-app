@@ -3,12 +3,15 @@ import { NextResponse } from "next/server";
 import { readDB, update, newId } from "@/lib/db";
 import { getShopId, setShopId } from "@/lib/session";
 import { DEMO_SHOP } from "@/lib/sample";
+import { demand, shopStats } from "@/lib/stats";
 
 const FREE_DAYS = Number(process.env.SHOP_FREE_DAYS || 90); // [تخمين] مدة الفترة المجانية
 
 export async function GET() {
   const sid = await getShopId();
-  return NextResponse.json({ shop: sid ? readDB().shops.find((s) => s.id === sid) : null });
+  if (!sid) return NextResponse.json({ shop: null });
+  const db = readDB(), products = db.items.filter((i) => i.source === "shop" && i.owner === sid);
+  return NextResponse.json({ shop: db.shops.find((s) => s.id === sid), stats: shopStats(products, db.events, db.wishes), demand: demand(db.items) });
 }
 
 export async function POST(req: Request) {

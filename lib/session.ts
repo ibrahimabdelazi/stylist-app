@@ -1,6 +1,7 @@
 // تعريف المستخدم والمحل بكوكي بسيطة. مفيش تسجيل دخول في النسخة الأولى.
 import { cookies } from "next/headers";
 import { newId, readDB, update } from "./db";
+import type { Profile } from "./db";
 import type { Gender } from "./types";
 
 const YEAR = 60 * 60 * 24 * 365;
@@ -23,11 +24,13 @@ export function getGender(uid: string): Gender {
   return readDB().profiles.find((p) => p.id === uid)?.gender ?? "unisex";
 }
 
-export function setGender(uid: string, gender: Gender) {
+export const getProfile = (uid: string): Profile => readDB().profiles.find((p) => p.id === uid) ?? { id: uid, gender: "unisex", createdAt: "" };
+
+export function updateProfile(uid: string, patch: Partial<Omit<Profile, "id" | "createdAt">>) {
   update((db) => {
     const p = db.profiles.find((x) => x.id === uid);
-    if (p) p.gender = gender;
-    else db.profiles.push({ id: uid, gender, createdAt: new Date().toISOString() });
+    if (p) Object.assign(p, patch);
+    else db.profiles.push({ gender: "unisex", ...patch, id: uid, createdAt: new Date().toISOString() });
   });
 }
 

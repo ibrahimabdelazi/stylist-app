@@ -1,6 +1,6 @@
 // رأي الصحاب: لينك فيه الأطقم بس، من غير الدولاب ولا صاحبه، وبينتهي لوحده
 import crypto from "node:crypto";
-import type { Item } from "./types";
+import type { Category, Item } from "./types";
 
 export const SHARE_HOURS = 48;
 const MAX_VOTERS = 500;
@@ -9,17 +9,17 @@ export interface Share {
   id: string;
   owner: string; // رقم جهاز صاحب التصويت
   occasion: string;
-  outfits: Array<Array<{ name: string; image: string }>>; // نسخة وقت المشاركة
+  outfits: Array<Array<{ name: string; image: string; category: Category }>>; // نسخة وقت المشاركة
   votes: Record<string, number>; // رقم الجهاز -> رقم الطقم
   expiresAt: string;
 }
 
-export interface ShareView { occasion: string; outfits: string[][]; mine: boolean; myVote: number | null; counts: number[] | null; expiresAt: string }
+export interface ShareView { occasion: string; outfits: Array<Array<{ name: string; category: Category }>>; mine: boolean; myVote: number | null; counts: number[] | null; expiresAt: string }
 
 export function createShare(owner: string, occasion: string, outfits: Item[][], now = Date.now()): Share {
   return {
     id: crypto.randomBytes(12).toString("hex"), owner, occasion, votes: {},
-    outfits: outfits.map((o) => o.map((i) => ({ name: i.name, image: i.image }))),
+    outfits: outfits.map((o) => o.map((i) => ({ name: i.name, image: i.image, category: i.category }))),
     expiresAt: new Date(now + SHARE_HOURS * 36e5).toISOString(),
   };
 }
@@ -36,9 +36,9 @@ export function vote(s: Share, device: string, choice: unknown): string | null {
   return null;
 }
 
-/** اللي بيوصل للمتصفح: أسامي القطع بس. النتيجة تظهر لصاحب التصويت، أو بعد ما الواحد يصوّت عشان ميتأثرش بغيره. */
+/** اللي بيوصل للمتصفح: أسامي القطع وأنواعها بس. النتيجة تظهر لصاحب التصويت، أو بعد ما الواحد يصوّت عشان ميتأثرش بغيره. */
 export function viewShare(s: Share, device: string): ShareView {
   const mine = s.owner === device, myVote = s.votes[device] ?? null;
   const counts = s.outfits.map((_, i) => Object.values(s.votes).filter((v) => v === i).length);
-  return { occasion: s.occasion, outfits: s.outfits.map((o) => o.map((i) => i.name)), mine, myVote, counts: mine || myVote !== null ? counts : null, expiresAt: s.expiresAt };
+  return { occasion: s.occasion, outfits: s.outfits.map((o) => o.map(({ name, category }) => ({ name, category }))), mine, myVote, counts: mine || myVote !== null ? counts : null, expiresAt: s.expiresAt };
 }

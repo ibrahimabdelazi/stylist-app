@@ -4,21 +4,33 @@ import path from "node:path";
 import crypto from "node:crypto";
 import type { Item, Shop, Gender } from "./types";
 import type { Share } from "./share";
+import type { ShopEvent } from "./stats";
 import { sampleItems, sampleShop, DEMO_USER } from "./sample";
 
-export interface Profile { id: string; gender: Gender; createdAt: string }
+export type StyleId = "classic" | "casual" | "modest" | "evening";
+export interface Profile {
+  id: string; gender: Gender; createdAt: string;
+  styles?: StyleId[]; // من أسئلة البداية
+  avoid?: string[]; // ألوان مش بيحبها
+  noShorts?: boolean;
+  sizes?: { clothes?: string; shoes?: string };
+  plan?: { occasion: string; date: string } | null; // المناسبة الجاية
+}
+export interface SavedOutfit { id: string; owner: string; occasion: string; itemIds: string[]; at: string }
+export interface Wish { owner: string; itemId: string; at: string }
+export interface Wear { owner: string; itemIds: string[]; date: string } // YYYY-MM-DD بتوقيت القاهرة
 export interface UsageLog { at: string; kind: "classify" | "outfits" | "scan"; costUsd: number; inputTokens: number; outputTokens: number; ms: number }
-export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[]; shares: Share[] }
+export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[]; shares: Share[]; saved: SavedOutfit[]; wishes: Wish[]; wears: Wear[]; events: ShopEvent[] }
 
 // على Vercel الملفات الوحيدة اللي ينفع نكتب فيها في /tmp، وبتتمسح مع كل تشغيل جديد (مناسب للمعاينة بس)
 export const DATA_DIR = process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/stylist-data" : path.join(process.cwd(), "data"));
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 const DB_FILE = () => path.join(DATA_DIR, "db.json");
 
-const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [], shares: [] });
+const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [] });
 
 // أول مرة: نبدأ بالدولاب والمحل التجريبيين عشان المعاينة تبقى فيها حاجة تتشاف
-const initial = (): DB => ({ items: sampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [], shares: [] });
+const initial = (): DB => ({ items: sampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [] });
 
 export function readDB(): DB {
   if (!fs.existsSync(DB_FILE())) return process.env.STYLIST_NO_SAMPLE ? empty() : initial();

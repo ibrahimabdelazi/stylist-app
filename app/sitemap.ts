@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const latest = posts.map((p) => p.updated).sort().at(-1);
   return [
     { url: absoluteUrl("/") },
-    { url: absoluteUrl("/shop") },
+    { url: absoluteUrl("/shops") },
     { url: absoluteUrl("/blog"), lastModified: latest },
     ...posts.map((p) => ({ url: absoluteUrl(`/blog/${p.slug}`), lastModified: p.updated })),
   ];
