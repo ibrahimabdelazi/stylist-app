@@ -11,7 +11,9 @@ const SHAPES: Record<Category, string> = {
   accessory: "M100 50 m-40 0 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0",
 };
 
+export const garmentShape = (category: Category, fill: string) => `<path d="${SHAPES[category]}" fill="${fill}" stroke="#333" stroke-width="2"/>`;
+
 export function garmentSvg(category: Category, color: string, label: string): string {
   const fill = COLOR_HEX[color] ?? "#999";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#f4efe9"/><path d="${SHAPES[category]}" fill="${fill}" stroke="#333" stroke-width="2"/><text x="100" y="192" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#333">${label}</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#f4efe9"/>${garmentShape(category, fill)}<text x="100" y="192" font-size="13" text-anchor="middle" font-family="sans-serif" fill="#333">${label}</text></svg>`;
 }
