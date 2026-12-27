@@ -23,17 +23,17 @@ export default function Style() {
       {res?.error && <p className="error">{res.error}</p>}
       {res?.message && <div className="card"><p>{res.message}</p><a href="/wardrobe">ضيف قطع</a></div>}
       {res?.outfits?.map((o, i) => (
-        <div className="card" key={i}>
+        <div className="card outfitCard" key={i}>
           <h2 style={{ marginTop: 0 }}>طقم {i + 1}</h2>
           <div className="outfit">
             {o.items.map((it) => (
               <div key={it.id}>
-                <img className="thumb" src={`/api/img/${it.image}`} alt={it.name} style={it.source === "shop" ? { outline: "3px solid #e6c229" } : undefined} />
+                <img className={it.source === "shop" ? "thumb fromShop" : "thumb"} src={`/api/img/${it.image}`} alt={it.name} />
                 <div style={{ fontSize: 12 }}>{it.name}</div>
               </div>
             ))}
           </div>
-          <p>{o.reason}</p>
+          <p className="muted">{o.reason}</p>
           {o.items.filter((it) => it.source === "shop").map((it) => (
             <div className="shopTag" key={it.id}>
               <b>ناقصك: {it.name}</b> بـ {it.shop!.price} جنيه، من {it.shopName}. المقاسات: {it.shop!.sizes.join("، ")}.
@@ -43,7 +43,7 @@ export default function Style() {
           ))}
         </div>
       ))}
-      {res && !res.error && !res.message && <p className="muted">{res.usedAI ? "اختارها الستايلست الذكي" : "اختارتها قواعد التنسيق"} في {(res.ms / 1000).toFixed(1)} ثانية.</p>}
+      {res && !res.error && !res.message && <p className="muted">{res.usedAI ? "اختارها ستايليستي بالذكاء الاصطناعي" : "اختارتها قواعد التنسيق"} في {(res.ms / 1000).toFixed(1)} ثانية.</p>}
     </>
   );
 }

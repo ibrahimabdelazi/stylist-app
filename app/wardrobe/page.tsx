@@ -25,7 +25,7 @@ export default function Wardrobe() {
       <ItemEditor onSaved={load} />
       <p id="delHint" className="muted" style={{ display: "none" }}>اضغط "مسح" تاني عشان تأكد.</p>
       <ItemGrid items={items} onDelete={del} />
-      {items.length >= 3 && <a className="btn" style={{ marginTop: 16 }} href="/style">نسّقلي طقم</a>}
+      {items.length >= 3 && <a className="btn secondary" style={{ marginTop: 16 }} href="/style">نسّقلي طقم</a>}
     </>
   );
 }

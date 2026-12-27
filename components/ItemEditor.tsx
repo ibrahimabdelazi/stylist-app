@@ -49,8 +49,8 @@ export default function ItemEditor({ shop, onSaved }: { shop?: boolean; onSaved:
   return (
     <div className="card">
       {!d && (
-        <label className="btn" style={{ color: "#fff", margin: 0 }}>
-          📷 صوّر قطعة جديدة
+        <label className="btn" style={{ margin: 0 }}>
+          صوّر قطعة جديدة
           <input type="file" accept="image/*" capture="environment" onChange={pick} style={{ display: "none" }} />
         </label>
       )}
