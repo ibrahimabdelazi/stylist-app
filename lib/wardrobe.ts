@@ -1,24 +1,25 @@
 // تقسيم الدولاب وفلترته
 import type { Category, Item } from "./types";
+import { tr, type Lang, type Text } from "./i18n";
 
 export type Hang = "rail" | "shelf"; // شماعات ولا رف
-export interface Section { category: Category; title: string; hang: Hang }
+export interface Section { category: Category; title: Text; hang: Hang }
 
 export const SECTIONS: Section[] = [
-  { category: "top", title: "قمصان وتيشيرتات", hang: "rail" },
-  { category: "bottom", title: "بناطيل", hang: "rail" },
-  { category: "dress", title: "فساتين وعبايات", hang: "rail" },
-  { category: "outer", title: "جواكت", hang: "rail" },
-  { category: "shoes", title: "جزم", hang: "shelf" },
-  { category: "accessory", title: "إكسسوارات", hang: "shelf" },
+  { category: "top", title: { ar: "قمصان وتيشيرتات", en: "Tops" }, hang: "rail" },
+  { category: "bottom", title: { ar: "بناطيل وتنانير", en: "Bottoms" }, hang: "rail" },
+  { category: "dress", title: { ar: "فساتين وعباءات وأثواب", en: "Dresses and robes" }, hang: "rail" },
+  { category: "outer", title: { ar: "جاكيتات", en: "Jackets" }, hang: "rail" },
+  { category: "shoes", title: { ar: "أحذية", en: "Shoes" }, hang: "shelf" },
+  { category: "accessory", title: { ar: "إكسسوارات", en: "Accessories" }, hang: "shelf" },
 ];
 
 export type Level = "all" | "casual" | "smart" | "formal";
-export const LEVELS: Array<{ id: Level; name: string; min: number; max: number }> = [
-  { id: "all", name: "الكل", min: 1, max: 5 },
-  { id: "casual", name: "كاجوال", min: 1, max: 2 },
-  { id: "smart", name: "سمارت كاجوال", min: 3, max: 3 },
-  { id: "formal", name: "رسمي", min: 4, max: 5 },
+export const LEVELS: Array<{ id: Level; name: Text; min: number; max: number }> = [
+  { id: "all", name: { ar: "الكل", en: "All" }, min: 1, max: 5 },
+  { id: "casual", name: { ar: "كاجوال", en: "Casual" }, min: 1, max: 2 },
+  { id: "smart", name: { ar: "سمارت كاجوال", en: "Smart casual" }, min: 3, max: 3 },
+  { id: "formal", name: { ar: "رسمي", en: "Formal" }, min: 4, max: 5 },
 ];
 
 export interface Filter { level: Level; color: string | null; idle?: boolean } // idle: ملبستوش من شهر
@@ -39,4 +40,5 @@ export function colorsOf(items: Item[]): string[] {
   return [...n].sort((a, b) => b[1] - a[1]).map(([c]) => c);
 }
 
-export const pieceCount = (n: number) => (n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n >= 3 && n <= 10 ? `${n} قطع` : `${n} قطعة`);
+export const pieceCount = (n: number, lang: Lang = "ar") =>
+  tr(lang)(n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتان" : n % 100 >= 3 && n % 100 <= 10 ? `${n} قطع` : `${n} قطعة`, n === 1 ? "1 piece" : `${n} pieces`);

@@ -5,20 +5,22 @@ import { getUserId } from "@/lib/session";
 import { parseItemFields, type ItemFields } from "@/lib/validate";
 import { readImage, type ImageType } from "@/lib/upload";
 import { MAX_PIECES } from "@/lib/scan";
+import { tr } from "@/lib/i18n";
+import { ctxOf, fail } from "@/lib/server";
 import type { Item } from "@/lib/types";
 
 export async function POST(req: Request) {
-  const form = await req.formData();
+  const ctx = ctxOf(req), t = tr(ctx.lang), form = await req.formData();
   let list: unknown;
   try { list = JSON.parse(String(form.get("items"))); } catch { list = null; }
-  if (!Array.isArray(list) || !list.length || list.length > MAX_PIECES) return NextResponse.json({ error: `اختار من قطعة لـ ${MAX_PIECES}` }, { status: 400 });
+  if (!Array.isArray(list) || !list.length || list.length > MAX_PIECES) return fail(ctx, 400, t(`اختر من قطعة إلى ${MAX_PIECES}`, `Choose between 1 and ${MAX_PIECES} pieces`));
 
   const ready: Array<{ fields: ItemFields; buf: Buffer; mime: ImageType }> = [];
   for (const [i, raw] of list.entries()) {
-    const fields = parseItemFields({ ...(raw as object), image: "pending.jpg" });
-    if (typeof fields === "string") return NextResponse.json({ error: `القطعة ${i + 1}: ${fields}` }, { status: 400 });
-    const img = await readImage(form.get(`image${i}`));
-    if (typeof img === "string") return NextResponse.json({ error: `القطعة ${i + 1}: ${img}` }, { status: 400 });
+    const fields = parseItemFields({ ...(raw as object), image: "pending.jpg" }, ctx.lang);
+    if (typeof fields === "string") return fail(ctx, 400, `${t("القطعة", "Piece")} ${i + 1}: ${fields}`);
+    const img = await readImage(form.get(`image${i}`), ctx.lang);
+    if (typeof img === "string") return fail(ctx, 400, `${t("القطعة", "Piece")} ${i + 1}: ${img}`);
     ready.push({ fields, ...img });
   }
   const owner = (await getUserId())!, createdAt = new Date().toISOString();

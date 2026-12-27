@@ -1,7 +1,8 @@
 // "أشتريها ولا لأ؟": قرار بقواعد ثابتة من دولاب المستخدم نفسه
 import type { Gender, Item } from "./types";
 import type { ItemFields } from "./validate";
-import { OCCASIONS, type Occasion } from "./occasions";
+import { occasionsFor, type Occasion } from "./occasions";
+import { and, DEFAULT_CTX, lower, tr, type Ctx, type Lang } from "./i18n";
 import { buildOutfits, fitsGender, outfitsWith } from "./outfits";
 
 export const CANDIDATE_ID = "candidate";
@@ -19,65 +20,70 @@ export interface PurchaseResult {
   alternatives: Array<{ item: Item; count: number }>;
 }
 
-/** "3 أطقم"، ولما العدد يكبر بنقف عند 10 عشان الرقم يفضل له معنى. */
-export const outfitCountText = (n: number) => (n > 10 ? "أكتر من 10 أطقم" : n === 1 ? "طقم واحد" : n === 2 ? "طقمين" : `${n} أطقم`);
+type Where = Pick<Ctx, "lang" | "country">;
 
-const firstWord = (s: string) => s.trim().split(/\s+/)[0];
+/** "3 أطقم"، ولما العدد يكبر بنقف عند 10 عشان الرقم يفضل له معنى. */
+export const outfitCountText = (n: number, lang: Lang = "ar") => tr(lang)(
+  n > 10 ? "أكثر من 10 أطقم" : n === 1 ? "طقم واحد" : n === 2 ? "طقمان" : `${n} أطقم`, n > 10 ? "10+ outfits" : n === 1 ? "1 outfit" : `${n} outfits`);
+
+/** الكلمة اللي بتقول القطعة دي إيه: الأولى بالعربي ("قميص أبيض")، والأخيرة بالإنجليزي ("White shirt"). */
+const noun = (s: string) => { const w = s.trim().toLowerCase().split(/\s+/); return /[\u0600-\u06ff]/.test(s) ? w[0] : w.at(-1); };
 
 /** نفس النوع واللون، ونفس الرسمية أو نفس الاسم برسمية قريبة. الإكسسوار لازم نفس الاسم (ساعة مش زي حزام). */
 export function isSimilar(a: Pick<Item, "category" | "color" | "formality" | "name">, b: typeof a): boolean {
   if (a.category !== b.category || a.color !== b.color) return false;
-  const gap = Math.abs(a.formality - b.formality), sameName = firstWord(a.name) === firstWord(b.name);
+  const gap = Math.abs(a.formality - b.formality), sameName = noun(a.name) === noun(b.name);
   return a.category === "accessory" ? sameName && gap <= 1 : gap === 0 || (sameName && gap <= 1);
 }
 
 export interface PieceValue { count: number; best: Array<{ occ: Occasion; parts: Item[]; score: number }>; unlocks: Occasion[] }
 
 /** المناسبات اللي الدولاب لوحده بيطلّع ليها طقم كامل. */
-export const coveredOccasions = (wardrobe: Item[], gender: Gender) =>
-  new Set(OCCASIONS.filter((occ) => buildOutfits(wardrobe, [], occ, gender, 1).candidates.length).map((o) => o.id));
+export const coveredOccasions = (wardrobe: Item[], gender: Gender, w: Where = DEFAULT_CTX) =>
+  new Set(occasionsFor(w).filter((occ) => buildOutfits(wardrobe, [], occ, gender, 1).candidates.length).map((o) => o.id));
 
 /** القطعة دي هتزوّد إيه للدولاب: كام طقم، وأحسن طقم لكل مناسبة، وأنهي مناسبات مكنش ليها طقم. */
-export function pieceValue(piece: Item, wardrobe: Item[], covered: Set<string>): PieceValue {
-  const { all, count } = wearings(piece, wardrobe);
-  const best = OCCASIONS.flatMap((occ) => all.filter((o) => o.occ.id === occ.id).sort((a, b) => b.score - a.score).slice(0, 1)).sort((a, b) => b.score - a.score);
+export function pieceValue(piece: Item, wardrobe: Item[], covered: Set<string>, w: Where = DEFAULT_CTX): PieceValue {
+  const { all, count } = wearings(piece, wardrobe, w);
+  const best = occasionsFor(w).flatMap((occ) => all.filter((o) => o.occ.id === occ.id).sort((a, b) => b.score - a.score).slice(0, 1)).sort((a, b) => b.score - a.score);
   return { count, best, unlocks: best.filter((o) => !covered.has(o.occ.id)).map((o) => o.occ) };
 }
 
-function wearings(piece: Item, wardrobe: Item[]) {
-  const all = OCCASIONS.flatMap((occ) => outfitsWith(piece, wardrobe, occ).map((o) => ({ occ, ...o })));
+function wearings(piece: Item, wardrobe: Item[], w: Where) {
+  const all = occasionsFor(w).flatMap((occ) => outfitsWith(piece, wardrobe, occ).map((o) => ({ occ, ...o })));
   // الجاكت والجزمة بيضاعفوا العدد من غير ما الطقم يتغير بجد، فبنعد اختلاف القطع الأساسية بس
   const key = (parts: Item[]) => parts.filter((p) => p.id !== piece.id && (p.category === "top" || p.category === "bottom" || p.category === "dress")).map((p) => p.id).sort().join("+");
   return { all, count: new Set(all.map((o) => key(o.parts))).size };
 }
 
-export function evaluatePurchase(fields: ItemFields, owner: string, wardrobe: Item[], shopItems: Item[], gender: Gender): PurchaseResult {
+export function evaluatePurchase(fields: ItemFields, owner: string, wardrobe: Item[], shopItems: Item[], gender: Gender, w: Where = DEFAULT_CTX): PurchaseResult {
+  const { lang } = w, t = tr(lang);
   const piece: Item = { ...fields, id: CANDIDATE_ID, owner, source: "wardrobe", createdAt: "" };
-  const similar = wardrobe.filter((w) => isSimilar(piece, w));
-  const { count, best, unlocks: opened } = pieceValue(piece, wardrobe, coveredOccasions(wardrobe, gender));
+  const similar = wardrobe.filter((x) => isSimilar(piece, x));
+  const { count, best, unlocks: opened } = pieceValue(piece, wardrobe, coveredOccasions(wardrobe, gender, w), w);
   const unlocks = opened.map((o) => o.name);
 
   let verdict: Verdict, reason: string;
   if (similar.length) {
     verdict = "skip";
-    reason = `عندك ${similar[0].name} في دولابك، وبيأدي نفس الغرض.`;
+    reason = t(`في دولابك ${similar[0].name}، وتؤدي الغرض نفسه.`, `You already own something that does the same job: ${lower(lang, similar[0].name)}.`);
   } else if (count === 0) {
     verdict = "skip";
-    reason = "مفيش في دولابك قطع تكمّل معاها طقم. هتحتاج تشتري حاجات تانية عشان تلبسها.";
+    reason = t("لا توجد في دولابك قطع تكمل معها طقمًا. ستحتاج إلى شراء قطع أخرى حتى تلبسها.", "Nothing in your wardrobe completes an outfit with it, so you'd have to buy more pieces to wear it.");
   } else if (unlocks.length) {
     verdict = "buy";
-    reason = `هتكمّل دولابك لـ${unlocks.join(" و")}، ومكنش عندك طقم كامل ليها.`;
+    reason = t(`تكمل دولابك لهذه المناسبات: ${unlocks.join("، ")}. لم يكن لديك طقم كامل لها.`, `It completes your wardrobe for: ${and(lang, unlocks.map((u) => lower(lang, u)))}. You had no full outfit for that before.`);
   } else if (count >= ENOUGH) {
     verdict = "buy";
-    reason = `معندكش زيها، وتقدر تلبسها في ${outfitCountText(count)} من دولابك.`;
+    reason = t(`ليس لديك مثلها، ويمكنك أن تلبسها مع ملابسك بأكثر من شكل (${outfitCountText(count)}).`, `You don't own anything like it, and it works in ${outfitCountText(count, lang)} with your clothes.`);
   } else {
     verdict = "maybe";
-    reason = `معندكش زيها، بس مش هتدخل غير في ${outfitCountText(count)} من دولابك.`;
+    reason = t(`ليس لديك مثلها، لكنها لا تناسب الكثير من ملابسك (${outfitCountText(count)} فقط).`, `You don't own anything like it, but it only works in ${outfitCountText(count, lang)} with your clothes.`);
   }
 
   const alternatives = verdict === "buy" ? [] : shopItems
-    .filter((s) => s.category === piece.category && fitsGender(s, gender) && !isSimilar(s, piece) && !wardrobe.some((w) => isSimilar(s, w)))
-    .map((item) => ({ item, count: wearings(item, wardrobe).count }))
+    .filter((s) => s.category === piece.category && fitsGender(s, gender) && !isSimilar(s, piece) && !wardrobe.some((x) => isSimilar(s, x)))
+    .map((item) => ({ item, count: wearings(item, wardrobe, w).count }))
     .filter((a) => a.count >= ENOUGH && (similar.length > 0 || a.count > count))
     .sort((a, b) => b.count - a.count || a.item.shop!.price - b.item.shop!.price)
     .slice(0, 2);

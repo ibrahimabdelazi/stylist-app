@@ -71,7 +71,7 @@ span.lay { cursor: inherit; }
 .lay img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 7px rgba(60, 40, 20, .22)); transition: opacity .15s; }
 .lay img.framed { width: auto; height: auto; }
 .lay[aria-busy="true"] img { opacity: .35; }
-.lay .price { position: absolute; bottom: 2px; inset-inline-start: 50%; transform: translateX(50%); white-space: nowrap; background: var(--clay); color: #fff; border-radius: var(--radius-pill); padding: 1px 10px; font: 600 13px/22px var(--font-sans); }
+.lay .price { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--clay); color: #fff; border-radius: var(--radius-pill); padding: 1px 10px; font: 600 13px/22px var(--font-sans); }
 
 /* كذا قطعة من صورة واحدة */
 .piece { border-top: 1px solid var(--line); padding: 12px 0; }
@@ -154,7 +154,7 @@ nav.bottom a[aria-current] { color: var(--nile); font-weight: 600; }
 nav.bottom .navLogo { display: none; }
 nav.bottom .mid { margin-top: -26px; color: var(--ink); font-weight: 600; }
 .mid .navIcon { position: relative; width: 58px; height: 58px; border-radius: 20px; border: 4px solid var(--surface); background: var(--ink); color: var(--surface); display: flex; align-items: center; justify-content: center; }
-.mid .star { position: absolute; top: 7px; left: 7px; color: var(--gold); }
+.mid .star { position: absolute; top: 7px; inset-inline-end: 7px; color: var(--gold); }
 
 /* النهارده */
 .homeTop { justify-content: space-between; margin-bottom: 8px; }
@@ -175,7 +175,7 @@ nav.bottom .mid { margin-top: -26px; color: var(--ink); font-weight: 600; }
 .occasions button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .occasions [aria-pressed="true"] { background: var(--surface-raised); border-color: var(--nile); }
 .occasions span { display: block; width: calc(100% - 92px); height: 100%; }
-.occasions img { position: absolute; left: 8px; top: 12px; width: 88px; height: 110px; object-fit: contain; object-position: top; }
+.occasions img { position: absolute; inset-inline-end: 8px; top: 12px; width: 88px; height: 110px; object-fit: contain; object-position: top; }
 .swapHint { text-align: center; margin: 8px 0 12px; }
 
 /* تسوق */
@@ -185,15 +185,15 @@ nav.bottom .mid { margin-top: -26px; color: var(--ink); font-weight: 600; }
 .products li { position: relative; }
 .products a { display: block; color: inherit; text-decoration: none; font-size: 15px; line-height: 22px; }
 .products b, .products small { display: block; }
-.products .round { position: absolute; top: 6px; left: 6px; border: 0; }
+.products .round { position: absolute; top: 6px; inset-inline-end: 6px; border: 0; }
 .pic { position: relative; display: block; height: 186px; background: var(--linen); border-radius: var(--radius-md); margin-bottom: 8px; }
 .pic img { width: 100%; height: 100%; object-fit: contain; padding: 14px 14px 34px; }
-.pic .tag { position: absolute; bottom: 8px; right: 8px; font-size: 12px; padding-inline: 10px; }
+.pic .tag { position: absolute; bottom: 8px; inset-inline-start: 8px; font-size: 12px; padding-inline: 10px; }
 .cover { position: relative; margin: -16px -16px 16px; height: 300px; background: var(--linen); }
 .cover.flat { margin: 0 0 12px; height: 282px; border-radius: var(--radius-lg); }
 .cover img { width: 100%; height: 100%; object-fit: contain; padding: 28px; }
-.cover .round { position: absolute; top: 16px; right: 16px; }
-.cover .round.end { right: auto; left: 16px; }
+.cover .round { position: absolute; top: 16px; inset-inline-start: 16px; }
+.cover .round.end { inset-inline: auto 16px; }
 .priceRow { justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
 h1.mid { font-size: 22px; line-height: 32px; margin: 0; }
 .cost { font: 700 22px/32px var(--font-display); white-space: nowrap; }
@@ -239,7 +239,7 @@ h1.mid { font-size: 22px; line-height: 32px; margin: 0; }
 .basics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .basics button { background: var(--linen); border-color: var(--linen); border-radius: var(--radius-md); padding: 8px 4px; font: 400 13px/18px var(--font-sans); }
 .basics img { display: block; width: 100%; height: 90px; object-fit: contain; margin-bottom: 6px; }
-.tick { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 12px; background: var(--nile); color: #fff; display: flex; align-items: center; justify-content: center; }
+.tick { position: absolute; top: 6px; inset-inline-start: 6px; width: 24px; height: 24px; border-radius: 12px; background: var(--nile); color: #fff; display: flex; align-items: center; justify-content: center; }
 .footBar { position: sticky; bottom: 0; background: var(--surface); padding: 12px 0; margin-top: 16px; }
 .footBar .back { flex: 0 1 110px; }
 .vote.on { border: 2px solid var(--ink); }
@@ -302,7 +302,7 @@ main.site .band.sand { background: var(--linen); border: 0; }
 .postCard { display: block; color: inherit; text-decoration: none; }
 .postCard h3 { font-size: 18px; }
 .postPic { position: relative; display: flex; justify-content: center; height: 250px; padding: 14px; border-radius: var(--radius-lg); background: var(--linen); }
-.postPic .tag { position: absolute; top: 14px; right: 14px; }
+.postPic .tag { position: absolute; top: 14px; inset-inline-start: 14px; }
 .blogPage { padding-block: 24px 64px; }
 .blogPage .feature h2 { margin: 0; font-size: 26px; line-height: 40px; }
 .blogPage .chips { margin-top: 28px; }
@@ -310,7 +310,7 @@ main.site .band.sand { background: var(--linen); border: 0; }
 .reading { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
 .stage { position: relative; background: var(--linen); border-radius: var(--radius-lg); padding: 16px; }
 .stage .board { max-width: 340px; margin-inline: 0 auto; }
-.stage .note { position: absolute; bottom: 16px; left: 16px; margin: 0; padding: 12px 16px; }
+.stage .note { position: absolute; bottom: 16px; inset-inline-end: 16px; margin: 0; padding: 12px 16px; }
 .note small { display: flex; align-items: center; gap: 6px; }
 .note b { display: block; }
 .shopForm { padding: 24px; margin: 0; }
@@ -351,6 +351,19 @@ main.site .pickRow h2 { font-size: 16px; line-height: 24px; margin-top: 14px; }
   nav.bottom .navIcon { display: none; }
 }
 .occasions button { font-size: 15px; line-height: 21px; }
+[lang="en"] .occasions button { font-size: 14px; }
+[lang="en"] .occasions img { inset-inline-end: -14px; }
+[lang="en"] .occasions span { width: calc(100% - 70px); }
 body:has(> main.site) { min-height: 100dvh; display: flex; flex-direction: column; }
 body > main.site { flex: 1; width: 100%; }
 @media (min-width: 900px) { .homeTop img { visibility: hidden; height: 0; } }
+
+/* النسخة الإنجليزي: الأسهم بتتعكس، والسطور أقصر لأن الخط اللاتيني أقل ارتفاعًا */
+[dir="ltr"] .icon.turn { transform: scaleX(-1); }
+[dir="ltr"] h1 { letter-spacing: -.01em; }
+[dir="ltr"] main.site h1 { line-height: 1.2; }
+[dir="ltr"] .say p, [dir="ltr"] .lead { line-height: 28px; }
+.langSwitch { padding: 10px 4px; text-decoration: none; color: var(--ink); font-weight: 600; }
+footer.site label { color: inherit; margin: 0; display: flex; align-items: center; gap: 10px; }
+footer.site select { width: auto; max-width: 220px; margin: 0; }
+.pickRow .price { white-space: nowrap; }

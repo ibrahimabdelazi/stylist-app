@@ -1,0 +1,31 @@
+import { tr, type Lang } from "@/lib/i18n";
+import { siteMeta } from "@/lib/site";
+
+export const generateMetadata = siteMeta("/privacy", { ar: "الخصوصية", en: "Privacy" },
+  { ar: "البيانات التي يحفظها ستايليستي عنك، وأين تذهب، وكيف تحذفها.", en: "What Stylisti stores about you, where it goes and how to delete it." });
+
+export default async function Privacy({ params }: { params: Promise<{ lang: string }> }) {
+  const t = tr((await params).lang as Lang);
+  return (
+    <article className="post reading">
+      <h1>{t("الخصوصية", "Privacy")}</h1>
+      <p>{t("ستايليستي ما زال نسخة تجريبية دون تسجيل دخول. هذه هي البيانات التي نحفظها، وفيما نستخدمها.", "Stylisti is still a trial version with no sign-in. This is the data we store and what we use it for.")}</p>
+      <h2>{t("ما نحفظه", "What we store")}</h2>
+      <ul>
+        <li>{t("صور قطعك وبياناتها: الاسم والنوع واللون ودرجة الرسمية.", "Photos of your pieces and their details: name, type, color and how dressy they are.")}</li>
+        <li>{t("إجاباتك عن الستايل والمقاسات والألوان والبلد، والمناسبة التي تكتبها، والأطقم التي حفظتها أو لبستها.", "Your answers about style, sizes, colors and country, the occasion you enter, and the outfits you saved or wore.")}</li>
+        <li>{t("رقم عشوائي في ملفات تعريف الارتباط (الكوكيز) لنعرف دولابك من المتصفح نفسه. إذا حذفت الكوكيز فلن نستطيع إعادة دولابك إليك.", "A random number in a cookie, so we can recognize your wardrobe in the same browser. If you delete the cookie, we can't bring your wardrobe back.")}</li>
+        <li>{t("نقترح بلدك من توقيت جهازك ولغته، لا من موقعك. ويُحفظ البلد الذي تختاره على جهازك، ويمكنك تغييره في أي وقت.", "We suggest your country from your device's time zone and language, not your location. The country you choose is kept on your device and you can change it at any time.")}</li>
+        <li>{t("إذا كان لديك محل: اسمه وبلده وعنوانه ورقمه ورابطه ومنتجاته، وهذه تظهر للعملاء.", "If you have a shop: its name, country, address, phone, link and products. Customers can see these.")}</li>
+      </ul>
+      <h2>{t("أين تذهب صورك", "Where your photos go")}</h2>
+      <p>{t("إزالة خلفية الصورة تتم على جهازك. وعندما يعمل التعرف التلقائي، تُرسل الصورة إلى خدمة Claude من شركة Anthropic للتعرف على القطعة، وتُرسل إليها أسماء القطع وألوانها وبلدك لاختيار الأطقم.", "Backgrounds are removed on your device. When automatic recognition is on, the photo is sent to Anthropic's Claude service to recognize the piece, and the names and colors of your pieces and your country are sent to it to pick outfits.")}</p>
+      <h2>{t("ما تراه المحلات", "What shops see")}</h2>
+      <p>{t("أعداد فقط: كم مرة ظهر المنتج، وكم شخصًا حفظه أو فتح مكان الشراء. لا ترى المحلات دولابك ولا صورك ولا بياناتك.", "Numbers only: how often a product was shown, and how many people saved it or opened where to buy it. Shops don't see your wardrobe, photos or details.")}</p>
+      <h2>{t("رأي الأصدقاء", "Asking friends")}</h2>
+      <p>{t("من لديه الرابط يرى الأطقم التي أرسلتها فقط. وينتهي الرابط بعد 48 ساعة.", "Anyone with the link sees only the outfits you sent. The link expires after 48 hours.")}</p>
+      <h2>{t("كيف تحذف بياناتك", "How to delete your data")}</h2>
+      <p>{t("يمكنك حذف أي قطعة من صفحتها في الدولاب، وأي طقم من المحفوظ. حذف القطعة يزيلها من دولابك، وقد يبقى ملف الصورة نفسه مخزنًا حتى ننظف النسخة التجريبية.", "You can delete any piece from its page in your wardrobe and any outfit from your saved list. Deleting a piece removes it from your wardrobe, but the photo file itself may stay stored until we clean up the trial version.")}</p>
+    </article>
+  );
+}
