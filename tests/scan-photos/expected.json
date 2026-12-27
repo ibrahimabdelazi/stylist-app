@@ -1,0 +1,32 @@
+{
+ "ladder-1.jpg": { "width": 1024, "height": 768, "pieces": [
+  {"label": "جاكت جلد أسود", "category": "outer", "colors": ["أسود"], "box": [82, 78, 374, 431]},
+  {"label": "كاب أسود", "category": "accessory", "colors": ["أسود"], "box": [242, 0, 377, 132]},
+  {"label": "قميص أبيض (شمال)", "category": "top", "colors": ["أبيض"], "box": [172, 365, 400, 686]},
+  {"label": "شورت نبيتي", "category": "bottom", "colors": ["نبيتي"], "box": [64, 489, 250, 686]},
+  {"label": "بوت أسود", "category": "shoes", "colors": ["أسود"], "box": [188, 644, 307, 763]},
+  {"label": "ترنش بيج", "category": "outer", "colors": ["بيج"], "box": [563, 39, 842, 388]},
+  {"label": "برنيطة", "category": "accessory", "colors": ["أسود", "كحلي"], "box": [776, 0, 917, 132]},
+  {"label": "جينز أزرق", "category": "bottom", "colors": ["أزرق"], "box": [765, 279, 884, 563]},
+  {"label": "قميص أبيض (يمين)", "category": "top", "colors": ["أبيض"], "box": [586, 380, 819, 690]},
+  {"label": "كوتشي أبيض", "category": "shoes", "colors": ["أبيض"], "box": [770, 683, 866, 760]}
+ ] },
+ "ladder-2.jpg": { "width": 1024, "height": 768, "pieces": [
+  {"label": "قميص جينز", "category": "top", "colors": ["أزرق"], "box": [37, 140, 332, 469]},
+  {"label": "جاكت زيتي", "category": "outer", "colors": ["زيتي", "أخضر"], "box": [95, 85, 374, 512]},
+  {"label": "سكارف", "category": "accessory", "colors": ["أسود", "كحلي"], "box": [273, 16, 382, 326]},
+  {"label": "جيبة جلد سودا", "category": "bottom", "colors": ["أسود"], "box": [169, 434, 394, 641]},
+  {"label": "بوت أسود (شمال)", "category": "shoes", "colors": ["أسود", "كحلي"], "box": [192, 652, 309, 760]},
+  {"label": "جاكت أبيض", "category": "outer", "colors": ["أبيض"], "box": [537, 31, 801, 447]},
+  {"label": "بلوزة مخططة", "category": "top", "colors": ["أبيض", "متعدد", "كحلي", "أزرق"], "box": [653, 85, 925, 388]},
+  {"label": "شنطة سودا", "category": "accessory", "colors": ["أسود"], "box": [661, 465, 804, 628]},
+  {"label": "بنطلون أحمر", "category": "bottom", "colors": ["أحمر", "وردي"], "box": [785, 411, 905, 695]},
+  {"label": "بوت أسود (يمين)", "category": "shoes", "colors": ["أسود"], "box": [692, 633, 790, 763]}
+ ] },
+ "bed.jpg": { "width": 854, "height": 1024, "pieces": [
+  {"label": "بليزر غامق", "category": "outer", "colors": ["أسود", "كحلي"], "box": [0, 14, 854, 706]},
+  {"label": "بلوزة مخططة", "category": "top", "colors": ["أبيض", "متعدد", "بيج"], "box": [392, 83, 550, 498]},
+  {"label": "جيبة بيج", "category": "bottom", "colors": ["بيج", "أبيض"], "box": [83, 470, 830, 1024]},
+  {"label": "جزمة بني", "category": "shoes", "colors": ["بني", "بيج", "متعدد"], "box": [0, 560, 360, 983]}
+ ] }
+}

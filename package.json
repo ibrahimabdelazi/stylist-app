@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "seed": "tsx scripts/seed.ts",
+    "eval:scan": "tsx scripts/eval-scan.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
