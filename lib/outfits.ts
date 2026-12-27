@@ -54,6 +54,20 @@ function combos(p: Pools): Item[][] {
   return out;
 }
 
+/** كل الأطقم السليمة اللي فيها القطعة دي بالذات، والباقي من الدولاب. */
+export function outfitsWith(piece: Item, wardrobe: Item[], occ: Occasion): Array<{ parts: Item[]; score: number }> {
+  if (!fitsOccasion(piece, occ, piece.category === "accessory")) return [];
+  const p = pools(wardrobe, occ);
+  p[piece.category] = [piece];
+  if (piece.category === "dress") { p.top = []; p.bottom = []; }
+  if (piece.category === "top" || piece.category === "bottom") p.dress = [];
+  return combos(p)
+    .map((parts) => (piece.category === "accessory" ? [...parts, piece] : parts))
+    .filter((parts) => parts.includes(piece))
+    .map((parts) => ({ parts, score: scoreOutfit(parts, occ) }))
+    .filter((c) => c.score > 0);
+}
+
 export interface BuildResult {
   candidates: Outfit[]; // مرتبة من الأحسن، متنوعة
   gaps: string[]; // أنواع ناقصة من الدولاب للمناسبة دي

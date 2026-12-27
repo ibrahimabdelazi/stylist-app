@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import ItemEditor from "@/components/ItemEditor";
+import MultiScan from "@/components/MultiScan";
 import ItemGrid from "@/components/ItemGrid";
 import type { Item } from "@/lib/types";
 
@@ -22,6 +23,7 @@ export default function Wardrobe() {
           ))}
         </div>
       </div>
+      <MultiScan onSaved={load} />
       <ItemEditor onSaved={load} />
       <p id="delHint" className="muted" style={{ display: "none" }}>اضغط "مسح" تاني عشان تأكد.</p>
       <ItemGrid items={items} onDelete={del} />

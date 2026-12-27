@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import { OCCASIONS } from "@/lib/occasions";
+import AskFriends from "@/components/AskFriends";
 import type { Item } from "@/lib/types";
 
 type ShownItem = Item & { shopName?: string };
-interface Res { outfits: Array<{ reason: string; items: ShownItem[] }>; message?: string; usedAI: boolean; ms: number; error?: string }
+interface Res { outfits: Array<{ itemIds: string[]; reason: string; items: ShownItem[] }>; message?: string; usedAI: boolean; ms: number; error?: string }
 
 export default function Style() {
   const [occ, setOcc] = useState(""); const [res, setRes] = useState<Res | null>(null); const [busy, setBusy] = useState(false);
@@ -43,6 +44,7 @@ export default function Style() {
           ))}
         </div>
       ))}
+      <AskFriends key={res ? `${occ}-${res.ms}` : "none"} occasion={occ} outfits={res?.outfits?.map((o) => o.itemIds) ?? []} />
       {res && !res.error && !res.message && <p className="muted">{res.usedAI ? "اختارها ستايليستي بالذكاء الاصطناعي" : "اختارتها قواعد التنسيق"} في {(res.ms / 1000).toFixed(1)} ثانية.</p>}
     </>
   );

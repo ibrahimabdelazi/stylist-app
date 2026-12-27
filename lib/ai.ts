@@ -4,7 +4,9 @@ import type { Item, Category, Gender, Outfit } from "./types";
 import type { Occasion } from "./occasions";
 import { COLOR_FAMILIES } from "./colors";
 import { MODEL, costUsd } from "./cost";
-import { update } from "./db";
+import { update, type UsageLog } from "./db";
+import { MAX_PIECES, type RawPiece } from "./scan";
+import type { ImageType } from "./upload";
 
 export const aiEnabled = () =>
   Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) && process.env.STYLIST_AI !== "off";
@@ -12,11 +14,11 @@ export const aiEnabled = () =>
 let client: Anthropic | null = null;
 const getClient = () => (client ??= new Anthropic());
 
-async function askJson<T>(kind: "classify" | "outfits", content: Anthropic.Beta.BetaContentBlockParam[], schema: object, system: string): Promise<T> {
+async function askJson<T>(kind: UsageLog["kind"], content: Anthropic.Beta.BetaContentBlockParam[], schema: object, system: string, maxTokens = 2000): Promise<T> {
   const started = Date.now();
   const res = await getClient().beta.messages.create({
     model: MODEL,
-    max_tokens: 2000,
+    max_tokens: maxTokens,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     system,
@@ -40,31 +42,59 @@ const GENDERS: Gender[] = ["men", "women", "unisex"];
 
 export interface Classified { category: Category; name: string; color: string; formality: number; gender: Gender; isClothing: boolean }
 
+const pieceProps = {
+  category: { type: "string", enum: CATEGORIES },
+  name: { type: "string" },
+  color: { type: "string", enum: [...COLOR_FAMILIES] },
+  formality: { type: "integer", enum: [1, 2, 3, 4, 5] },
+  gender: { type: "string", enum: GENDERS },
+};
+
+// نفس تعريف الخانات للقطعة الواحدة وللصورة اللي فيها كذا قطعة
+const PIECE_RULES = `- category: top (shirt, t-shirt, blouse, sweater), bottom (trousers, jeans, skirt), dress (dress, abaya, jumpsuit), outer (jacket, blazer, coat, cardigan), shoes, accessory (bag, belt, tie, watch, scarf).
+- name: short Egyptian Arabic description, 2-4 words, e.g. "قميص أبيض كلاسيك".
+- color: the dominant color family.
+- formality: 1 very casual (sportswear), 2 casual, 3 smart casual, 4 formal, 5 very formal (suit, evening dress).
+- gender: who usually wears it in Egypt; unisex if unclear.`;
+
 const classifySchema = {
   type: "object", additionalProperties: false,
   required: ["isClothing", "category", "name", "color", "formality", "gender"],
-  properties: {
-    isClothing: { type: "boolean" },
-    category: { type: "string", enum: CATEGORIES },
-    name: { type: "string" },
-    color: { type: "string", enum: [...COLOR_FAMILIES] },
-    formality: { type: "integer", enum: [1, 2, 3, 4, 5] },
-    gender: { type: "string", enum: GENDERS },
-  },
+  properties: { isClothing: { type: "boolean" }, ...pieceProps },
 };
 
-export async function classifyImage(base64: string, mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif"): Promise<Classified> {
+export async function classifyImage(base64: string, mediaType: ImageType): Promise<Classified> {
   return askJson<Classified>("classify", [
     { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
     { type: "text", text: "صنّف قطعة اللبس الأساسية اللي في الصورة." },
   ], classifySchema,
   `You classify one clothing item from a photo for an Arabic (Egyptian) outfit app.
 - isClothing: false if the photo has no clothing, shoe or accessory item.
-- category: top (shirt, t-shirt, blouse, sweater), bottom (trousers, jeans, skirt), dress (dress, abaya, jumpsuit), outer (jacket, blazer, coat, cardigan), shoes, accessory (bag, belt, tie, watch, scarf).
-- name: short Egyptian Arabic description, 2-4 words, e.g. "قميص أبيض كلاسيك".
-- color: the dominant color family.
-- formality: 1 very casual (sportswear), 2 casual, 3 smart casual, 4 formal, 5 very formal (suit, evening dress).
-- gender: who usually wears it in Egypt; unisex if unclear.`);
+${PIECE_RULES}`);
+}
+
+const COORD = { type: "integer" };
+const scanSchema = {
+  type: "object", additionalProperties: false, required: ["pieces"],
+  properties: { pieces: { type: "array", items: {
+    type: "object", additionalProperties: false,
+    required: ["category", "name", "color", "formality", "gender", "x1", "y1", "x2", "y2"],
+    properties: { ...pieceProps, x1: COORD, y1: COORD, x2: COORD, y2: COORD },
+  } } },
+};
+
+/** كل قطع اللبس في صورة واحدة ومكانها بالبكسل. الصورة لازم تكون بنفس المقاس المبعوت. */
+export async function scanImage(base64: string, mediaType: ImageType, width: number, height: number): Promise<RawPiece[]> {
+  const out = await askJson<{ pieces: RawPiece[] }>("scan", [
+    { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
+    { type: "text", text: `الصورة مقاسها ${width}x${height} بكسل. طلّع كل قطع اللبس اللي فيها.` },
+  ], scanSchema,
+  `You list the separate clothing items in one photo (laid flat, or hanging in a closet) for an Arabic (Egyptian) outfit app.
+- One entry per item, at most ${MAX_PIECES}, clearest first. A pair of shoes is one entry. Never list the same item twice.
+- Skip anything that is not clothing, shoes or an accessory, and any item too hidden to tell what it is. Return an empty list if there is none.
+- x1, y1, x2, y2: the item's bounding box in absolute pixels of this image, origin at the top left, tight around the whole item.
+${PIECE_RULES}`, 8000);
+  return out.pieces;
 }
 
 interface Pick { picks: Array<{ index: number; reason: string }> }

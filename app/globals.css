@@ -40,6 +40,18 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--line); borde
 nav.bottom { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface-raised); border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 10px 0 14px; }
 nav.bottom a { text-decoration: none; font-size: 15px; }
 
+label input, label select { display: block; margin-top: 4px; }
+input[type="checkbox"] { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--nile); }
+
+/* كذا قطعة من صورة واحدة */
+.piece { border-top: 1px solid var(--line); padding: 12px 0; }
+.piece .thumb { width: 72px; flex: none; }
+.piece .who { flex: 1; min-width: 0; }
+
+/* رأي الصحاب */
+.bar { height: 8px; border-radius: var(--radius-pill); background: var(--linen); overflow: hidden; margin: 8px 0; }
+.bar i { display: block; height: 100%; background: var(--nile); }
+
 /* المدونة */
 .postList { list-style: none; margin: 0; padding: 0; }
 .postCard { display: block; color: inherit; text-decoration: none; }

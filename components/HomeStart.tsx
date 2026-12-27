@@ -13,6 +13,10 @@ export default function HomeStart() {
         <a className="btn" href="/wardrobe">ابدأ بدولابك</a>
       </div>
       <div className="card">
+        <p>واقف قدام قطعة ومش عارف تشتريها؟ صوّرها، ونقولك عندك زيها ولا لأ وهتلبسها مع إيه.</p>
+        <a className="btn secondary" href="/check">أشتريها ولا لأ؟</a>
+      </div>
+      <div className="card">
         <p className="muted">عايز تجرب الأول؟ فيه دولاب تجريبي فيه 20 قطعة ومحل تجريبي فيه 10 منتجات (بيانات مش حقيقية).</p>
         <button className="btn secondary" onClick={useDemo}>جرّب الدولاب التجريبي</button>
       </div>
