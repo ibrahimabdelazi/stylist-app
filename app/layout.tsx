@@ -30,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a href="/">الرئيسية</a>
           <a href="/wardrobe">دولابي</a>
           <a href="/style">نسّقلي</a>
+          <a href="/check">أشتريها؟</a>
           <a href="/shop">للمحلات</a>
         </nav>
       </body>

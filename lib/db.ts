@@ -3,21 +3,22 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import type { Item, Shop, Gender } from "./types";
+import type { Share } from "./share";
 import { sampleItems, sampleShop, DEMO_USER } from "./sample";
 
 export interface Profile { id: string; gender: Gender; createdAt: string }
-export interface UsageLog { at: string; kind: "classify" | "outfits"; costUsd: number; inputTokens: number; outputTokens: number; ms: number }
-export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[] }
+export interface UsageLog { at: string; kind: "classify" | "outfits" | "scan"; costUsd: number; inputTokens: number; outputTokens: number; ms: number }
+export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[]; shares: Share[] }
 
 // على Vercel الملفات الوحيدة اللي ينفع نكتب فيها في /tmp، وبتتمسح مع كل تشغيل جديد (مناسب للمعاينة بس)
 export const DATA_DIR = process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/stylist-data" : path.join(process.cwd(), "data"));
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 const DB_FILE = () => path.join(DATA_DIR, "db.json");
 
-const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [] });
+const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [], shares: [] });
 
 // أول مرة: نبدأ بالدولاب والمحل التجريبيين عشان المعاينة تبقى فيها حاجة تتشاف
-const initial = (): DB => ({ items: sampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [] });
+const initial = (): DB => ({ items: sampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [], shares: [] });
 
 export function readDB(): DB {
   if (!fs.existsSync(DB_FILE())) return process.env.STYLIST_NO_SAMPLE ? empty() : initial();

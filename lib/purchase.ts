@@ -1,0 +1,76 @@
+// "أشتريها ولا لأ؟": قرار بقواعد ثابتة من دولاب المستخدم نفسه
+import type { Gender, Item } from "./types";
+import type { ItemFields } from "./validate";
+import { OCCASIONS } from "./occasions";
+import { buildOutfits, fitsGender, outfitsWith } from "./outfits";
+
+export const CANDIDATE_ID = "candidate";
+export const MIN_WARDROBE = 3;
+const ENOUGH = 3; // أقل عدد أطقم يخلي القطعة تستاهل
+
+export type Verdict = "buy" | "maybe" | "skip";
+export interface PurchaseResult {
+  verdict: Verdict;
+  reason: string;
+  similar: Item[];
+  count: number; // كام طقم مختلف هتدخل فيه
+  outfits: Array<{ occasion: string; items: Item[] }>;
+  unlocks: string[]; // مناسبات الدولاب لوحده مكنش بيكفيها
+  alternatives: Array<{ item: Item; count: number }>;
+}
+
+/** "3 أطقم"، ولما العدد يكبر بنقف عند 10 عشان الرقم يفضل له معنى. */
+export const outfitCountText = (n: number) => (n > 10 ? "أكتر من 10 أطقم" : n === 1 ? "طقم واحد" : n === 2 ? "طقمين" : `${n} أطقم`);
+
+const firstWord = (s: string) => s.trim().split(/\s+/)[0];
+
+/** نفس النوع واللون، ونفس الرسمية أو نفس الاسم برسمية قريبة. الإكسسوار لازم نفس الاسم (ساعة مش زي حزام). */
+export function isSimilar(a: Pick<Item, "category" | "color" | "formality" | "name">, b: typeof a): boolean {
+  if (a.category !== b.category || a.color !== b.color) return false;
+  const gap = Math.abs(a.formality - b.formality), sameName = firstWord(a.name) === firstWord(b.name);
+  return a.category === "accessory" ? sameName && gap <= 1 : gap === 0 || (sameName && gap <= 1);
+}
+
+function wearings(piece: Item, wardrobe: Item[]) {
+  const all = OCCASIONS.flatMap((occ) => outfitsWith(piece, wardrobe, occ).map((o) => ({ occ, ...o })));
+  // الجاكت والجزمة بيضاعفوا العدد من غير ما الطقم يتغير بجد، فبنعد اختلاف القطع الأساسية بس
+  const key = (parts: Item[]) => parts.filter((p) => p.id !== piece.id && (p.category === "top" || p.category === "bottom" || p.category === "dress")).map((p) => p.id).sort().join("+");
+  return { all, count: new Set(all.map((o) => key(o.parts))).size };
+}
+
+export function evaluatePurchase(fields: ItemFields, owner: string, wardrobe: Item[], shopItems: Item[], gender: Gender): PurchaseResult {
+  const piece: Item = { ...fields, id: CANDIDATE_ID, owner, source: "wardrobe", createdAt: "" };
+  const similar = wardrobe.filter((w) => isSimilar(piece, w));
+  const { all, count } = wearings(piece, wardrobe);
+
+  // أحسن طقم من كل مناسبة، والأعلى درجة الأول
+  const best = OCCASIONS.flatMap((occ) => all.filter((o) => o.occ.id === occ.id).sort((a, b) => b.score - a.score).slice(0, 1)).sort((a, b) => b.score - a.score);
+  const unlocks = best.filter((o) => !buildOutfits(wardrobe, [], o.occ, gender, 1).candidates.length).map((o) => o.occ.name);
+
+  let verdict: Verdict, reason: string;
+  if (similar.length) {
+    verdict = "skip";
+    reason = `عندك ${similar[0].name} في دولابك، وبيأدي نفس الغرض.`;
+  } else if (count === 0) {
+    verdict = "skip";
+    reason = "مفيش في دولابك قطع تكمّل معاها طقم. هتحتاج تشتري حاجات تانية عشان تلبسها.";
+  } else if (unlocks.length) {
+    verdict = "buy";
+    reason = `هتكمّل دولابك لـ${unlocks.join(" و")}، ومكنش عندك طقم كامل ليها.`;
+  } else if (count >= ENOUGH) {
+    verdict = "buy";
+    reason = `معندكش زيها، وتقدر تلبسها في ${outfitCountText(count)} من دولابك.`;
+  } else {
+    verdict = "maybe";
+    reason = `معندكش زيها، بس مش هتدخل غير في ${outfitCountText(count)} من دولابك.`;
+  }
+
+  const alternatives = verdict === "buy" ? [] : shopItems
+    .filter((s) => s.category === piece.category && fitsGender(s, gender) && !isSimilar(s, piece) && !wardrobe.some((w) => isSimilar(s, w)))
+    .map((item) => ({ item, count: wearings(item, wardrobe).count }))
+    .filter((a) => a.count >= ENOUGH && (similar.length > 0 || a.count > count))
+    .sort((a, b) => b.count - a.count || a.item.shop!.price - b.item.shop!.price)
+    .slice(0, 2);
+
+  return { verdict, reason, similar: similar.slice(0, 3), count, unlocks, alternatives, outfits: best.slice(0, 3).map((o) => ({ occasion: o.occ.name, items: o.parts })) };
+}

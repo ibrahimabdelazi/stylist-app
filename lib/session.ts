@@ -39,3 +39,14 @@ export async function getShopId(): Promise<string | null> {
 export async function setShopId(sid: string) {
   (await cookies()).set("sid", sid, { httpOnly: true, sameSite: "lax", maxAge: YEAR, path: "/" });
 }
+
+/** رقم عشوائي للجهاز، للتصويت بس. منفصل عن uid لأن كل اللي بيجربوا الدولاب التجريبي ليهم نفس الـ uid. */
+export async function getDeviceId(): Promise<string> {
+  const jar = await cookies();
+  let vid = jar.get("vid")?.value;
+  if (!vid) {
+    vid = newId("dev");
+    jar.set("vid", vid, { httpOnly: true, sameSite: "lax", maxAge: YEAR, path: "/" });
+  }
+  return vid;
+}
