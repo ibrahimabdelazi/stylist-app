@@ -1,16 +1,17 @@
 // صفحة النهارده: المناسبة الجاية، والقطع اللي متلبستش من فترة
 import type { Profile, Wear } from "./db";
 import type { Item } from "./types";
-import { OCCASIONS } from "./occasions";
+import { isOccasion } from "./occasions";
+import { fridayWeekend } from "./countries";
 import { dayOf, daysBetween } from "./days";
 
 export const IDLE_DAYS = 30;
 
-/** المناسبة اللي العميل كاتبها لو لسه مجاتش، وإلا حسب اليوم: الجمعة زيارة، السبت خروجة، والباقي شغل. */
-export function nextOccasion(plan: Profile["plan"], today: string): { id: string; date: string; planned: boolean } {
-  if (plan && plan.date >= today && OCCASIONS.some((o) => o.id === plan.occasion)) return { id: plan.occasion, date: plan.date, planned: true };
+/** المناسبة اللي العميل كاتبها لو لسه مجاتش، وإلا حسب اليوم وإجازة البلد، والباقي شغل. */
+export function nextOccasion(plan: Profile["plan"], today: string, country = "EG"): { id: string; date: string; planned: boolean } {
+  if (plan && plan.date >= today && isOccasion(plan.occasion)) return { id: plan.occasion, date: plan.date, planned: true };
   const wd = new Date(today).getUTCDay();
-  return { id: wd === 5 ? "friday" : wd === 6 ? "outing" : "work", date: today, planned: false };
+  return { id: fridayWeekend(country) ? (wd === 5 ? "friday" : wd === 6 ? "outing" : "work") : wd === 0 || wd === 6 ? "outing" : "work", date: today, planned: false };
 }
 
 export const lastWorn = (itemId: string, wears: Wear[]): string | null =>

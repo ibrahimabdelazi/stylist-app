@@ -1,37 +1,38 @@
 // المستخدم يختار مناسبة، ويرجعله 3 أطقم
 import { NextResponse } from "next/server";
-import { readDB, update } from "@/lib/db";
+import { update } from "@/lib/db";
 import { dayOf } from "@/lib/days";
 import { getDeviceId, getProfile, getUserId } from "@/lib/session";
 import { getOccasion, occasionTitle } from "@/lib/occasions";
 import { buildAround } from "@/lib/outfits";
 import { suggest, type StyleResult } from "@/lib/stylist";
 import { aiEnabled, pickOutfits } from "@/lib/ai";
-import { wardrobeOf, withShop } from "@/lib/server";
+import { tr } from "@/lib/i18n";
+import { ctxOf, fail, productsOf, viewDB, wardrobeOf, withShop } from "@/lib/server";
 import { addEvents } from "@/lib/stats";
 import { allowed } from "@/lib/store";
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({}));
-  const occ = getOccasion(String(body.occasion), body.detail);
-  if (!occ) return NextResponse.json({ error: "اختار مناسبة" }, { status: 400 });
+  const ctx = ctxOf(req), body = await req.json().catch(() => ({}));
+  const occ = getOccasion(String(body.occasion), body.detail, ctx);
+  if (!occ) return fail(ctx, 400, { ar: "اختر مناسبة", en: "Pick an occasion" });
   const uid = (await getUserId())!;
-  const db = readDB(), profile = getProfile(uid);
+  const db = viewDB(ctx), profile = getProfile(uid);
   let result: StyleResult;
   if (body.with) {
     const wardrobe = wardrobeOf(db, uid), piece = wardrobe.find((i) => i.id === body.with);
-    if (!piece) return NextResponse.json({ error: "القطعة دي مش في دولابك" }, { status: 404 });
+    if (!piece) return fail(ctx, 404, { ar: "هذه القطعة ليست في دولابك", en: "That piece isn't in your wardrobe" });
     const outfits = buildAround(piece, wardrobe, occ);
-    result = { outfits, gaps: [], usedAI: false, ms: 0, message: outfits.length ? undefined : `"${piece.name}" مش بتكمّل طقم للمناسبة دي من دولابك. جرّب مناسبة تانية.` };
+    result = { outfits, gaps: [], usedAI: false, ms: 0, message: outfits.length ? undefined : tr(ctx.lang)(`لا يوجد في دولابك طقم كامل مع "${piece.name}" لهذه المناسبة. جرّب مناسبة أخرى.`, `Your wardrobe can't complete an outfit with "${piece.name}" for this occasion. Try another one.`) };
   } else {
-    result = await suggest(uid, db.items.filter((i) => i.source !== "shop" || allowed(i, profile)), occ, profile.gender, aiEnabled() ? pickOutfits : undefined);
+    result = await suggest(uid, [...wardrobeOf(db, uid), ...productsOf(db, ctx).filter((i) => allowed(i, profile))], occ, profile.gender, aiEnabled() ? pickOutfits : undefined);
   }
   const shown = result.outfits.flatMap((o) => o.shopItemIds);
-  if (shown.length) { const who = await getDeviceId(); update((d) => { d.events = addEvents(d.events, "shown", shown, who, dayOf()); }); }
+  if (shown.length) { const who = await getDeviceId(); update((d) => { d.events = addEvents(d.events, "shown", shown, who, dayOf(new Date(), ctx.tz)); }); }
   const byId = new Map(db.items.map((i) => [i.id, i]));
   const saved = db.saved.filter((s) => s.owner === uid).map((s) => [...s.itemIds].sort().join());
   return NextResponse.json({
-    ...result, title: occasionTitle(occ.id, body.detail),
+    ...result, title: occasionTitle(occ.id, body.detail, ctx),
     outfits: result.outfits.map((o) => ({ ...o, saved: saved.includes([...o.itemIds].sort().join()), items: o.itemIds.map((id) => withShop(db, byId.get(id)!)) })),
   });
 }

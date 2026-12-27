@@ -1,6 +1,7 @@
 // نقطة الدخول: من الدولاب والمناسبة لـ 3 أطقم
 import type { Item, Gender, Outfit } from "./types";
 import type { Occasion } from "./occasions";
+import { tr } from "./i18n";
 import { buildOutfits, validateOutfit } from "./outfits";
 
 export type Picker = (cands: Outfit[], byId: Map<string, Item>, occ: Occasion) => Promise<Outfit[]>;
@@ -14,7 +15,7 @@ export async function suggest(ownerId: string, all: Item[], occ: Occasion, gende
   const byId = new Map(all.map((i) => [i.id, i]));
   const { candidates, gaps } = buildOutfits(wardrobe, shopItems, occ, gender);
   if (!candidates.length)
-    return { outfits: [], gaps, usedAI: false, ms: Date.now() - started, message: "مفيش قطع كفاية في دولابك للمناسبة دي. ضيف قطع أكتر." };
+    return { outfits: [], gaps, usedAI: false, ms: Date.now() - started, message: tr(occ.lang)("لا توجد قطع كافية في دولابك لهذه المناسبة. أضف قطعًا أخرى.", "There aren't enough pieces in your wardrobe for this occasion yet. Add a few more.") };
 
   let outfits = candidates.slice(0, 3);
   let usedAI = false;

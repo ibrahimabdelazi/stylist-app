@@ -1,6 +1,7 @@
 // رأي الصحاب: لينك فيه الأطقم بس، من غير الدولاب ولا صاحبه، وبينتهي لوحده
 import crypto from "node:crypto";
 import type { Category, Item } from "./types";
+import { tr, type Lang } from "./i18n";
 
 export const SHARE_HOURS = 48;
 const MAX_VOTERS = 500;
@@ -28,10 +29,11 @@ export const isLive = (s: Share, now = Date.now()) => Date.parse(s.expiresAt) > 
 export const findShare = (shares: Share[], id: string, now = Date.now()) => shares.find((s) => s.id === id && isLive(s, now));
 
 /** صوت واحد لكل جهاز، وينفع يغيره. */
-export function vote(s: Share, device: string, choice: unknown): string | null {
-  if (s.owner === device) return "ده تصويتك إنت. ابعت اللينك لصحابك.";
-  if (typeof choice !== "number" || !Number.isInteger(choice) || choice < 0 || choice >= s.outfits.length) return "اختار طقم من الموجودين";
-  if (!(device in s.votes) && Object.keys(s.votes).length >= MAX_VOTERS) return "التصويت ده وصل لأقصى عدد";
+export function vote(s: Share, device: string, choice: unknown, lang: Lang = "ar"): string | null {
+  const t = tr(lang);
+  if (s.owner === device) return t("هذا التصويت لك. أرسل الرابط إلى أصدقائك.", "This is your own poll. Send the link to your friends.");
+  if (typeof choice !== "number" || !Number.isInteger(choice) || choice < 0 || choice >= s.outfits.length) return t("اختر طقمًا من الموجودين", "Pick one of the outfits");
+  if (!(device in s.votes) && Object.keys(s.votes).length >= MAX_VOTERS) return t("وصل هذا التصويت إلى أقصى عدد", "This poll has reached its limit");
   s.votes[device] = choice;
   return null;
 }

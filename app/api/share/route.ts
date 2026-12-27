@@ -4,6 +4,7 @@ import { readDB, update } from "@/lib/db";
 import { getDeviceId, getUserId } from "@/lib/session";
 import { getOccasion } from "@/lib/occasions";
 import { validateOutfit } from "@/lib/outfits";
+import { ctxOf, fail, viewDB } from "@/lib/server";
 import { createShare, isLive } from "@/lib/share";
 import type { Item } from "@/lib/types";
 
@@ -14,17 +15,17 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({}));
-  const occ = getOccasion(String(body.occasion));
+  const ctx = ctxOf(req), body = await req.json().catch(() => ({}));
+  const occ = getOccasion(String(body.occasion), 0, ctx);
   const lists: unknown = body.outfits;
   if (!occ || !Array.isArray(lists) || lists.length < 2 || lists.length > 3 || !lists.every((l) => Array.isArray(l) && l.length <= 6 && l.every((id) => typeof id === "string")))
-    return NextResponse.json({ error: "محتاجين طقمين على الأقل عشان صحابك يختاروا" }, { status: 400 });
-  const uid = (await getUserId())!, byId = new Map(readDB().items.map((i) => [i.id, i]));
+    return fail(ctx, 400, { ar: "نحتاج إلى طقمين على الأقل حتى يختار أصدقاؤك", en: "Your friends need at least two outfits to choose from" });
+  const uid = (await getUserId())!, byId = new Map(viewDB(ctx).items.map((i) => [i.id, i]));
   const outfits: Item[][] = [];
   for (const itemIds of lists as string[][]) {
     // نفس الفحص بتاع الاقتراحات: ميتشاركش غير طقم سليم من دولاب صاحبه أو من المحلات
     const shopItemIds = itemIds.filter((id) => byId.get(id)?.source === "shop");
-    if (validateOutfit({ itemIds, shopItemIds, score: 0, reason: "" }, byId, uid).length) return NextResponse.json({ error: "فيه طقم اتغير. اطلب أطقم جديدة وجرّب تاني." }, { status: 400 });
+    if (validateOutfit({ itemIds, shopItemIds, score: 0, reason: "" }, byId, uid).length) return fail(ctx, 400, { ar: "تغيّر أحد الأطقم. اطلب أطقمًا جديدة وحاول مرة أخرى.", en: "One of the outfits has changed. Get new outfits and try again." });
     outfits.push(itemIds.map((id) => byId.get(id)!));
   }
   const share = createShare(await getDeviceId(), occ.name, outfits);
