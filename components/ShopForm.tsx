@@ -16,12 +16,12 @@ export default function ShopForm() {
   return (
     <form className="card shopForm" onSubmit={(e) => { e.preventDefault(); register({ ...f, country: country || detected }); }}>
       <label>{t("اسم المحل", "Shop name")}<input required maxLength={80} {...on("name")} /></label>
-      <label>{t("البلد. منتجاتك تظهر للعملاء فيه، وأسعارك بعملته", "Country. Your products show to customers there, priced in its currency")}<CountrySelect value={country || undefined} onChange={setShopCountry} /></label>
-      <div className="row"><label>{t("رقم الهاتف (اختياري)", "Phone (optional)")}<input inputMode="tel" dir="ltr" {...on("phone")} /></label><label>{t("العنوان", "Address")}<input {...on("address")} /></label></div>
-      <label>{t("رابط المتجر الإلكتروني (إن وجد)", "Online shop link (if any)")}<input dir="ltr" placeholder="https://" {...on("link")} /></label>
+      <label>{t("البلد. تظهر منتجاتك لعملاء هذا البلد، وأسعارك بعملته", "Country. Your products show to customers there, priced in its currency", "البلد. منتجاتك هتظهر لعملاء البلد ده، وأسعارك بعملته")}<CountrySelect value={country || undefined} onChange={setShopCountry} /></label>
+      <div className="row"><label>{t("رقم الهاتف (اختياري)", "Phone (optional)", "رقم الموبايل (اختياري)")}<input inputMode="tel" dir="ltr" {...on("phone")} /></label><label>{t("العنوان", "Address")}<input {...on("address")} /></label></div>
+      <label>{t("رابط المتجر الإلكتروني (إن وجد)", "Online shop link (if any)", "رابط المتجر الأونلاين (لو موجود)")}<input dir="ltr" placeholder="https://" {...on("link")} /></label>
       {err && <p className="error" role="alert">{err}</p>}
       <button className="btn" style={{ marginTop: 14 }} disabled={busy}>{t("سجّل المحل", "Register the shop")}</button>
-      <p className="muted" style={{ marginBottom: 0 }}>{t("تريد أن تجرب أولًا؟", "Want a look first?")} <button type="button" className="link" onClick={() => register({ demo: true })}>{t("افتح لوحة المحل التجريبي", "Open the sample shop dashboard")}</button></p>
+      <p className="muted" style={{ marginBottom: 0 }}>{t("تريد أن تجرب أولًا؟", "Want a look first?", "عايز تجرب الأول؟")} <button type="button" className="link" onClick={() => register({ demo: true })}>{t("افتح لوحة المحل التجريبي", "Open the sample shop dashboard")}</button></p>
     </form>
   );
 }

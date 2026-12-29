@@ -44,7 +44,7 @@ export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel, submitL
 
   async function pick(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]; if (!f) return;
-    setErr(""); setNote(""); setBusy(t("نرفع الصورة ونتعرف على القطعة...", "Uploading and recognizing the piece..."));
+    setErr(""); setNote(""); setBusy(t("نرفع الصورة ونتعرف على القطعة...", "Uploading and recognizing the piece...", "بنرفع الصورة ونتعرف على القطعة..."));
     const mine = ++turn.current;
     try {
       const photo = await toCanvas(f, 1024);
@@ -52,7 +52,7 @@ export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel, submitL
       const r = await api("/api/classify", { method: "POST", body: fd });
       if (r.error) throw new Error(r.error);
       const g = r.guess;
-      if (g && !g.isClothing) setNote(t("لا يبدو أن في الصورة قطعة ملابس. تأكد من البيانات.", "This doesn't look like a piece of clothing. Check the details."));
+      if (g && !g.isClothing) setNote(t("يبدو أن الصورة ليست لقطعة ملابس. راجع البيانات.", "This doesn't look like a piece of clothing. Check the details.", "شكل الصورة دي مافيهاش قطعة لبس. راجع البيانات."));
       else if (r.note) setNote(r.note);
       setD({ image: r.image, name: g?.name ?? "", category: g?.category ?? "top", color: g?.color ?? "أبيض", formality: g?.formality ?? 3, gender: g?.gender ?? "unisex", price: "", sizes: "", link: "", address: "" });
       void clean(photo, r.image, mine);
@@ -64,13 +64,13 @@ export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel, submitL
     setErr("");
     if (onSubmit) {
       if (!d.name.trim()) return setErr(t("اكتب اسم القطعة", "Enter a name for the piece"));
-      setBusy(t("نقارنها بدولابك...", "Comparing it with your wardrobe..."));
+      setBusy(t("نقارنها بدولابك...", "Comparing it with your wardrobe...", "بنقارنها بدولابك..."));
       const e = await onSubmit(d);
       setBusy("");
       if (e) return setErr(e);
       return close();
     }
-    setBusy(t("نحفظ...", "Saving..."));
+    setBusy(t("نحفظ...", "Saving...", "بنحفظ..."));
     const r = await sendJson("/api/items", { ...d, source: shop ? "shop" : "wardrobe" });
     setBusy("");
     if (r.error) return setErr(r.error);
@@ -92,16 +92,16 @@ export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel, submitL
         <>
           <img className="thumb" style={{ width: 140 }} src={`/api/img/${d.image}`} alt="" />
           <div role="status">
-            {cut === "working" && <p className="muted">{t("نزيل خلفية الصورة. يمكنك إكمال البيانات حتى ننتهي.", "Removing the background. You can fill in the details meanwhile.")}</p>}
-            {typeof cut === "object" && <button className="link" onClick={() => set("image", d.image === cut.clean ? cut.original : cut.clean)}>{d.image === cut.clean ? t("القص غير دقيق؟ أعد الصورة الأصلية", "Cut-out not right? Use the original photo") : t("أزل الخلفية من جديد", "Remove the background again")}</button>}
+            {cut === "working" && <p className="muted">{t("نزيل خلفية الصورة. أكمل البيانات حتى ننتهي.", "Removing the background. You can fill in the details meanwhile.", "بنشيل خلفية الصورة. كمّل البيانات لحد ما نخلص.")}</p>}
+            {typeof cut === "object" && <button className="link" onClick={() => set("image", d.image === cut.clean ? cut.original : cut.clean)}>{d.image === cut.clean ? t("القص غير دقيق؟ ارجع إلى الصورة الأصلية", "Cut-out not right? Use the original photo", "القص مش مظبوط؟ رجّع الصورة الأصلية") : t("أزل الخلفية مرة أخرى", "Remove the background again", "شيل الخلفية تاني")}</button>}
           </div>
           <PieceFields value={d} onChange={set} />
           {shop && (
             <>
               <label>{t("السعر", "Price")} ({currencyLabel(shop.currency, lang)})<input inputMode="numeric" value={d.price} onChange={(e) => set("price", e.target.value)} /></label>
-              <label>{t("المقاسات (افصل بينها بفاصلة)", "Sizes (separate with commas)")}<input value={d.sizes} onChange={(e) => set("sizes", e.target.value)} placeholder="M, L, XL" /></label>
+              <label>{t("المقاسات (افصل بينها بفاصلة)", "Sizes (separate with commas)", "المقاسات (افصل بينهم بفاصلة)")}<input value={d.sizes} onChange={(e) => set("sizes", e.target.value)} placeholder="M, L, XL" /></label>
               <label>{t("رابط المنتج (اختياري)", "Product link (optional)")}<input dir="ltr" value={d.link} onChange={(e) => set("link", e.target.value)} placeholder="https://" /></label>
-              <label>{t("عنوان مختلف عن عنوان المحل (اختياري)", "Address, if different from the shop (optional)")}<input value={d.address} onChange={(e) => set("address", e.target.value)} /></label>
+              <label>{t("عنوان مختلف عن عنوان المحل (اختياري)", "Address, if different from the shop (optional)", "عنوان غير عنوان المحل (اختياري)")}<input value={d.address} onChange={(e) => set("address", e.target.value)} /></label>
             </>
           )}
           {preview?.(d)}

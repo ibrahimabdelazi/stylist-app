@@ -1,7 +1,5 @@
 // اختبارات كارت K: كل الدول العربية بالعربي، وباقي العالم بالإنجليزي. K2 (الصفحات في المتصفح) نتيجته في MONAYAR.md
 import { describe, expect, it } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { artName, basicsFor } from "../lib/art";
 import { ARAB, COUNTRIES, countryName, currencyOf, guessCountry, isArab, money, parseNumber, samplePrice } from "../lib/countries";
 import { initial, type DB } from "../lib/db";
@@ -16,7 +14,6 @@ import type { Item } from "../lib/types";
 
 const ctx = (country: string, lang: Ctx["lang"] = "ar"): Ctx => ({ lang, country, tz: "UTC" });
 const ARABIC = /[\u0600-\u06ff]/;
-const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(join(dir, f.name)) : [join(dir, f.name)]));
 
 describe("K1: كل بلد بعملته ومناسباته", () => {
   it("الـ 22 دولة عربية موجودين، وكل بلد في العالم ليه اسم وعملة وسعر مكتوب صح", () => {
@@ -112,15 +109,7 @@ describe("K5: كل لغة لوحدها", () => {
       }
     }
   });
-  it("مفيش كلام عامي في نصوص الشاشات", () => {
-    const dialect = /(?<![\u0600-\u06ff])(?:عايز|عاوز|دلوقتي|عشان|علشان|اللي|مش|مفيش|ازاي|إزاي|فين|كده|بتاع|ده|دي|إيه|ايه|يلا|بكرة|النهارده|لسه|هدوم|جزمة|كوتشي)(?![\u0600-\u06ff])/;
-    const bad: string[] = [];
-    for (const f of [...files("app"), ...files("components"), ...files("lib")].filter((f) => /\.tsx?$/.test(f))) {
-      const src = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[\s;{}),])\/\/.*$/gm, "$1").replace(/(?:throw new Error|errs\.push)\(.*$/gm, ""); // من غير التعليقات ورسايل المطور
-      for (const m of src.matchAll(/"([^"\n]*)"|`([^`]*)`|>([^<>{}\n]+)</g)) { const s = m[1] ?? m[2] ?? m[3]; if (dialect.test(s)) bad.push(`${f}: ${s.slice(0, 80)}`); }
-    }
-    expect(bad).toEqual([]);
-  });
+  // فحص كلام الشاشات العربي بنسختيه في tests/words.test.ts (كارت M، بقرار إبراهيم 2026-12-29)
   it("القطعة المتشابهة بتتعرف بالإنجليزي", () => {
     const i = (name: string, category: Item["category"]) => ({ name, category, color: "أسود", formality: 3 });
     expect(isSimilar(i("Black belt", "accessory"), i("Leather belt", "accessory"))).toBe(true);

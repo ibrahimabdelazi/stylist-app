@@ -11,7 +11,7 @@ import type { Item } from "@/lib/types";
 import { CANDIDATE_ID, outfitCountText, type PurchaseResult } from "@/lib/purchase";
 
 type Res = Omit<PurchaseResult, "alternatives"> & { alternatives: Array<{ item: Item; count: number; shopName?: string }> };
-const TITLE = { buy: { ar: "اشترها", en: "Buy it" }, maybe: { ar: "فكّر قليلًا", en: "Think about it" }, skip: { ar: "لا تشترها", en: "Skip it" } };
+const TITLE = { buy: { ar: "اشترها", en: "Buy it", eg: "اشتريها" }, maybe: { ar: "فكّر قليلًا", en: "Think about it", eg: "فكّر شوية" }, skip: { ar: "لا أنصحك بها", en: "Skip it", eg: "بلاش تشتريها" } };
 
 export default function Check() {
   const { t, lang } = useLang();
@@ -31,14 +31,14 @@ export default function Check() {
 
   if (!res || !piece) return (
     <>
-      <TopBar title={t("أشتريها أم لا؟", "Should I buy it?")} back="/today" />
-      <p className="muted">{t("صوّر القطعة في المحل، أو ارفع صورتها من هاتفك. سنقارنها بدولابك ونخبرك برأينا.", "Take a photo in the shop or upload one from your phone. We'll compare it with your wardrobe and tell you what we think.")}</p>
-      <ItemEditor onSubmit={check} pickLabel={t("اختر صورة القطعة", "Choose a photo")} submitLabel={t("ما رأيك؟", "What do you think?")} />
+      <TopBar title={t("أشتريها أم لا؟", "Should I buy it?", "أشتريها ولا لأ؟")} back="/today" />
+      <p className="muted">{t("صوّر القطعة في المحل، أو ارفع صورتها من هاتفك، وسنقارنها بملابسك ونقول لك رأينا.", "Take a photo in the shop or upload one from your phone. We'll compare it with your wardrobe and tell you what we think.", "صوّر القطعة في المحل، أو ارفع صورتها من موبايلك. هنقارنها بدولابك ونقولك رأينا.")}</p>
+      <ItemEditor onSubmit={check} pickLabel={t("اختر صورة القطعة", "Choose a photo", "اختار صورة القطعة")} submitLabel={t("ما رأيك؟", "What do you think?", "إيه رأيك؟")} />
     </>
   );
   return (
     <>
-      <TopBar title={t("أشتريها أم لا؟", "Should I buy it?")} onBack={() => setRes(null)} />
+      <TopBar title={t("أشتريها أم لا؟", "Should I buy it?", "أشتريها ولا لأ؟")} onBack={() => setRes(null)} />
       <div className={`verdict ${res.verdict}`}>
         <img src={`/api/img/${piece.image}`} alt={piece.name} />
         <div><h2>{t(TITLE[res.verdict])}</h2><p>{res.reason}</p></div>
@@ -49,7 +49,7 @@ export default function Check() {
           <Looks looks={res.outfits.map((o) => ({ title: o.occasion, items: o.items.map((i) => (i.id === CANDIDATE_ID ? { ...i, image: piece.image } : i)) }))} />
         </>
       )}
-      {res.similar.length > 0 && <><h2>{t("لديك ما يشبهها", "You already own")}</h2><ul className="scroller cards">{res.similar.map((i) => <li key={i.id}><A href={`/wardrobe/${i.id}`}><img className="thumb" src={`/api/img/${i.image}`} alt="" />{i.name}</A></li>)}</ul></>}
+      {res.similar.length > 0 && <><h2>{t("عندك ما يشبهها", "You already own", "عندك شبهها")}</h2><ul className="scroller cards">{res.similar.map((i) => <li key={i.id}><A href={`/wardrobe/${i.id}`}><img className="thumb" src={`/api/img/${i.image}`} alt="" />{i.name}</A></li>)}</ul></>}
       {res.alternatives.length > 0 && <h2>{t("بدائل من المحلات", "Alternatives from shops")}</h2>}
       {res.alternatives.length > 0 && (
         <div className="card list">
@@ -61,9 +61,9 @@ export default function Check() {
         </div>
       )}
       <div className="stack">
-        {saved ? <p role="status">{t("أضفناها إلى دولابك.", "Added to your wardrobe.")}</p> : <button className="btn" onClick={bought}>{t("اشتريتها، أضفها إلى دولابي", "I bought it, add it to my wardrobe")}</button>}
+        {saved ? <p role="status">{t("أضفناها إلى دولابك.", "Added to your wardrobe.", "ضفناها لدولابك.")}</p> : <button className="btn" onClick={bought}>{t("اشتريتها، أضفها إلى دولابي", "I bought it, add it to my wardrobe", "اشتريتها، ضيفها لدولابي")}</button>}
         {err && <p className="error" role="alert">{err}</p>}
-        <button className="btn secondary" onClick={() => setRes(null)}>{t("جرّب قطعة أخرى", "Check another piece")}</button>
+        <button className="btn secondary" onClick={() => setRes(null)}>{t("جرّب قطعة أخرى", "Check another piece", "جرّب قطعة تانية")}</button>
       </div>
     </>
   );

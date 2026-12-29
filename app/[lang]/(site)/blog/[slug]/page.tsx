@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import PostCard from "@/components/PostCard";
 import { A } from "@/components/Lang";
 import { formatDate, getPost, getPosts, relatedPosts, renderPost, summary, translations } from "@/lib/blog";
-import { LANGS, to, tr, type Lang } from "@/lib/i18n";
+import { LANGS, siteLang, to, tr, type Lang } from "@/lib/i18n";
 import { absoluteUrl, alternates, brand, jsonLd, ogLocale, SITE_NAME, SITE_NAME_AR, siteName } from "@/lib/site";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
@@ -36,11 +36,11 @@ export default async function PostPage({ params }: Props) {
   const graph = [
     {
       "@type": "BlogPosting", headline: post.title, description: post.description, image: absoluteUrl(post.cover), url, mainEntityOfPage: url,
-      datePublished: post.published, dateModified: post.updated, inLanguage: lang, author: org, publisher: org,
+      datePublished: post.published, dateModified: post.updated, inLanguage: siteLang(lang), author: org, publisher: org,
     },
     { "@type": "BreadcrumbList", itemListElement: crumbs.map(([name, href], i) => ({ "@type": "ListItem", position: i + 1, name, item: absoluteUrl(to(lang, href)) })) },
   ];
-  const minutes = post.minutes === 1 ? "دقيقة" : post.minutes === 2 ? "دقيقتان" : `${post.minutes} دقائق`;
+  const minutes = post.minutes === 1 ? "دقيقة" : post.minutes === 2 ? t("دقيقتان", "", "دقيقتين") : `${post.minutes} ${t("دقائق", "", "دقايق")}`;
   return (
     <>
     <article className="post reading">
@@ -53,8 +53,8 @@ export default async function PostPage({ params }: Props) {
       <div dangerouslySetInnerHTML={{ __html: renderPost(post.body, lang) }} />
       <aside className="card">
         <h2>{t("نسّق من دولابك", "Get outfits from your own wardrobe")}</h2>
-        <p>{t("أضف قطع ملابسك إلى ستايليستي واختر المناسبة، وستحصل على ثلاثة أطقم مما تملكه بالفعل.", "Add your clothes to Stylisti, pick the occasion and get three outfits from what you already have.")} {t("ويمكنك أيضًا", "You can also")} <A href="/alwan">{t("معرفة ما يليق مع أي لون", "see what goes with any color")}</A>{t("، أو", ", or")} <A href="/check">{t("تصوير قطعة قبل شرائها", "photograph a piece before you buy it")}</A> {t("لتعرف هل تناسب ملابسك.", "to check it against your clothes.")}</p>
-        <A className="btn" href="/start">{t("أضف أول قطعة", "Add your first piece")}</A>
+        <p>{t("أضف ملابسك إلى ستايليستي واختر المناسبة، وستجد ثلاثة أطقم مما عندك.", "Add your clothes to Stylisti, pick the occasion and get three outfits from what you already have.", "ضيف لبسك على ستايليستي واختار المناسبة، وهتلاقي تلات أطقم من اللي عندك.")} {t("وتستطيع أيضًا", "You can also", "وتقدر كمان")} <A href="/alwan">{t("معرفة ما يليق مع أي لون", "see what goes with any color", "تعرف أي لون يليق مع إيه")}</A>{t("، أو", ", or")} <A href="/check">{t("تصوير قطعة قبل شرائها", "photograph a piece before you buy it", "تصوّر قطعة قبل ما تشتريها")}</A> {t("لترى إن كانت تناسب ملابسك.", "to check it against your clothes.", "وتشوف تنفع مع لبسك ولا لأ.")}</p>
+        <A className="btn" href="/start">{t("أضف أول قطعة", "Add your first piece", "ضيف أول قطعة")}</A>
       </aside>
     </article>
     <section className="wrap related">

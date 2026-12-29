@@ -24,7 +24,8 @@ type Where = Pick<Ctx, "lang" | "country">;
 
 /** "3 أطقم"، ولما العدد يكبر بنقف عند 10 عشان الرقم يفضل له معنى. */
 export const outfitCountText = (n: number, lang: Lang = "ar") => tr(lang)(
-  n > 10 ? "أكثر من 10 أطقم" : n === 1 ? "طقم واحد" : n === 2 ? "طقمان" : `${n} أطقم`, n > 10 ? "10+ outfits" : n === 1 ? "1 outfit" : `${n} outfits`);
+  n > 10 ? "أكثر من 10 أطقم" : n === 1 ? "طقم واحد" : n === 2 ? "طقمان" : `${n} أطقم`, n > 10 ? "10+ outfits" : n === 1 ? "1 outfit" : `${n} outfits`,
+  n > 10 ? "أكتر من 10 أطقم" : n === 1 ? "طقم واحد" : n === 2 ? "طقمين" : `${n} أطقم`);
 
 /** الكلمة اللي بتقول القطعة دي إيه: الأولى بالعربي ("قميص أبيض")، والأخيرة بالإنجليزي ("White shirt"). */
 const noun = (s: string) => { const w = s.trim().toLowerCase().split(/\s+/); return /[\u0600-\u06ff]/.test(s) ? w[0] : w.at(-1); };
@@ -66,19 +67,19 @@ export function evaluatePurchase(fields: ItemFields, owner: string, wardrobe: It
   let verdict: Verdict, reason: string;
   if (similar.length) {
     verdict = "skip";
-    reason = t(`في دولابك ${similar[0].name}، وتؤدي الغرض نفسه.`, `You already own something that does the same job: ${lower(lang, similar[0].name)}.`);
+    reason = t(`عندك في الدولاب ${similar[0].name}، وتؤدي الغرض نفسه.`, `You already own something that does the same job: ${lower(lang, similar[0].name)}.`, `عندك في الدولاب ${similar[0].name}، وبتأدي نفس الغرض.`);
   } else if (count === 0) {
     verdict = "skip";
-    reason = t("لا توجد في دولابك قطع تكمل معها طقمًا. ستحتاج إلى شراء قطع أخرى حتى تلبسها.", "Nothing in your wardrobe completes an outfit with it, so you'd have to buy more pieces to wear it.");
+    reason = t("لا توجد في دولابك قطع تكمل معها طقمًا. ستحتاج إلى شراء قطع أخرى لتلبسها.", "Nothing in your wardrobe completes an outfit with it, so you'd have to buy more pieces to wear it.", "مفيش في دولابك قطع تكمّل معاها طقم. هتحتاج تشتري حاجات تانية عشان تلبسها.");
   } else if (unlocks.length) {
     verdict = "buy";
-    reason = t(`تكمل دولابك لهذه المناسبات: ${unlocks.join("، ")}. لم يكن لديك طقم كامل لها.`, `It completes your wardrobe for: ${and(lang, unlocks.map((u) => lower(lang, u)))}. You had no full outfit for that before.`);
+    reason = t(`تكمل دولابك في: ${unlocks.join("، ")}. لم يكن عندك طقم كامل لها.`, `It completes your wardrobe for: ${and(lang, unlocks.map((u) => lower(lang, u)))}. You had no full outfit for that before.`, `هتكمّل دولابك في: ${unlocks.join("، ")}. ماكانش عندك طقم كامل ليها.`);
   } else if (count >= ENOUGH) {
     verdict = "buy";
-    reason = t(`ليس لديك مثلها، ويمكنك أن تلبسها مع ملابسك بأكثر من شكل (${outfitCountText(count)}).`, `You don't own anything like it, and it works in ${outfitCountText(count, lang)} with your clothes.`);
+    reason = t(`ليس عندك مثلها، وتستطيع لبسها مع ملابسك بأكثر من شكل (${outfitCountText(count)}).`, `You don't own anything like it, and it works in ${outfitCountText(count, lang)} with your clothes.`, `معندكش زيها، وهتلبسها مع لبسك بكذا شكل (${outfitCountText(count, lang)}).`);
   } else {
     verdict = "maybe";
-    reason = t(`ليس لديك مثلها، لكنها لا تناسب الكثير من ملابسك (${outfitCountText(count)} فقط).`, `You don't own anything like it, but it only works in ${outfitCountText(count, lang)} with your clothes.`);
+    reason = t(`ليس عندك مثلها، لكنها لا تناسب الكثير من ملابسك (${outfitCountText(count)} فقط).`, `You don't own anything like it, but it only works in ${outfitCountText(count, lang)} with your clothes.`, `معندكش زيها، بس مش هتليق مع حاجات كتير من لبسك (${outfitCountText(count, lang)} بس).`);
   }
 
   const alternatives = verdict === "buy" ? [] : shopItems

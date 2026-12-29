@@ -20,14 +20,14 @@ export const fullDay = (day: string, w: Where = DEFAULT_CTX) => fmt(day, { day: 
 /** "اليوم"، "غدًا"، "الخميس"، أو "يوم 5 يناير" */
 export function whenText(day: string, today: string, w: Where = DEFAULT_CTX): string {
   const n = daysBetween(today, day), t = tr(w.lang);
-  if (n <= 0) return t("اليوم", "today");
-  if (n === 1) return t("غدًا", "tomorrow");
+  if (n <= 0) return t("اليوم", "today", "النهارده");
+  if (n === 1) return t("غدًا", "tomorrow", "بكرة");
   return n < 7 ? t("", "on ") + fmt(day, { weekday: "long" }, w) : t("يوم ", "on ") + longDay(day, w);
 }
 
 export function agoText(day: string, today: string, lang: Lang = "ar"): string {
   const n = daysBetween(day, today), t = tr(lang);
-  if (n <= 0) return t("اليوم", "Today");
-  if (n === 1) return t("أمس", "Yesterday");
-  return t(n === 2 ? "قبل يومين" : n <= 10 ? `قبل ${n} أيام` : `قبل ${n} يومًا`, `${n} days ago`);
+  if (n <= 0) return t("اليوم", "Today", "النهارده");
+  if (n === 1) return t("أمس", "Yesterday", "امبارح");
+  return t(n === 2 ? "قبل يومين" : n <= 10 ? `قبل ${n} أيام` : `قبل ${n} يومًا`, `${n} days ago`, n === 2 ? "من يومين" : n <= 10 ? `من ${n} أيام` : `من ${n} يوم`);
 }

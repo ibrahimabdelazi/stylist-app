@@ -45,25 +45,25 @@ export default function Style() {
     const r = await sendJson("/api/style/swap", { occasion: occ, detail, itemIds: outfit.itemIds, pieceId: id });
     setSwapping("");
     if (r.error) return setHint(r.error);
-    if (r.total < 2) return setHint(t(`لا يوجد بديل مناسب لـ"${old.name}" في هذه المناسبة.`, `There's no good swap for "${old.name}" for this occasion.`));
+    if (r.total < 2) return setHint(t(`لا يوجد بديل مناسب لـ"${old.name}" في هذه المناسبة.`, `There's no good swap for "${old.name}" for this occasion.`, `مفيش بديل مناسب لـ"${old.name}" في المناسبة دي.`));
     const items = outfit.items.map((it) => (it.id === id ? (r.item as ShownItem) : it));
     patch(at, { items, itemIds: items.map((it) => it.id), reason: r.reason, saved: false });
-    setHint(t(`غيّرناها إلى "${r.item.name}". اضغط مرة أخرى لترى غيرها.`, `Swapped for "${r.item.name}". Tap again for another.`));
+    setHint(t(`غيّرناها إلى "${r.item.name}". اضغط مرة أخرى لترى غيرها.`, `Swapped for "${r.item.name}". Tap again for another.`, `غيّرناها لـ"${r.item.name}". دوس تاني عشان تشوف غيرها.`));
   }
   async function save() {
     const at = tab, o = res!.outfits[at], r = await sendJson("/api/outfits", { action: o.saved ? "remove" : "save", occasion: occ, itemIds: o.itemIds });
     if (r.error) return setHint(r.error);
-    patch(at, { saved: r.saved }); setHint(r.saved ? t("حفظناه في صفحة ستايلي.", "Saved to My style.") : t("حذفناه من المحفوظ.", "Removed from saved."));
+    patch(at, { saved: r.saved }); setHint(r.saved ? t("حفظناه في صفحة ستايلي.", "Saved to My style.") : t("حذفناه من المحفوظ.", "Removed from saved.", "شيلناه من المحفوظ."));
   }
   async function wear() {
     const r = await sendJson("/api/outfits", { action: "wear", itemIds: res!.outfits[tab].itemIds });
-    setHint(r.error ?? t("سجّلنا أنك لبسته اليوم.", "Noted, you're wearing it today."));
+    setHint(r.error ?? t("سجّلنا أنك لبسته اليوم.", "Noted, you're wearing it today.", "سجّلنا إنك لبسته النهارده."));
   }
 
   const picked = OCCASIONS.find((o) => o.id === occ) ?? OCCASIONS[0];
   if (!res) return (
     <>
-      <h1>{piece ? t(`إلى أين ستلبس "${piece.name}"؟`, `Where will you wear "${piece.name}"?`) : t("إلى أين تذهب؟", "Where are you going?")}</h1>
+      <h1>{piece ? t(`لأي مناسبة ستلبس "${piece.name}"؟`, `Where will you wear "${piece.name}"?`, `هتلبس "${piece.name}" فين؟`) : t("ما المناسبة؟", "Where are you going?", "رايح فين؟")}</h1>
       <div className="occasions">
         {OCCASIONS.map((o) => (
           <button key={o.id} aria-pressed={occ === o.id} disabled={busy} onClick={() => { setOcc(o.id); setDetail(0); }}>
@@ -75,32 +75,32 @@ export default function Style() {
         <b>{picked.question}</b>
         <div className="segments">{picked.details.map((d, i) => <button key={d.name} aria-pressed={detail === i} disabled={busy} onClick={() => setDetail(i)}>{d.name}</button>)}</div>
       </div>
-      <button className="btn" disabled={busy} onClick={() => go()}>{busy ? t("نجهز الأطقم...", "Putting outfits together...") : t("أرني الأطقم", "Show me outfits")}</button>
+      <button className="btn" disabled={busy} onClick={() => go()}>{busy ? t("نجهز الأطقم...", "Putting outfits together...", "بنجهز الأطقم...") : t("اعرض الأطقم", "Show me outfits", "وريني الأطقم")}</button>
     </>
   );
 
   const outfits = res.outfits ?? [], o = outfits[tab], fromShops = o?.items.filter((it) => it.shop) ?? [];
   return (
     <>
-      <TopBar title={res.title ?? t("نسّق لي", "Style me")} onBack={() => { setRes(null); history.replaceState(null, "", to("/style")); }}>
+      <TopBar title={res.title ?? t("نسّق لي", "Style me", "نسّقلي")} onBack={() => { setRes(null); history.replaceState(null, "", to("/style")); }}>
         {o && <button className={`round ${o.saved ? "on" : ""}`} aria-pressed={o.saved} aria-label={t("احفظ الطقم", "Save outfit")} onClick={save}><Icon name="heart" fill={o.saved ? "currentColor" : "none"} /></button>}
       </TopBar>
       {res.error && <p className="error" role="alert">{res.error}</p>}
-      {res.message && <div className="card"><p style={{ marginTop: 0 }}>{res.message}</p><A className="btn" href="/wardrobe?add=1">{t("أضف قطعًا", "Add pieces")}</A></div>}
+      {res.message && <div className="card"><p style={{ marginTop: 0 }}>{res.message}</p><A className="btn" href="/wardrobe?add=1">{t("أضف قطعًا", "Add pieces", "ضيف قطع")}</A></div>}
       {o && (
         <>
           {outfits.length > 1 && <div className="segments">{outfits.map((_, i) => <button key={i} aria-pressed={tab === i} disabled={!!swapping} onClick={() => { setTab(i); setHint(""); }}>{t("طقم", "Outfit")} {i + 1}</button>)}</div>}
           <Board pieces={o.items.map(toPiece)} prices onPick={(p) => swap(p.id)} busy={swapping} />
-          <p className="muted swapHint" role="status">{hint || t("اضغط على أي قطعة لتغييرها وحدها.", "Tap any piece to swap just that one.")}</p>
+          <p className="muted swapHint" role="status">{hint || t("اضغط على أي قطعة لتغييرها وحدها.", "Tap any piece to swap just that one.", "دوس على أي قطعة عشان تغيّرها لوحدها.")}</p>
           <div className="row">
-            <button className="btn" onClick={wear}>{t("سألبسه", "I'll wear it")}</button>
-            {outfits.length > 1 && <button className="btn secondary" disabled={!!swapping} onClick={() => { setTab((tab + 1) % outfits.length); setHint(""); }}>{t("طقم آخر", "Next outfit")}</button>}
+            <button className="btn" onClick={wear}>{t("اخترت هذا", "I'll wear it", "هلبسه")}</button>
+            {outfits.length > 1 && <button className="btn secondary" disabled={!!swapping} onClick={() => { setTab((tab + 1) % outfits.length); setHint(""); }}>{t("طقم آخر", "Next outfit", "طقم تاني")}</button>}
           </div>
           <p>{o.reason}</p>
           <p className="muted">{comma(lang, o.items.map((it) => it.name))}.</p>
           {fromShops.length > 0 && (
             <div className="card list">
-              <h2>{t("ينقصك من المحلات", "What you're missing, from shops")}</h2>
+              <h2>{t("ينقصك من المحلات", "What you're missing, from shops", "ناقصك من المحلات")}</h2>
               {fromShops.map((it) => (
                 <A className="line" key={it.id} href={`/store/${it.id}`}>
                   <img src={`/api/img/${it.image}`} alt="" /><span>{it.name}<small>{it.shopName}</small></span><b>{money(it.shop!.price, it.shop!.currency!, lang)}</b><Icon name="next" size={18} />
@@ -112,7 +112,7 @@ export default function Style() {
       )}
       {o && <SendToFriend occasion={occ} outfit={o.itemIds} all={outfits.map((x) => x.itemIds)} />}
       <div id="friends"><AskFriends key={outfits.map((x) => x.itemIds.join()).join("|") || "none"} occasion={occ} outfits={outfits.map((x) => x.itemIds)} /></div>
-      {o && res.usedAI && <p className="muted">{t("اختارها ستايليستي بالذكاء الاصطناعي.", "Picked by Stylisti using AI.")}</p>}
+      {o && res.usedAI && <p className="muted">{t("اختارها ستايليستي بالذكاء الاصطناعي.", "Picked by Stylisti using AI.", "ستايليستي اختارها بالذكاء الاصطناعي.")}</p>}
     </>
   );
 }

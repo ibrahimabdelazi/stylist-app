@@ -4,7 +4,8 @@ import { createContext, useContext, useMemo, useSyncExternalStore } from "react"
 import { usePathname } from "next/navigation";
 import { getCountry, onCountry, setCountry } from "@/lib/client";
 import { ARAB, countryName, money, otherCountries, samplePrice, currencyOf } from "@/lib/countries";
-import { barePath, DEFAULT_CTX, to, tr, type Lang } from "@/lib/i18n";
+import { barePath, DEFAULT_CTX, htmlLang, siteLang, to, tr, type Lang } from "@/lib/i18n";
+import { saveWords } from "@/lib/words";
 
 const Current = createContext<Lang>("ar");
 export function LangProvider({ lang, children }: { lang: Lang; children: React.ReactNode }) {
@@ -24,16 +25,28 @@ export function A({ href, ...rest }: React.ComponentProps<"a"> & { href: string 
   return <a href={href.startsWith("/") ? to(lang, href) : href} {...rest} />;
 }
 
+/** نفس الصفحة بلغة تانية. المقال ليه لينك مختلف في كل لغة، ومكتوب في بيانات الصفحة. لو مش مترجم بنروح للمدونة. */
+function twinPage(lang: Lang, path: string) {
+  const twin = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${siteLang(lang)}"]`);
+  return (twin ? new URL(twin.href).pathname : to(lang, path.startsWith("/blog/") ? "/blog" : path)) + location.search + location.hash;
+}
+
 export function LangSwitch({ className }: { className?: string }) {
   const { lang } = useLang(), other: Lang = lang === "en" ? "ar" : "en", path = barePath(usePathname());
-  // المقال ليه لينك مختلف في كل لغة، ومكتوب في بيانات الصفحة. لو مش مترجم بنروح للمدونة
-  const go = (e: React.MouseEvent) => {
-    const twin = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${other}"]`);
-    if (!twin && location.search + location.hash === "") return;
-    e.preventDefault();
-    location.href = (twin ? new URL(twin.href).pathname : to(other, path)) + location.search + location.hash;
-  };
+  const go = (e: React.MouseEvent) => { e.preventDefault(); location.href = twinPage(other, path); };
   return <a className={className} href={to(other, path.startsWith("/blog/") ? "/blog" : path)} lang={other} hrefLang={other} onClick={go}>{other === "en" ? "English" : "العربية"}</a>;
+}
+
+const LANG_NAMES: Array<[Lang, string]> = [["eg", "العربية (مصر)"], ["ar", "العربية"], ["en", "English"]];
+/** طريقة الكلام: اختيار لوحده، مالوش علاقة بالبلد، وبيتحفظ على الجهاز. */
+export function LangSelect() {
+  const { lang } = useLang(), path = barePath(usePathname());
+  const pick = (next: Lang) => {
+    if (next !== "en") saveWords(next);
+    if (siteLang(next) === siteLang(lang)) location.reload(); // المصري والعربي السهل على نفس اللينك
+    else location.href = twinPage(next, path);
+  };
+  return <select value={lang} onChange={(e) => pick(e.target.value as Lang)}>{LANG_NAMES.map(([id, name]) => <option key={id} value={id} lang={htmlLang(id)}>{name}</option>)}</select>;
 }
 
 /** قايمة الدول: العربية الأول، وبعدها باقي العالم. بتتملي في المتصفح بس، لأن أسامي الدول وترتيبها بيختلفوا بينه وبين السيرفر. */

@@ -14,7 +14,7 @@ export default function PieceFields({ value: d, onChange: set }: { value: PieceV
   return (
     <>
       <label>{t("اسم القطعة", "Name")}
-        <input value={d.name} onChange={(e) => set("name", e.target.value)} placeholder={t("مثلًا: قميص أبيض كلاسيكي", "e.g. White classic shirt")} />
+        <input value={d.name} onChange={(e) => set("name", e.target.value)} placeholder={t("مثلًا: قميص أبيض رسمي", "e.g. White classic shirt", "مثلًا: قميص أبيض كلاسيك")} />
       </label>
       <label>{t("النوع", "Type")}
         <select value={d.category} onChange={(e) => set("category", e.target.value)}>
@@ -26,14 +26,14 @@ export default function PieceFields({ value: d, onChange: set }: { value: PieceV
           {COLOR_FAMILIES.map((c) => <option key={c} value={c}>{colorName(c, lang)}</option>)}
         </select>
       </label>
-      <label>{t("درجة الرسمية", "How dressy")}
+      <label>{t("درجة الرسمية", "How dressy", "رسمية قد إيه؟")}
         <select value={d.formality} onChange={(e) => set("formality", Number(e.target.value))}>
           {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{t(FORMALITY[n])}</option>)}
         </select>
       </label>
-      <label>{t("لمن", "For")}
+      <label>{t("لمن", "For", "لمين")}
         <select value={d.gender} onChange={(e) => set("gender", e.target.value)}>
-          <option value="men">{t("رجال", "Men")}</option><option value="women">{t("نساء", "Women")}</option><option value="unisex">{t("الجميع", "Everyone")}</option>
+          <option value="men">{t("رجال", "Men", "رجالي")}</option><option value="women">{t("نساء", "Women", "حريمي")}</option><option value="unisex">{t("الجميع", "Everyone", "الكل")}</option>
         </select>
       </label>
     </>

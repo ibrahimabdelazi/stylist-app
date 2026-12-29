@@ -5,12 +5,12 @@ export type Category = "top" | "bottom" | "dress" | "outer" | "shoes" | "accesso
 export type Gender = "men" | "women" | "unisex";
 
 export const CATEGORY_NAME: Record<Category, Text> = {
-  top: { ar: "قطعة علوية (قميص، تيشيرت، بلوزة)", en: "Top (shirt, T-shirt, blouse)" },
-  bottom: { ar: "قطعة سفلية (بنطلون، تنورة)", en: "Bottom (trousers, skirt)" },
-  dress: { ar: "قطعة واحدة (فستان، عباءة، ثوب)", en: "One piece (dress, abaya, thobe)" },
-  outer: { ar: "طبقة خارجية (جاكيت، بليزر، بشت)", en: "Outer layer (jacket, blazer, coat)" },
-  shoes: { ar: "حذاء", en: "Shoes" },
-  accessory: { ar: "إكسسوار (حقيبة، ساعة، شماغ، حجاب)", en: "Accessory (bag, watch, headscarf)" },
+  top: { ar: "قطعة علوية (قميص، تيشيرت، بلوزة)", en: "Top (shirt, T-shirt, blouse)", eg: "قطعة فوق (قميص، تيشيرت، بلوزة)" },
+  bottom: { ar: "قطعة سفلية (بنطلون، تنورة)", en: "Bottom (trousers, skirt)", eg: "قطعة تحت (بنطلون، جيبة)" },
+  dress: { ar: "قطعة واحدة (فستان، عباية، ثوب)", en: "One piece (dress, abaya, thobe)", eg: "قطعة واحدة (فستان، عباية، جلابية)" },
+  outer: { ar: "فوق الطقم (جاكيت، بليزر، بشت)", en: "Outer layer (jacket, blazer, coat)", eg: "لبس فوق الطقم (جاكيت، بليزر، بالطو)" },
+  shoes: { ar: "حذاء", en: "Shoes", eg: "جزمة" },
+  accessory: { ar: "إكسسوار (شنطة، ساعة، شماغ، حجاب)", en: "Accessory (bag, watch, headscarf)", eg: "إكسسوار (شنطة، ساعة، حزام، طرحة)" },
 };
 
 export interface ShopInfo {

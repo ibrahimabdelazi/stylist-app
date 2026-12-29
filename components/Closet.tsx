@@ -18,7 +18,7 @@ export default function Closet({ items }: { items: Array<Item & { idle?: boolean
           const n = filterItems(items, { ...filter, level: l.id }).length;
           return <button key={l.id} className={`chip ${filter.level === l.id ? "on" : ""}`} aria-pressed={filter.level === l.id} onClick={() => setFilter({ ...filter, level: l.id })}>{t(l.name)} ({n})</button>;
         })}
-        {items.some((i) => i.idle) && <button className={`chip ${filter.idle ? "on" : ""}`} aria-pressed={!!filter.idle} onClick={() => setFilter({ ...filter, idle: !filter.idle })}>{t("لم ألبسه منذ شهر", "Not worn for a month")}</button>}
+        {items.some((i) => i.idle) && <button className={`chip ${filter.idle ? "on" : ""}`} aria-pressed={!!filter.idle} onClick={() => setFilter({ ...filter, idle: !filter.idle })}>{t("لم ألبسها منذ شهر", "Not worn for a month", "بقالي شهر ملبستهاش")}</button>}
       </div>
       <div className="scroller chipsRow">
         {colorsOf(items).map((c) => (
@@ -28,7 +28,7 @@ export default function Closet({ items }: { items: Array<Item & { idle?: boolean
         ))}
       </div>
 
-      {!shown.length && <p className="muted">{t("لا توجد قطع بهذا الاختيار.", "Nothing matches.")} <button className="link" onClick={() => setFilter({ level: "all", color: null })}>{t("عرض الكل", "Show all")}</button></p>}
+      {!shown.length && <p className="muted">{t("لا توجد قطع بهذا الاختيار.", "Nothing matches.", "مفيش قطع بالاختيار ده.")} <button className="link" onClick={() => setFilter({ level: "all", color: null })}>{t("عرض الكل", "Show all", "اعرض الكل")}</button></p>}
       {bySection(shown).map((s) => (
         <section key={s.category} aria-label={t(s.title)}>
           <div className="sectionHead"><h2>{t(s.title)}</h2><span className="muted">{pieceCount(s.items.length, lang)}</span></div>

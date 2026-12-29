@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   let item: Item;
   if (source === "shop") {
     const sid = await getShopId();
-    if (!sid) return fail(ctx, 401, { ar: "سجّل المحل أولًا", en: "Register the shop first" });
+    if (!sid) return fail(ctx, 401, { ar: "سجّل المحل أولًا", en: "Register the shop first", eg: "سجّل المحل الأول" });
     const shop = readDB().shops.find((s) => s.id === sid)!;
     const price = parseNumber(body.price);
     const sizes = String(body.sizes ?? "").split(/[,،]/).map((s) => s.trim()).filter(Boolean);
@@ -35,8 +35,8 @@ export async function POST(req: Request) {
     const address = String(body.address ?? "").trim() || shop.address;
     if (!(price > 0)) return fail(ctx, 400, { ar: "اكتب السعر", en: "Enter the price" });
     if (!sizes.length) return fail(ctx, 400, { ar: "اكتب المقاسات", en: "Enter the sizes" });
-    if (!link && !address) return fail(ctx, 400, { ar: "أضف رابطًا للشراء أو عنوان المحل", en: "Add an online link or the shop address" });
-    if (link && !/^https?:\/\//.test(link)) return fail(ctx, 400, { ar: "يجب أن يبدأ الرابط بـ https://", en: "The link must start with https://" });
+    if (!link && !address) return fail(ctx, 400, { ar: "أضف رابطًا للشراء أو عنوان المحل", en: "Add an online link or the shop address", eg: "ضيف رابط للشرا أو عنوان المحل" });
+    if (link && !/^https?:\/\//.test(link)) return fail(ctx, 400, { ar: "يجب أن يبدأ الرابط بـ https://", en: "The link must start with https://", eg: "الرابط لازم يبدأ بـ https://" });
     item = { ...fields, id: newId("s"), owner: sid, source, createdAt: new Date().toISOString(), shop: { shopId: sid, price, currency: shopCurrency(shop, ctx), sizes, link, address } };
   } else {
     const uid = (await getUserId())!;

@@ -1,15 +1,15 @@
 // عنوان الموقع وقرار الظهور في جوجل.
 import type { Metadata } from "next";
-import { to, tr, type Lang, type Text } from "./i18n";
+import { siteLang, to, tr, type Lang, type SiteLang, type Text } from "./i18n";
 
 // SITE_URL بيتحط لما الدومين يشتغل. من غيره الموقع شغال عادي، بس كل الصفحات noindex
 // عشان جوجل ميسجلش عنوان مؤقت أو نسخة معاينة.
 export const SITE_NAME = "Stylisti";
 export const SITE_NAME_AR = "ستايليستي";
-export const SITE_TITLE: Text = { ar: "ستايليستي Stylisti: تنسيق ملابسك حسب المناسبة", en: "Stylisti: outfits from the clothes you already own" };
+export const SITE_TITLE: Text = { ar: "ستايليستي Stylisti: تنسيق ملابسك حسب المناسبة", en: "Stylisti: outfits from the clothes you already own", eg: "ستايليستي Stylisti: تنسيق لبسك حسب المناسبة" };
 export const SITE_DESCRIPTION: Text = {
-  ar: "ستايليستي مساعد لتنسيق الملابس: أضف قطع دولابك، واختر المناسبة، واحصل على 3 أطقم من ملابسك. وإذا نقصتك قطعة، نخبرك أين تجدها في بلدك.",
-  en: "Stylisti puts outfits together from your own clothes. Add your pieces, pick the occasion and get three outfits. Missing something? See which local shop has it.",
+  ar: "ستايليستي يساعدك على تنسيق ملابسك: أضف قطع دولابك، واختر المناسبة، وستجد 3 أطقم من ملابسك. وإذا كانت تنقصك قطعة، نخبرك أين تجدها في بلدك.",
+  en: "Stylisti puts outfits together from your own clothes. Add your pieces, pick the occasion and get three outfits. Missing something? See which local shop has it.", eg: "ستايليستي بيساعدك تنسّق لبسك: ضيف قطع دولابك، واختار المناسبة، وهتلاقي 3 أطقم من لبسك. ولو ناقصك قطعة، هنقولك تلاقيها فين في بلدك.",
 };
 export const siteName = (lang: Lang) => (lang === "en" ? SITE_NAME : `${SITE_NAME} | ${SITE_NAME_AR}`);
 export const brand = (lang: Lang) => (lang === "en" ? SITE_NAME : SITE_NAME_AR);
@@ -38,10 +38,10 @@ export const absoluteUrl = (path: string) => new URL(path, siteUrl()).toString()
 export const jsonLd = (data: object) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });
 
 /** لينك الصفحة الأساسي ونسختها باللغة التانية، عشان جوجل يعرض لكل واحد لغته. paths: للمقالات، لأن لينك كل لغة مختلف. */
-export function alternates(lang: Lang, paths: string | Partial<Record<Lang, string>>): Metadata["alternates"] {
+export function alternates(lang: Lang, paths: string | Partial<Record<SiteLang, string>>): Metadata["alternates"] {
   const p = typeof paths === "string" ? { ar: paths, en: paths } : paths;
   const languages = { ...(p.ar && { ar: to("ar", p.ar) }), ...(p.en && { en: to("en", p.en) }) };
-  return { canonical: to(lang, p[lang]!), languages: { ...languages, "x-default": languages.en ?? languages.ar! } };
+  return { canonical: to(lang, p[siteLang(lang)]!), languages: { ...languages, "x-default": languages.en ?? languages.ar! } };
 }
 
 export const ogLocale = (lang: Lang) => (lang === "en" ? "en_US" : "ar_AR");
@@ -49,8 +49,8 @@ export const defaultCover = (lang: Lang) => (lang === "en" ? "/blog/en/default.p
 
 type LangParams = { params: Promise<{ lang: string }> };
 /** عنوان صفحات التطبيق. مش بتظهر في جوجل. */
-export const appMeta = (ar: string, en: string) => async ({ params }: LangParams): Promise<Metadata> =>
-  ({ title: tr((await params).lang as Lang)(ar, en), robots: { index: false, follow: true } });
+export const appMeta = (ar: string, en: string, eg?: string) => async ({ params }: LangParams): Promise<Metadata> =>
+  ({ title: tr((await params).lang as Lang)(ar, en, eg), robots: { index: false, follow: true } });
 /** عنوان ووصف صفحات الموقع، بنسختيها. */
 export const siteMeta = (path: string, title: Text, description: Text, absolute = false, cover?: Text) => async ({ params }: LangParams): Promise<Metadata> => {
   const lang = (await params).lang as Lang, t = tr(lang);

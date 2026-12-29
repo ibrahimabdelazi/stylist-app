@@ -10,7 +10,7 @@ import { ctxOf, fail, shopCurrency, viewDB, wardrobeOf } from "@/lib/server";
 import { lastWorn } from "@/lib/today";
 import { parseItemFields } from "@/lib/validate";
 
-const GONE = { ar: "القطعة غير موجودة", en: "That piece doesn't exist" }, HTTPS = { ar: "يجب أن يبدأ الرابط بـ https://", en: "The link must start with https://" };
+const GONE = { ar: "القطعة غير موجودة", en: "That piece doesn't exist", eg: "القطعة مش موجودة" }, HTTPS = { ar: "يجب أن يبدأ الرابط بـ https://", en: "The link must start with https://", eg: "الرابط لازم يبدأ بـ https://" };
 
 async function ownerOf(id: string, db: DB = readDB()) {
   const it = db.items.find((i) => i.id === id);
@@ -22,7 +22,7 @@ async function ownerOf(id: string, db: DB = readDB()) {
 // تفاصيل قطعة من الدولاب: بتنفع لإيه، وبتتلبس مع إيه، وآخر مرة اتلبست
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const ctx = ctxOf(req), db = viewDB(ctx), item = await ownerOf((await params).id, db);
-  if (!item || item.source !== "wardrobe") return fail(ctx, 404, { ar: "هذه القطعة ليست في دولابك", en: "That piece isn't in your wardrobe" });
+  if (!item || item.source !== "wardrobe") return fail(ctx, 404, { ar: "هذه القطعة ليست في دولابك", en: "That piece isn't in your wardrobe", eg: "القطعة دي مش في دولابك" });
   const worn = lastWorn(item.id, db.wears.filter((w) => w.owner === item.owner));
   const { best } = pieceValue(item, wardrobeOf(db, item.owner), new Set(), ctx);
   return NextResponse.json({

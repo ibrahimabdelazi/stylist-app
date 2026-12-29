@@ -5,8 +5,9 @@ import "../globals.css";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { LangProvider } from "@/components/Lang";
-import { isLang, LANGS, tr, type Lang } from "@/lib/i18n";
+import { htmlLang, isLang, LANGS, tr, type Lang } from "@/lib/i18n";
 import { brand, defaultCover, isIndexable, ogLocale, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, siteName, siteUrl } from "@/lib/site";
+import { WORDS_SCRIPT } from "@/lib/words";
 
 type Props = { params: Promise<{ lang: string }> };
 export const generateStaticParams = () => LANGS.map((lang) => ({ lang }));
@@ -30,7 +31,8 @@ export default async function RootLayout({ children, params }: Props & { childre
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (
-    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+    <html lang={htmlLang(lang)} dir={lang === "en" ? "ltr" : "rtl"}>
+      {lang === "ar" && <head><script dangerouslySetInnerHTML={{ __html: WORDS_SCRIPT }} /></head>}
       <body><LangProvider lang={lang}>{children}</LangProvider></body>
     </html>
   );

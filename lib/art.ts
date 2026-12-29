@@ -1,10 +1,10 @@
 // رسومات القطع في public/samples: بنستخدمها للقطع اللي بتتضاف من غير تصوير، ولأمثلة صفحات الموقع
 import type { Category, Gender } from "./types";
 import { isArab, isGulf, wearsRobe } from "./countries";
-import { DEFAULT_CTX, type Ctx } from "./i18n";
+import { DEFAULT_CTX, tr, type Ctx } from "./i18n";
 
-export interface Art { name: string; en: string; category: Category; color: string; formality: number; gender: Gender }
-const a = (name: string, en: string, category: Category, color: string, formality: number, gender: Gender): Art => ({ name, en, category, color, formality, gender });
+export interface Art { name: string; en: string; eg?: string; category: Category; color: string; formality: number; gender: Gender }
+const a = (name: string, en: string, category: Category, color: string, formality: number, gender: Gender, eg?: string): Art => ({ name, en, eg, category, color, formality, gender });
 
 export const ART = {
   "tee-white": a("تيشيرت أبيض", "White T-shirt", "top", "أبيض", 1, "unisex"),
@@ -12,10 +12,10 @@ export const ART = {
   "shirt-white": a("قميص أبيض", "White shirt", "top", "أبيض", 4, "men"),
   "shirt-sky": a("قميص سماوي", "Light blue shirt", "top", "سماوي", 4, "men"),
   "shirt-navy": a("قميص كحلي", "Navy shirt", "top", "كحلي", 3, "men"),
-  "shirt-burg": a("قميص عنابي", "Burgundy shirt", "top", "نبيتي", 3, "men"),
+  "shirt-burg": a("قميص عنابي", "Burgundy shirt", "top", "نبيتي", 3, "men", "قميص نبيتي"),
   "polo-olive": a("بولو زيتي", "Olive polo", "top", "زيتي", 2, "men"),
   "sweat-gray": a("سويت شيرت رمادي", "Gray sweatshirt", "top", "رمادي", 2, "unisex"),
-  "blouse-ivory": a("بلوزة عاجية", "Ivory blouse", "top", "أبيض", 4, "women"),
+  "blouse-ivory": a("بلوزة أوف وايت", "Ivory blouse", "top", "أبيض", 4, "women"),
   "blouse-rose": a("بلوزة وردية", "Pink blouse", "top", "وردي", 4, "women"),
   "knit-clay": a("بلوفر طوبي", "Terracotta jumper", "top", "برتقالي", 3, "women"),
   "jeans-blue": a("جينز أزرق", "Blue jeans", "bottom", "أزرق", 2, "unisex"),
@@ -25,56 +25,56 @@ export const ART = {
   "trouser-gray": a("بنطلون قماش رمادي", "Gray trousers", "bottom", "رمادي", 4, "men"),
   "chino-beige": a("بنطلون تشينو بيج", "Beige chinos", "bottom", "بيج", 3, "men"),
   "pants-wide-cream": a("بنطلون واسع كريمي", "Cream wide-leg trousers", "bottom", "بيج", 3, "women"),
-  "skirt-beige": a("تنورة بيج", "Beige skirt", "bottom", "بيج", 4, "women"),
-  "skirt-olive": a("تنورة زيتية", "Olive skirt", "bottom", "زيتي", 3, "women"),
-  "dress-burg": a("فستان سهرة عنابي", "Burgundy evening dress", "dress", "نبيتي", 5, "women"),
+  "skirt-beige": a("تنورة بيج", "Beige skirt", "bottom", "بيج", 4, "women", "جيبة بيج"),
+  "skirt-olive": a("تنورة زيتية", "Olive skirt", "bottom", "زيتي", 3, "women", "جيبة زيتي"),
+  "dress-burg": a("فستان سهرة عنابي", "Burgundy evening dress", "dress", "نبيتي", 5, "women", "فستان سهرة نبيتي"),
   "dress-nile": a("فستان أخضر", "Green dress", "dress", "أخضر", 4, "women"),
-  "abaya-black": a("عباءة سوداء", "Black abaya", "dress", "أسود", 4, "women"),
+  "abaya-black": a("عباية سوداء", "Black abaya", "dress", "أسود", 4, "women", "عباية سودا"),
   "denim-jacket": a("جاكيت جينز", "Denim jacket", "outer", "أزرق", 2, "unisex"),
   "leather-jacket": a("جاكيت جلد أسود", "Black leather jacket", "outer", "أسود", 3, "unisex"),
   "blazer-navy": a("بليزر كحلي", "Navy blazer", "outer", "كحلي", 5, "men"),
   "blazer-gray": a("بليزر رمادي", "Gray blazer", "outer", "رمادي", 4, "men"),
-  "trench-beige": a("معطف ترنش بيج", "Beige trench coat", "outer", "بيج", 4, "women"),
-  "sneaker-white": a("حذاء رياضي أبيض", "White sneakers", "shoes", "أبيض", 2, "unisex"),
-  "sneaker-black": a("حذاء رياضي أسود", "Black sneakers", "shoes", "أسود", 2, "unisex"),
-  "loafer-brown": a("حذاء لوفر بني", "Brown loafers", "shoes", "بني", 4, "men"),
-  "oxford-black": a("حذاء كلاسيكي أسود", "Black dress shoes", "shoes", "أسود", 4, "men"),
-  "oxford-brown": a("حذاء جلد بني", "Brown leather shoes", "shoes", "بني", 4, "men"),
+  "trench-beige": a("معطف ترنش بيج", "Beige trench coat", "outer", "بيج", 4, "women", "ترنش بيج"),
+  "sneaker-white": a("حذاء رياضي أبيض", "White sneakers", "shoes", "أبيض", 2, "unisex", "كوتشي أبيض"),
+  "sneaker-black": a("حذاء رياضي أسود", "Black sneakers", "shoes", "أسود", 2, "unisex", "كوتشي أسود"),
+  "loafer-brown": a("حذاء لوفر بني", "Brown loafers", "shoes", "بني", 4, "men", "جزمة لوفر بني"),
+  "oxford-black": a("حذاء رسمي أسود", "Black dress shoes", "shoes", "أسود", 4, "men", "جزمة كلاسيك سودا"),
+  "oxford-brown": a("حذاء جلد بني", "Brown leather shoes", "shoes", "بني", 4, "men", "جزمة جلد بني"),
   "sandal-brown": a("صندل بني", "Brown sandals", "shoes", "بني", 1, "men"),
-  "heel-black": a("حذاء أسود بكعب", "Black heels", "shoes", "أسود", 4, "women"),
-  "heel-gold": a("حذاء ذهبي بكعب", "Gold heels", "shoes", "ذهبي", 5, "women"),
-  "bag-black": a("حقيبة سوداء", "Black bag", "accessory", "أسود", 3, "women"),
-  "bag-beige": a("حقيبة بيج", "Beige bag", "accessory", "بيج", 4, "women"),
-  "scarf-sand": a("حجاب بلون الرمل", "Sand headscarf", "accessory", "بيج", 3, "women"),
-  "scarf-nile": a("حجاب أخضر", "Green headscarf", "accessory", "أخضر", 3, "women"),
-  "watch": a("ساعة فضية", "Silver watch", "accessory", "فضي", 3, "unisex"),
+  "heel-black": a("حذاء كعب أسود", "Black heels", "shoes", "أسود", 4, "women", "جزمة كعب سودا"),
+  "heel-gold": a("حذاء كعب ذهبي", "Gold heels", "shoes", "ذهبي", 5, "women", "جزمة كعب دهبي"),
+  "bag-black": a("شنطة سوداء", "Black bag", "accessory", "أسود", 3, "women", "شنطة سودا"),
+  "bag-beige": a("شنطة بيج", "Beige bag", "accessory", "بيج", 4, "women"),
+  "scarf-sand": a("حجاب بيج رملي", "Sand headscarf", "accessory", "بيج", 3, "women", "طرحة بيج رملي"),
+  "scarf-nile": a("حجاب أخضر", "Green headscarf", "accessory", "أخضر", 3, "women", "طرحة خضرا"),
+  "watch": a("ساعة فضية", "Silver watch", "accessory", "فضي", 3, "unisex", "ساعة فضي"),
   "belt-brown": a("حزام بني", "Brown belt", "accessory", "بني", 3, "men"),
-  "tie-burg": a("ربطة عنق عنابية", "Burgundy tie", "accessory", "نبيتي", 4, "men"),
-  "thobe-white": a("ثوب أبيض", "White thobe", "dress", "أبيض", 4, "men"),
+  "tie-burg": a("ربطة عنق عنابية", "Burgundy tie", "accessory", "نبيتي", 4, "men", "كرافتة نبيتي"),
+  "thobe-white": a("ثوب أبيض", "White thobe", "dress", "أبيض", 4, "men", "توب أبيض"),
   "shemagh-red": a("شماغ أحمر", "Red shemagh", "accessory", "أحمر", 4, "men"),
-  "ghutra-white": a("غترة بيضاء", "White ghutra", "accessory", "أبيض", 4, "men"),
-  "sandal-leather": a("نعال جلد بني", "Brown leather sandals", "shoes", "بني", 4, "men"),
+  "ghutra-white": a("غترة بيضاء", "White ghutra", "accessory", "أبيض", 4, "men", "غترة بيضا"),
+  "sandal-leather": a("نعال جلد بني", "Brown leather sandals", "shoes", "بني", 4, "men", "صندل جلد بني"),
   "chino-olive": a("بنطلون تشينو زيتي", "Olive chinos", "bottom", "زيتي", 3, "men"),
   "trouser-brown": a("بنطلون قماش بني", "Brown trousers", "bottom", "بني", 4, "unisex"),
-  "trouser-burg": a("بنطلون قماش عنابي", "Burgundy trousers", "bottom", "نبيتي", 3, "unisex"),
+  "trouser-burg": a("بنطلون قماش عنابي", "Burgundy trousers", "bottom", "نبيتي", 3, "unisex", "بنطلون قماش نبيتي"),
   "trouser-white": a("بنطلون قماش أبيض", "White trousers", "bottom", "أبيض", 3, "unisex"),
   "chino-camel": a("بنطلون تشينو جملي", "Camel chinos", "bottom", "بني", 3, "unisex"),
   "blazer-black": a("بليزر أسود", "Black blazer", "outer", "أسود", 5, "unisex"),
   "blazer-beige": a("بليزر بيج", "Beige blazer", "outer", "بيج", 4, "unisex"),
   "shirt-black": a("قميص أسود", "Black shirt", "top", "أسود", 3, "men"),
   "knit-beige": a("بلوفر بيج", "Beige jumper", "top", "بيج", 3, "unisex"),
-  "knit-burg": a("بلوفر عنابي", "Burgundy jumper", "top", "نبيتي", 3, "unisex"),
-  "skirt-denim": a("تنورة جينز", "Denim skirt", "bottom", "أزرق", 2, "women"),
-  "skirt-black": a("تنورة سوداء", "Black skirt", "bottom", "أسود", 4, "women"),
+  "knit-burg": a("بلوفر عنابي", "Burgundy jumper", "top", "نبيتي", 3, "unisex", "بلوفر نبيتي"),
+  "skirt-denim": a("تنورة جينز", "Denim skirt", "bottom", "أزرق", 2, "women", "جيبة جينز"),
+  "skirt-black": a("تنورة سوداء", "Black skirt", "bottom", "أسود", 4, "women", "جيبة سودا"),
   "dress-black": a("فستان أسود", "Black dress", "dress", "أسود", 5, "women"),
   "dress-navy": a("فستان كحلي", "Navy dress", "dress", "كحلي", 5, "women"),
-  "bag-burg": a("حقيبة عنابية", "Burgundy bag", "accessory", "نبيتي", 4, "women"),
-  "bag-green": a("حقيبة خضراء", "Green bag", "accessory", "أخضر", 4, "women"),
-  "scarf-rose": a("حجاب وردي", "Pink headscarf", "accessory", "وردي", 3, "women"),
-  "coat-camel": a("معطف جملي", "Camel coat", "outer", "بني", 4, "unisex"),
-  "abaya-beige": a("عباءة بيج", "Beige abaya", "dress", "بيج", 4, "women"),
-  "abaya-burg": a("عباءة عنابية", "Burgundy abaya", "dress", "نبيتي", 4, "women"),
-  "abaya-green": a("عباءة خضراء", "Green abaya", "dress", "أخضر", 4, "women"),
+  "bag-burg": a("شنطة عنابية", "Burgundy bag", "accessory", "نبيتي", 4, "women", "شنطة نبيتي"),
+  "bag-green": a("شنطة خضراء", "Green bag", "accessory", "أخضر", 4, "women", "شنطة خضرا"),
+  "scarf-rose": a("حجاب وردي", "Pink headscarf", "accessory", "وردي", 3, "women", "طرحة بينك"),
+  "coat-camel": a("معطف جملي", "Camel coat", "outer", "بني", 4, "unisex", "بالطو جملي"),
+  "abaya-beige": a("عباية بيج", "Beige abaya", "dress", "بيج", 4, "women"),
+  "abaya-burg": a("عباية عنابية", "Burgundy abaya", "dress", "نبيتي", 4, "women", "عباية نبيتي"),
+  "abaya-green": a("عباية خضراء", "Green abaya", "dress", "أخضر", 4, "women", "عباية خضرا"),
 } satisfies Record<string, Art>;
 
 export type ArtId = keyof typeof ART;
@@ -85,16 +85,16 @@ export const artImage = (id: ArtId) => `art-${id}.webp`;
 
 type Where = Pick<Ctx, "lang" | "country">;
 // نفس اللبس ليه اسم مختلف في كل بلد
-const ROBE: Record<string, [string, string]> = {
+const ROBE: Record<string, [ar: string, en: string, eg?: string]> = {
   AE: ["كندورة بيضاء", "White kandura"], OM: ["دشداشة بيضاء", "White dishdasha"], KW: ["دشداشة بيضاء", "White dishdasha"], IQ: ["دشداشة بيضاء", "White dishdasha"],
   EG: ["جلابية بيضاء", "White galabeya"], SD: ["جلابية بيضاء", "White jalabiya"], MA: ["جلابة بيضاء", "White djellaba"], MR: ["دراعة بيضاء", "White daraa"],
 };
 /** اسم الرسمة بلغة العميل وبلده. */
 export function artName(id: ArtId, { lang, country }: Where = DEFAULT_CTX): string {
-  const [name, en] = (id === "thobe-white" && ROBE[country]) || [ART[id].name, ART[id].en];
-  return lang === "en" ? en : name;
+  const art: Art = ART[id], [name, en, eg] = (id === "thobe-white" && ROBE[country]) || [art.name, art.en, art.eg];
+  return tr(lang)(name, en, eg);
 }
-const DEFAULT_NAMES = new Set([...Object.values(ART).flatMap((x) => [x.name, x.en]), ...Object.values(ROBE).flat()]);
+const DEFAULT_NAMES = new Set<string | undefined>([...Object.values<Art>(ART).flatMap((x) => [x.name, x.en, x.eg]), ...Object.values(ROBE).flat()]);
 /** الاسم الجاهز بيتترجم، والاسم اللي العميل كتبه بنفسه بيفضل زي ما هو. */
 export const isDefaultName = (name: string) => DEFAULT_NAMES.has(name);
 

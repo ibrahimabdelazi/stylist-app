@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   const ctx = ctxOf(req), t = tr(ctx.lang), form = await req.formData();
   let list: unknown;
   try { list = JSON.parse(String(form.get("items"))); } catch { list = null; }
-  if (!Array.isArray(list) || !list.length || list.length > MAX_PIECES) return fail(ctx, 400, t(`اختر من قطعة إلى ${MAX_PIECES}`, `Choose between 1 and ${MAX_PIECES} pieces`));
+  if (!Array.isArray(list) || !list.length || list.length > MAX_PIECES) return fail(ctx, 400, t(`اختر من قطعة إلى ${MAX_PIECES}`, `Choose between 1 and ${MAX_PIECES} pieces`, `اختار من قطعة لـ ${MAX_PIECES}`));
 
   const ready: Array<{ fields: ItemFields; buf: Buffer; mime: ImageType }> = [];
   for (const [i, raw] of list.entries()) {

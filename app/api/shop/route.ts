@@ -27,8 +27,8 @@ export async function POST(req: Request) {
   const address = String(body.address ?? "").trim().slice(0, 200);
   const phone = String(body.phone ?? "").trim().slice(0, 20);
   if (!name) return fail(ctx, 400, { ar: "اكتب اسم المحل", en: "Enter the shop name" });
-  if (!link && !address) return fail(ctx, 400, { ar: "أضف رابط المتجر أو عنوان المحل", en: "Add an online link or an address" });
-  if (link && !/^https?:\/\//.test(link)) return fail(ctx, 400, { ar: "يجب أن يبدأ الرابط بـ https://", en: "The link must start with https://" });
+  if (!link && !address) return fail(ctx, 400, { ar: "أضف رابط المتجر أو عنوان المحل", en: "Add an online link or an address", eg: "ضيف رابط المتجر أو عنوان المحل" });
+  if (link && !/^https?:\/\//.test(link)) return fail(ctx, 400, { ar: "يجب أن يبدأ الرابط بـ https://", en: "The link must start with https://", eg: "الرابط لازم يبدأ بـ https://" });
   const now = new Date();
   const shop = { id: newId("shop"), name, country: isCountry(body.country) ? body.country : ctx.country, link: link || undefined, address: address || undefined, phone: phone || undefined,
     freeUntil: new Date(now.getTime() + FREE_DAYS * 864e5).toISOString().slice(0, 10), createdAt: now.toISOString() };

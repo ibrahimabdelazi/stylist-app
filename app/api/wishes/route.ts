@@ -7,7 +7,7 @@ import { getUserId } from "@/lib/session";
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const uid = (await getUserId())!, itemId = String(body.itemId);
-  if (!readDB().items.some((i) => i.id === itemId && i.source === "shop")) return fail(ctxOf(req), 404, { ar: "هذا المنتج غير موجود", en: "That product doesn't exist" });
+  if (!readDB().items.some((i) => i.id === itemId && i.source === "shop")) return fail(ctxOf(req), 404, { ar: "هذا المنتج غير موجود", en: "That product doesn't exist", eg: "المنتج ده مش موجود" });
   const on = body.on === true;
   update((db) => {
     db.wishes = db.wishes.filter((w) => w.owner !== uid || w.itemId !== itemId);

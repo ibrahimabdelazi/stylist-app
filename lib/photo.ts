@@ -1,5 +1,5 @@
 // تجهيز الصور على الموبايل قبل الرفع (أسرع وأرخص)
-import { tr } from "./i18n";
+import { pageLang, tr } from "./i18n";
 
 export async function toCanvas(file: File, max: number): Promise<HTMLCanvasElement> {
   const bmp = await createImageBitmap(file);
@@ -32,4 +32,4 @@ export function crop(src: HTMLCanvasElement, b: { x: number; y: number; w: numbe
 }
 
 export const toJpeg = (c: HTMLCanvasElement): Promise<Blob> =>
-  new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error(tr(document.documentElement.lang === "en" ? "en" : "ar")("لم نتمكن من تجهيز الصورة", "We couldn't prepare the photo")))), "image/jpeg", 0.85));
+  new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error(tr(pageLang())("تعذّر تجهيز الصورة", "We couldn't prepare the photo", "معرفناش نجهّز الصورة")))), "image/jpeg", 0.85));
