@@ -2,18 +2,20 @@
 import { NextResponse } from "next/server";
 import { saveImage } from "@/lib/db";
 import { aiEnabled, classifyImage } from "@/lib/ai";
+import { tr } from "@/lib/i18n";
+import { ctxOf, fail } from "@/lib/server";
 import { readImage } from "@/lib/upload";
 
 export async function POST(req: Request) {
-  const img = await readImage((await req.formData()).get("image"));
-  if (typeof img === "string") return NextResponse.json({ error: img }, { status: 400 });
+  const ctx = ctxOf(req), t = tr(ctx.lang), img = await readImage((await req.formData()).get("image"), ctx.lang);
+  if (typeof img === "string") return fail(ctx, 400, img);
   const image = saveImage(img.buf, img.mime);
-  if (!aiEnabled()) return NextResponse.json({ image, guess: null, note: "التعرف التلقائي مش شغال دلوقتي. اختار البيانات بإيدك." });
+  if (!aiEnabled()) return NextResponse.json({ image, guess: null, note: t("التعرف التلقائي غير متاح الآن. اختر البيانات بنفسك.", "Automatic recognition is off right now. Fill in the details yourself.", "التعرف التلقائي مش متاح دلوقتي. اختار البيانات بنفسك.") });
   try {
-    const guess = await classifyImage(img.buf.toString("base64"), img.mime);
+    const guess = await classifyImage(img.buf.toString("base64"), img.mime, ctx);
     return NextResponse.json({ image, guess });
   } catch (e) {
     console.error(e);
-    return NextResponse.json({ image, guess: null, note: "معرفتش أتعرف على القطعة. اختار البيانات بإيدك." });
+    return NextResponse.json({ image, guess: null, note: t("تعذّر التعرف على القطعة. اختر البيانات بنفسك.", "We couldn't recognize the piece. Fill in the details yourself.", "معرفناش نتعرف على القطعة. اختار البيانات بنفسك.") });
   }
 }

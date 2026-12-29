@@ -1,15 +1,27 @@
 // محرك تنسيق الأطقم: قواعد ثابتة تضمن إن الطقم سليم ومن الدولاب نفسه
 import type { Item, Outfit, Gender } from "./types";
 import type { Occasion } from "./occasions";
-import { paletteScore, isDark } from "./colors";
+import { paletteScore, isDark, colorName } from "./colors";
+import { isGulf, wearsRobe } from "./countries";
+import { and, lower } from "./i18n";
 
 const PER_SLOT = 12; // أقصى عدد قطع من كل نوع بندخله في التوليفات
+
+/** الثوب الرجالي: قطعة واحدة، وأبيضه مقبول في العزاء. */
+const isRobe = (i: Item) => i.category === "dress" && i.gender === "men";
+const HEADWEAR = /شماغ|غترة|عقال|shemagh|ghutra|keffiyeh|agal/i, NOT_WITH_ROBE = /ربطة عنق|كرافت|حزام|\b(?:tie|belt)\b/i, BISHT = /بشت|bisht/i;
+/** الشماغ مع الثوب بس، والثوب من غير ربطة عنق ولا حزام ولا بليزر. */
+function robeClash(parts: Item[]): boolean {
+  const robe = parts.some(isRobe);
+  return parts.some((p) => (robe ? (p.category === "accessory" && NOT_WITH_ROBE.test(p.name)) || (p.category === "outer" && !BISHT.test(p.name)) : (p.category === "accessory" && HEADWEAR.test(p.name)) || BISHT.test(p.name)));
+}
 
 export function fitsOccasion(item: Item, occ: Occasion, lenient = false): boolean {
   const slack = lenient ? 1 : 0;
   if (item.formality < occ.minFormality - slack || item.formality > occ.maxFormality + slack) return false;
   if (occ.avoidColors?.includes(item.color)) return false;
-  if (occ.darkOnly && (item.category === "bottom" || item.category === "dress" || item.category === "outer") && !isDark(item.color)) return false;
+  if (occ.noWhiteDress && item.category === "dress" && item.gender !== "men" && item.color === "أبيض") return false;
+  if (occ.darkOnly && !isRobe(item) && (item.category === "bottom" || item.category === "dress" || item.category === "outer") && !isDark(item.color)) return false;
   return true;
 }
 
@@ -29,6 +41,10 @@ function pools(items: Item[], occ: Occasion): Pools {
   return { top: by("top"), bottom: by("bottom"), dress: by("dress"), shoes: by("shoes"), outer: by("outer"), accessory: by("accessory", true) };
 }
 
+const ROBE_FIRST = new Set(["wedding", "nikah", "engagement", "condolence", "eid", "friday"]);
+/** المناسبات اللي الرجالة بتلبس فيها الثوب عادةً: كلها في الخليج، والعيد والجمعة بس في باقي بلاده. */
+const robeFirst = (occ: Occasion) => (isGulf(occ.country) ? ROBE_FIRST.has(occ.id) : wearsRobe(occ.country) && ["eid", "friday"].includes(occ.id));
+
 export function scoreOutfit(parts: Item[], occ: Occasion): number {
   const mid = (occ.minFormality + occ.maxFormality) / 2;
   const formality = parts.reduce((s, p) => s + Math.abs(p.formality - mid), 0) / parts.length;
@@ -38,6 +54,8 @@ export function scoreOutfit(parts: Item[], occ: Occasion): number {
   const shoes = parts.find((p) => p.category === "shoes");
   const lower = parts.find((p) => p.category === "bottom" || p.category === "dress");
   if (shoes?.color === "بني" && lower?.color === "أسود") score -= 2;
+  if (robeClash(parts)) score -= 20;
+  if (robeFirst(occ) && parts.some(isRobe)) score += shoes && shoes.formality < 3 ? 1 : 4; // الثوب الأول، ومع نعال أو حذاء رسمي مش رياضي
   return Math.round(score * 100) / 100;
 }
 
@@ -130,7 +148,7 @@ export function buildOutfits(wardrobe: Item[], shopItems: Item[], occ: Occasion,
     else { merged.top = shop.top; merged.bottom = shop.bottom; merged.dress = shop.dress; }
   }
   if (!own.shoes.length) { gaps.push("shoes"); merged.shoes = shop.shoes; }
-  if (occ.needsOuterPreferred && !own.outer.length && shop.outer.length) { gaps.push("outer"); merged.outer = shop.outer.slice(0, 3); }
+  if (occ.needsOuterPreferred && !(robeFirst(occ) && own.dress.some(isRobe)) && !own.outer.length && shop.outer.length) { gaps.push("outer"); merged.outer = shop.outer.slice(0, 3); }
 
   const all = combos(merged)
     .map((parts) => ({ parts, score: scoreOutfit(parts, occ) }))
@@ -166,9 +184,14 @@ export function buildOutfits(wardrobe: Item[], shopItems: Item[], occ: Occasion,
 }
 
 export function templateReason(parts: Item[], occ: Occasion): string {
-  const colors = [...new Set(parts.map((p) => p.color))];
-  const colorText = colors.length > 1 ? `ألوان ${colors.slice(0, -1).join(" و")} مع ${colors.at(-1)} متناسقة` : `لون ${colors[0]} واحد هادي`;
-  return `${colorText}، ودرجة الرسمية مناسبة لـ${occ.name}.`;
+  const { lang } = occ, colors = [...new Set(parts.map((p) => p.color))].map((c) => lower(lang, colorName(c, lang)));
+  if (lang === "en") {
+    const list = and(lang, colors);
+    return `${list.charAt(0).toUpperCase()}${list.slice(1)} ${colors.length > 1 ? "work well together" : "from head to toe keeps it simple"}, and the outfit is dressed up just enough for the occasion.`;
+  }
+  if (lang === "eg") return `${colors.length > 1 ? `${colors.slice(0, -1).join(" و")} مع ${colors.at(-1)} ألوان ماشية مع بعض` : `لون واحد هادي، ${colors[0]}`}، ورسمي على قد المناسبة: ${occ.name}.`;
+  const colorText = colors.length > 1 ? `${colors.slice(0, -1).join(" و")} مع ${colors.at(-1)} ألوان متناسقة` : `لون واحد هادئ هو ال${colors[0]}`;
+  return `${colorText}، ودرجة الرسمية تناسب مناسبتك: ${occ.name}.`;
 }
 
 export type OutfitError = string;

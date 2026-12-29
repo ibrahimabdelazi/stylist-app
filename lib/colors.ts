@@ -1,8 +1,19 @@
-// عائلات الألوان وقواعد بسيطة للتنسيق
+// عائلات الألوان وقواعد بسيطة للتنسيق. الاسم العربي هو المفتاح المحفوظ مع القطعة، والعرض بيمر على colorName.
+import type { Lang } from "./i18n";
+
 export const COLOR_FAMILIES = [
   "أبيض", "أسود", "رمادي", "كحلي", "بيج", "بني", "أزرق", "سماوي", "أخضر", "زيتي",
   "أحمر", "نبيتي", "وردي", "بنفسجي", "أصفر", "برتقالي", "ذهبي", "فضي", "متعدد",
 ] as const;
+
+const EN: Record<string, string> = {
+  "أبيض": "White", "أسود": "Black", "رمادي": "Gray", "كحلي": "Navy", "بيج": "Beige", "بني": "Brown", "أزرق": "Blue", "سماوي": "Light blue", "أخضر": "Green", "زيتي": "Olive",
+  "أحمر": "Red", "نبيتي": "Burgundy", "وردي": "Pink", "بنفسجي": "Purple", "أصفر": "Yellow", "برتقالي": "Orange", "ذهبي": "Gold", "فضي": "Silver", "متعدد": "Multicolor",
+};
+// "نبيتي" و"متعدد" مش مفهومين في كل الدول
+const AR: Record<string, string> = { "نبيتي": "عنابي", "متعدد": "متعدد الألوان" };
+const EG: Record<string, string> = { "ذهبي": "دهبي", "متعدد": "متعدد الألوان" };
+export const colorName = (c: string, lang: Lang) => ({ ar: AR, eg: EG, en: EN })[lang][c] ?? c;
 
 export const COLOR_HEX: Record<string, string> = {
   "أبيض": "#f5f5f2", "أسود": "#1d1d1f", "رمادي": "#8a8d91", "كحلي": "#1f2a44", "بيج": "#d8c3a5",

@@ -1,7 +1,7 @@
 {
   "name": "Stylisti ستايليستي",
   "short_name": "Stylisti",
-  "description": "ستايليستك الشخصي بالذكاء الاصطناعي",
+  "description": "منسّق ملابسك الشخصي",
   "start_url": "/today",
   "display": "standalone",
   "dir": "rtl",

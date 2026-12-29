@@ -2,7 +2,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Item, Category, Gender, Outfit } from "./types";
 import type { Occasion } from "./occasions";
-import { COLOR_FAMILIES } from "./colors";
+import { COLOR_FAMILIES, colorName } from "./colors";
+import { countryName } from "./countries";
+import type { Ctx } from "./i18n";
 import { MODEL, costUsd } from "./cost";
 import { update, type UsageLog } from "./db";
 import { MAX_PIECES, type RawPiece } from "./scan";
@@ -51,11 +53,12 @@ const pieceProps = {
 };
 
 // نفس تعريف الخانات للقطعة الواحدة وللصورة اللي فيها كذا قطعة
-const PIECE_RULES = `- category: top (shirt, t-shirt, blouse, sweater), bottom (trousers, jeans, skirt), dress (dress, abaya, jumpsuit), outer (jacket, blazer, coat, cardigan), shoes, accessory (bag, belt, tie, watch, scarf).
-- name: short Egyptian Arabic description, 2-4 words, e.g. "قميص أبيض كلاسيك".
-- color: the dominant color family.
-- formality: 1 very casual (sportswear), 2 casual, 3 smart casual, 4 formal, 5 very formal (suit, evening dress).
-- gender: who usually wears it in Egypt; unisex if unclear.`;
+type Where = Pick<Ctx, "lang" | "country">;
+const pieceRules = ({ lang, country }: Where) => `- category: top (shirt, t-shirt, blouse, sweater), bottom (trousers, jeans, skirt), dress (any one-piece garment: dress, abaya, jumpsuit, kaftan, men's thobe / dishdasha / kandura / jalabiya), outer (jacket, blazer, coat, cardigan, bisht), shoes, accessory (bag, belt, tie, watch, scarf, headscarf, shemagh, ghutra).
+- name: ${lang === "en" ? 'short English description, 2-4 words, with the garment word last, e.g. "White classic shirt"' : lang === "eg" ? 'short description in everyday Egyptian Arabic, 2-4 words, with the garment word first, e.g. "جزمة كلاسيك سودا"' : 'short description in simple standard Arabic understood in every Arab country, 2-4 words, with the garment word first, e.g. "حذاء رسمي أسود"'}. For traditional clothing use the name people use in ${countryName(country, "en")}.
+- color: the dominant color family. The values are Arabic: ${COLOR_FAMILIES.map((c) => `${c} = ${colorName(c, "en")}`).join(", ")}.
+- formality: 1 very casual (sportswear), 2 casual, 3 smart casual, 4 formal, 5 very formal (suit, evening dress). A clean thobe, abaya or dress sandals worn with a thobe are 4.
+- gender: who usually wears it in ${countryName(country, "en")}; unisex if unclear.`;
 
 const classifySchema = {
   type: "object", additionalProperties: false,
@@ -63,14 +66,14 @@ const classifySchema = {
   properties: { isClothing: { type: "boolean" }, ...pieceProps },
 };
 
-export async function classifyImage(base64: string, mediaType: ImageType): Promise<Classified> {
+export async function classifyImage(base64: string, mediaType: ImageType, w: Where): Promise<Classified> {
   return askJson<Classified>("classify", [
     { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
-    { type: "text", text: "صنّف قطعة اللبس الأساسية اللي في الصورة." },
+    { type: "text", text: "Classify the main clothing item in this photo." },
   ], classifySchema,
-  `You classify one clothing item from a photo for an Arabic (Egyptian) outfit app.
+  `You classify one clothing item from a photo for an outfit app.
 - isClothing: false if the photo has no clothing, shoe or accessory item.
-${PIECE_RULES}`);
+${pieceRules(w)}`);
 }
 
 const COORD = { type: "integer" };
@@ -84,34 +87,34 @@ const scanSchema = {
 };
 
 /** كل قطع اللبس في صورة واحدة ومكانها بالبكسل. الصورة لازم تكون بنفس المقاس المبعوت. */
-export async function scanImage(base64: string, mediaType: ImageType, width: number, height: number): Promise<RawPiece[]> {
+export async function scanImage(base64: string, mediaType: ImageType, width: number, height: number, w: Where): Promise<RawPiece[]> {
   const out = await askJson<{ pieces: RawPiece[] }>("scan", [
     { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
-    { type: "text", text: `الصورة مقاسها ${width}x${height} بكسل. طلّع كل قطع اللبس اللي فيها.` },
+    { type: "text", text: `The photo is ${width}x${height} pixels. List every clothing item in it.` },
   ], scanSchema,
-  `You list the separate clothing items in one photo (laid flat, or hanging in a closet) for an Arabic (Egyptian) outfit app.
+  `You list the separate clothing items in one photo (laid flat, or hanging in a closet) for an outfit app.
 - One entry per item, at most ${MAX_PIECES}, clearest first. A pair of shoes is one entry. Never list the same item twice.
 - Skip anything that is not clothing, shoes or an accessory, and any item too hidden to tell what it is. Return an empty list if there is none.
 - x1, y1, x2, y2: the item's bounding box in absolute pixels of this image, origin at the top left, tight around the whole item.
-${PIECE_RULES}`, 8000);
+${pieceRules(w)}`, 8000);
   return out.pieces;
 }
 
-interface Pick { picks: Array<{ index: number; reason: string }> }
+interface Picked { picks: Array<{ index: number; reason: string }> }
 
 // Claude يختار 3 من الأطقم المرشحة ويكتب سبب لكل واحد. ميقدرش يضيف قطع: بيختار أرقام بس.
 export async function pickOutfits(candidates: Outfit[], byId: Map<string, Item>, occ: Occasion): Promise<Outfit[]> {
   const list = candidates.map((c, i) => `${i}: ${c.itemIds.map((id) => {
     const it = byId.get(id)!;
-    return `${it.name} (${it.color}${it.source === "shop" ? "، من محل" : ""})`;
+    return `${it.name} (${colorName(it.color, "en")}${it.source === "shop" ? ", from a shop" : ""})`;
   }).join(" + ")}`).join("\n");
-  const out = await askJson<Pick>("outfits", [{ type: "text", text: `المناسبة: ${occ.name}\nالأطقم المرشحة:\n${list}` }], {
+  const out = await askJson<Picked>("outfits", [{ type: "text", text: `Occasion: ${occ.name}\nCandidate outfits:\n${list}` }], {
     type: "object", additionalProperties: false, required: ["picks"],
     properties: { picks: { type: "array", items: {
       type: "object", additionalProperties: false, required: ["index", "reason"],
       properties: { index: { type: "integer" }, reason: { type: "string" } },
     } } },
-  }, `You are a friendly Egyptian personal stylist. Choose the 3 best and most different outfits for the occasion from the numbered list. Use only the given numbers. For each, write one short reason in Egyptian Arabic (under 20 words) about why it suits the occasion. Return exactly 3 picks when the list has 3 or more.`);
+  }, `You are a friendly personal stylist for someone in ${countryName(occ.country, "en")}. Judge the outfits by what suits that country and occasion. Choose the 3 best and most different outfits for the occasion from the numbered list. Use only the given numbers. For each, write one short reason in ${occ.lang === "en" ? "plain English" : occ.lang === "eg" ? "light, polite everyday Egyptian Arabic, the way you would talk to a colleague, with no slang, no jokes and no heavy formal words" : "easy standard Arabic that readers in any Arab country understand, with no dialect words"} (under 20 words) about why it suits the occasion. Return exactly 3 picks when the list has 3 or more.`);
   const seen = new Set<number>();
   const result: Outfit[] = [];
   for (const p of out.picks) {

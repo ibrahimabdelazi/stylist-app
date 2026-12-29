@@ -1,19 +1,19 @@
 // التسوق: المنتجات متترتبة على قد دولاب العميل
 import { NextResponse } from "next/server";
-import { readDB } from "@/lib/db";
 import { getOccasion } from "@/lib/occasions";
-import { productsOf, wardrobeOf, withShop } from "@/lib/server";
+import { ctxOf, productsOf, viewDB, wardrobeOf, withShop } from "@/lib/server";
 import { getProfile, getUserId } from "@/lib/session";
-import { mySize, storeFor } from "@/lib/store";
+import { cheapLimit, mySize, storeFor } from "@/lib/store";
 
-export async function GET() {
-  const uid = (await getUserId())!, db = readDB(), profile = getProfile(uid);
+export async function GET(req: Request) {
+  const ctx = ctxOf(req), uid = (await getUserId())!, db = viewDB(ctx), profile = getProfile(uid);
   const wished = new Set(db.wishes.filter((w) => w.owner === uid).map((w) => w.itemId));
   const wardrobe = wardrobeOf(db, uid);
+  const entries = storeFor(wardrobe, productsOf(db, ctx), profile, ctx);
   return NextResponse.json({
-    pieces: wardrobe.length,
-    entries: storeFor(wardrobe, productsOf(db), profile).map((e) => ({
-      ...e, item: withShop(db, e.item), unlocks: e.unlocks.map((id) => getOccasion(id)!.name), wished: wished.has(e.item.id), mySize: mySize(e.item, profile.sizes),
+    cheap: { price: cheapLimit(entries.map((e) => e.item.shop!.price)), currency: entries[0]?.item.shop!.currency }, pieces: wardrobe.length,
+    entries: entries.map((e) => ({
+      ...e, item: withShop(db, e.item), unlocks: e.unlocks.map((id) => getOccasion(id, 0, ctx)!.name), wished: wished.has(e.item.id), mySize: mySize(e.item, profile.sizes),
     })),
   });
 }

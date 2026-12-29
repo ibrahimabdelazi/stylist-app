@@ -19,7 +19,10 @@ backup() { # $1: اسم الملف
   tar -czf "$OUT/.partial" --transform 's/^\.db\.json$/db.json/' --owner=node --group=node \
     -C "$OUT" .db.json -C "$DATA" --warning=no-file-changed uploads || [ $? -eq 1 ] || { rm -f "$OUT/.db.json" "$OUT/.partial"; echo "BACKUP FAILED: tar"; return 1; }
   mv "$OUT/.partial" "$OUT/$1" && rm -f "$OUT/.db.json"
-  find "$OUT" -name 'stylisti-*.tar.gz' -mtime "+$((${BACKUP_DAYS:-7} - 1))" -delete
+  # أقل بساعتين عشان نسخة اليوم تمسح نسخة نفس اليوم من الأسبوع اللي فات، والمحذوف ميفضلش أكتر من المدة
+  old="+$((${BACKUP_DAYS:-7} * 1440 - 120))"
+  find "$OUT" -name 'stylisti-*.tar.gz' -mmin "$old" -delete
+  find "$DATA" -maxdepth 1 -name db.before-restore.json -mmin "$old" -delete
   echo "backup saved: $1"
 }
 
@@ -36,7 +39,7 @@ case "${1:-}" in
     tmp=$(mktemp -d)
     tar -xzf "$file" -C "$tmp"
     valid "$tmp/db.json" || { echo "this backup is not valid, nothing changed"; exit 1; }
-    [ ! -f "$DATA/db.json" ] || cp -p "$DATA/db.json" "$DATA/db.before-restore.json"
+    [ ! -f "$DATA/db.json" ] || cp "$DATA/db.json" "$DATA/db.before-restore.json"
     mkdir -p "$DATA/uploads"
     cp -a "$tmp/uploads/." "$DATA/uploads/"
     chown -R node:node "$DATA/uploads" "$tmp/db.json"

@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
-import { readDB } from "@/lib/db";
 import { describeStyle } from "@/lib/mystyle";
-import { wardrobeOf } from "@/lib/server";
+import { unreadOf } from "@/lib/friends";
+import { ctxOf, viewDB, wardrobeOf } from "@/lib/server";
 import { getProfile, getUserId, getDeviceId } from "@/lib/session";
 import { isLive } from "@/lib/share";
 
-export async function GET() {
-  const uid = (await getUserId())!, db = readDB(), device = await getDeviceId();
+export async function GET(req: Request) {
+  const ctx = ctxOf(req), uid = (await getUserId())!, db = viewDB(ctx), device = await getDeviceId();
   const share = db.shares.findLast((s) => s.owner === device && isLive(s));
   return NextResponse.json({
-    style: describeStyle(wardrobeOf(db, uid)), profile: getProfile(uid),
-    wishes: db.wishes.filter((w) => w.owner === uid && db.items.some((i) => i.id === w.itemId)).length, share: share ? share.id : null,
+    style: describeStyle(wardrobeOf(db, uid), ctx.lang), profile: getProfile(uid),
+    wishes: db.wishes.filter((w) => w.owner === uid && db.items.some((i) => i.id === w.itemId)).length, share: share ? share.id : null, unread: unreadOf(db.chats, uid),
   });
 }
