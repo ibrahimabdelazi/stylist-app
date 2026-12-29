@@ -1,5 +1,6 @@
-import "@fontsource-variable/alexandria";
+import "@fontsource-variable/hanken-grotesk";
 import "@fontsource/ibm-plex-sans-arabic/400.css";
+import "@fontsource/ibm-plex-sans-arabic/500.css";
 import "@fontsource/ibm-plex-sans-arabic/600.css";
 import "../globals.css";
 import type { Metadata, Viewport } from "next";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     robots: isIndexable() ? { index: true, follow: true, "max-image-preview": "large" } : { index: false, follow: false },
   };
 }
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0E5A53" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FFFFFF" };
 
 export default async function RootLayout({ children, params }: Props & { children: React.ReactNode }) {
   const { lang } = await params;

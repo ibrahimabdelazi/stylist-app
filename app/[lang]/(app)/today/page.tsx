@@ -2,6 +2,7 @@
 import { A, useCountry, useLang } from "@/components/Lang";
 import { useEffect, useState } from "react";
 import Board, { toPiece } from "@/components/Board";
+import ExampleOutfit from "@/components/ExampleOutfit";
 import Icon from "@/components/Icon";
 import { getJson, sendJson } from "@/lib/client";
 import { occasionsFor } from "@/lib/occasions";
@@ -41,11 +42,9 @@ export default function TodayPage() {
       {logo}
       <h1>{say("لنجهز دولابك أولًا", "Let's set up your wardrobe", "تعالى نجهز دولابك الأول")}</h1>
       <p>{say("حدد القطع التي عندك لترى أول طقم بدون تصوير. لن يستغرق ذلك دقيقة.", "Tick the pieces you own and get your first outfit without taking a single photo. It takes under a minute.", "علّم على القطع اللي عندك وهتاخد أول طقم من غير ما تصوّر حاجة. مش هياخد دقيقة.")}</p>
-      <div className="stack">
-        <A className="btn" href="/start">{say("ابدأ بدون تصوير", "Start without photos", "ابدأ من غير تصوير")}</A>
-        <A className="btn secondary" href="/wardrobe">{say("صوّر قطعك", "Photograph your clothes")}</A>
-      </div>
-      <p className="muted" style={{ marginTop: 20 }}>{say("تريد أن تجرب أولًا؟", "Want a look first?", "عايز تجرب الأول؟")} <button className="link" onClick={useDemo}>{say("افتح الدولاب التجريبي", "Open the sample wardrobe")}</button>{say("، وفيه 20 قطعة مرسومة وليست حقيقية.", ". It has 20 drawn pieces, not real ones.", "، وفيه 20 قطعة مرسومة مش حقيقية.")}</p>
+      <ExampleOutfit />
+      <div className="stack"><A className="btn secondary" href="/start">{say("ابدأ بدون تصوير", "Start without photos", "ابدأ من غير تصوير")}</A></div>
+      <p className="muted" style={{ marginTop: 20 }}>{say("تريد أن تجرب أولًا؟", "Want a look first?", "عايز تجرب الأول؟")} <button className="link" onClick={useDemo}>{say("افتح الدولاب التجريبي", "Open the sample wardrobe")}</button>{say("، وفيه 20 قطعة للتجربة بصور توضيحية.", ". It has 20 example pieces, not yours.", "، وفيه 20 قطعة للتجربة بصور توضيحية.")}</p>
     </>
   );
   const o = t.occasion, outfits = t.count > 2 ? say("3 أطقم", "3 outfits") : t.count === 2 ? say("طقمان", "2 outfits", "طقمين") : say("طقم واحد", "1 outfit");

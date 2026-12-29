@@ -1,4 +1,4 @@
-// رسومات القطع في public/samples: بنستخدمها للقطع اللي بتتضاف من غير تصوير، ولأمثلة صفحات الموقع
+// صور القطع الجاهزة (متولدة بالذكاء الاصطناعي) في public/samples: بنستخدمها للقطع اللي بتتضاف من غير تصوير، ولأمثلة صفحات الموقع
 import type { Category, Gender } from "./types";
 import { isArab, isGulf, wearsRobe } from "./countries";
 import { DEFAULT_CTX, tr, type Ctx } from "./i18n";
@@ -89,7 +89,7 @@ const ROBE: Record<string, [ar: string, en: string, eg?: string]> = {
   AE: ["كندورة بيضاء", "White kandura"], OM: ["دشداشة بيضاء", "White dishdasha"], KW: ["دشداشة بيضاء", "White dishdasha"], IQ: ["دشداشة بيضاء", "White dishdasha"],
   EG: ["جلابية بيضاء", "White galabeya"], SD: ["جلابية بيضاء", "White jalabiya"], MA: ["جلابة بيضاء", "White djellaba"], MR: ["دراعة بيضاء", "White daraa"],
 };
-/** اسم الرسمة بلغة العميل وبلده. */
+/** اسم القطعة الجاهزة بلغة العميل وبلده. */
 export function artName(id: ArtId, { lang, country }: Where = DEFAULT_CTX): string {
   const art: Art = ART[id], [name, en, eg] = (id === "thobe-white" && ROBE[country]) || [art.name, art.en, art.eg];
   return tr(lang)(name, en, eg);
