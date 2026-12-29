@@ -12,7 +12,7 @@ import type { MyStyle } from "@/lib/mystyle";
 import { CLOTHES_SIZES, SHOE_SIZES, STYLES } from "@/lib/profile";
 import type { Item } from "@/lib/types";
 
-interface Data { style: MyStyle | null; profile: Profile; wishes: number; share: string | null; error?: string }
+interface Data { style: MyStyle | null; profile: Profile; wishes: number; unread: number; share: string | null; error?: string }
 interface Saved { id: string; title: string; itemIds: string[]; items: Item[] }
 
 export default function Me() {
@@ -69,7 +69,8 @@ export default function Me() {
       )}
       <div className="menu">
         <A href="/store#wished"><Icon name="heart" />{t("المفضلة من المحلات", "Wish list")}<small>{d.wishes || t("فارغة", "Empty")}</small><Icon name="next" size={18} /></A>
-        <A href={d.share ? `/v/${d.share}` : "/style#friends"}><Icon name="chat" />{t("رأي الأصدقاء", "Ask friends")}<small>{d.share ? t("تصويت جارٍ", "Poll open") : t("أرسل أطقمًا", "Send outfits")}</small><Icon name="next" size={18} /></A>
+        <A href="/friends"><Icon name="chat" />{t("أصدقائي", "Friends")}<small>{d.unread ? t(`رسائل جديدة: ${d.unread}`, `New messages: ${d.unread}`) : t("محادثات وترشيحات", "Chats and picks")}</small><Icon name="next" size={18} /></A>
+        <A href={d.share ? `/v/${d.share}` : "/style#friends"}><Icon name="link" />{t("تصويت برابط", "Poll by link")}<small>{d.share ? t("تصويت جارٍ", "Poll open") : t("أرسل أطقمًا", "Send outfits")}</small><Icon name="next" size={18} /></A>
         <A href="/check"><Icon name="tag" />{t("أشتريها أم لا؟", "Should I buy it?")}<small>{t("صوّر قطعة", "Take a photo")}</small><Icon name="next" size={18} /></A>
         <A href="/shop"><Icon name="bag" />{t("عندك محل؟", "Have a shop?")}<small>{t("أضف منتجاتك", "Add your products")}</small><Icon name="next" size={18} /></A>
       </div>

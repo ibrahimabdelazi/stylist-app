@@ -5,11 +5,13 @@ import crypto from "node:crypto";
 import type { Item, Shop, Gender } from "./types";
 import type { Share } from "./share";
 import type { ShopEvent } from "./stats";
+import type { Chat, Invite } from "./friends";
 import { rawSampleItems, sampleShop, DEMO_USER } from "./sample";
 
 export type StyleId = "classic" | "casual" | "modest" | "evening";
 export interface Profile {
   id: string; gender: Gender; createdAt: string;
+  name?: string; // اللي بيظهر لأصحابه في الشات
   country?: string; // للي ناقص العملاء في كل بلد. من غيره يبقى مصر
   styles?: StyleId[]; // من أسئلة البداية
   avoid?: string[]; // ألوان مش بيحبها
@@ -22,17 +24,17 @@ export interface Wish { owner: string; itemId: string; at: string }
 export interface Wear { owner: string; itemIds: string[]; date: string } // YYYY-MM-DD بتوقيت العميل
 export interface UsageLog { at: string; kind: "classify" | "outfits" | "scan"; costUsd: number; inputTokens: number; outputTokens: number; ms: number }
 export interface ShopKey { key: string; shopId: string } // منفصل عن بيانات المحل، عشان ميطلعش معاها في أي رد
-export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[]; shares: Share[]; saved: SavedOutfit[]; wishes: Wish[]; wears: Wear[]; events: ShopEvent[]; shopKeys: ShopKey[] }
+export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[]; shares: Share[]; saved: SavedOutfit[]; wishes: Wish[]; wears: Wear[]; events: ShopEvent[]; chats: Chat[]; invites: Invite[]; shopKeys: ShopKey[] }
 
 // على Vercel الملفات الوحيدة اللي ينفع نكتب فيها في /tmp، وبتتمسح مع كل تشغيل جديد (مناسب للمعاينة بس)
 export const DATA_DIR = process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/stylist-data" : path.join(process.cwd(), "data"));
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 const DB_FILE = () => path.join(DATA_DIR, "db.json");
 
-const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [], shopKeys: [] });
+const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [], chats: [], invites: [], shopKeys: [] });
 
 // أول مرة: نبدأ بالدولاب والمحل التجريبيين عشان المعاينة تبقى فيها حاجة تتشاف
-export const initial = (): DB => ({ items: rawSampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [], shopKeys: [] });
+export const initial = (): DB => ({ items: rawSampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [], chats: [], invites: [], shopKeys: [] });
 
 export function readDB(): DB {
   if (!fs.existsSync(DB_FILE())) return process.env.STYLIST_NO_SAMPLE ? empty() : initial();

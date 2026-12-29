@@ -10,13 +10,14 @@ import type { Item } from "@/lib/types";
 interface Today {
   demo: boolean; pieces: number; count: number; items: Item[]; today: string; error?: string;
   occasion: { id: string; name: string; planned: boolean; when: string; date: string };
+  unread: number; fromFriend: { chat: string; n: number; look: number; answer?: "yes" | "no"; name: string; items: Item[] } | null;
   rest: { idle: boolean; items: Item[] };
 }
 
 export default function TodayPage() {
   const { t: say, lang } = useLang(), country = useCountry() ?? "EG";
   const [t, setT] = useState<Today | null>(null); const [planning, setPlanning] = useState(false);
-  const [occasion, setOccasion] = useState("wedding"); const [date, setDate] = useState(""); const [err, setErr] = useState("");
+  const [occasion, setOccasion] = useState("wedding"); const [date, setDate] = useState(""); const [err, setErr] = useState(""); const [worn, setWorn] = useState("");
   const load = () => getJson("/api/today").then(setT);
   useEffect(() => { load(); }, []);
   async function plan(p: object | null) {
@@ -26,9 +27,15 @@ export default function TodayPage() {
   }
   const useDemo = async () => { await sendJson("/api/me", { demo: true }); load(); };
 
+  async function wearPick() {
+    const f = t!.fromFriend!, r = await sendJson("/api/outfits", { action: "wear", itemIds: f.items.map((i) => i.id) });
+    if (!r.error) await sendJson(`/api/friends/${f.chat}`, { action: "respond", n: f.n, look: f.look, answer: "yes" });
+    setWorn(r.error ?? say("سجّلنا أنك لبسته اليوم.", "Noted, you're wearing it today."));
+  }
+
   if (!t) return <p className="muted" role="status">{say("نفتح دولابك...", "Opening your wardrobe...")}</p>;
   if (t.error) return <p className="error" role="alert">{t.error}</p>;
-  const logo = <div className="row homeTop"><A href="/"><img src="/brand/stylisti-lockup.svg" alt={say("Stylisti، الموقع", "Stylisti, website")} width={122} height={40} /></A><A className="round" href="/me#saved" aria-label={say("الأطقم المحفوظة", "Saved outfits")}><Icon name="heart" /></A></div>;
+  const logo = <div className="row homeTop"><A href="/"><img src="/brand/stylisti-lockup.svg" alt={say("Stylisti، الموقع", "Stylisti, website")} width={122} height={40} /></A><span className="row"><A className="round" href="/friends" aria-label={t.unread ? say(`أصدقائي، رسائل جديدة: ${t.unread}`, `Friends, new messages: ${t.unread}`) : say("أصدقائي", "Friends")}><Icon name="chat" />{t.unread > 0 && <em className="badge">{t.unread}</em>}</A><A className="round" href="/me#saved" aria-label={say("الأطقم المحفوظة", "Saved outfits")}><Icon name="heart" /></A></span></div>;
   if (!t.pieces) return (
     <>
       {logo}
@@ -46,6 +53,14 @@ export default function TodayPage() {
     <>
       {logo}
       <h1>{o.planned ? `${o.name} ${o.when}.` : say("ماذا تلبس اليوم؟", "What are you wearing today?")}{o.planned && t.count > 0 && ` ${say(`جاهز لك: ${outfits}.`, `${outfits} ready.`)}`}</h1>
+      {t.fromFriend && (
+        <section className="card outfitCard">
+          <h2 style={{ marginTop: 0 }}>{say(`ترشيح ${t.fromFriend.name} لك اليوم`, `${t.fromFriend.name} picked this for you today`)}</h2>
+          <Board pieces={t.fromFriend.items.map(toPiece)} prices />
+          <div className="row" style={{ marginTop: 12 }}><button className="btn" disabled={!!worn} onClick={wearPick}>{say("سألبسه", "I'll wear it")}</button><A className="btn secondary" href={`/friends/${t.fromFriend.chat}`}>{say("افتح المحادثة", "Open the chat")}</A></div>
+          {worn && <p className="muted" role="status">{worn}</p>}
+        </section>
+      )}
       <section className="hero">
         <span className="tag dark">{o.name}</span>
         {t.count ? <Board pieces={t.items.map(toPiece)} prices /> : <p>{say("تنقص دولابك قطع لتكوين طقم لهذه المناسبة.", "Your wardrobe needs a few more pieces to make an outfit for this.")}</p>}
