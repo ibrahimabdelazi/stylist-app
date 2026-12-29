@@ -3,9 +3,13 @@ import type { Profile, StyleId } from "./db";
 import type { Gender } from "./types";
 import { COLOR_FAMILIES } from "./colors";
 import { isDay } from "./days";
-import { OCCASIONS } from "./occasions";
+import { isCountry } from "./countries";
+import type { Text } from "./i18n";
+import { isOccasion } from "./occasions";
 
-export const STYLES: Record<StyleId, string> = { classic: "كلاسيك", casual: "كاجوال", modest: "محتشم ومريح", evening: "سهرة" };
+export const STYLES: Record<StyleId, Text> = {
+  classic: { ar: "كلاسيكي", en: "Classic" }, casual: { ar: "كاجوال", en: "Casual" }, modest: { ar: "محتشم ومريح", en: "Modest and relaxed" }, evening: { ar: "سهرة", en: "Dressy" },
+};
 export const CLOTHES_SIZES = ["S", "M", "L", "XL", "XXL"];
 export const SHOE_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"];
 
@@ -13,6 +17,7 @@ export const SHOE_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44",
 export function parseProfile(b: Record<string, unknown>): Partial<Profile> {
   const p: Partial<Profile> = {}, list = (v: unknown) => (Array.isArray(v) ? v : []);
   if (["men", "women", "unisex"].includes(b.gender as string)) p.gender = b.gender as Gender;
+  if (isCountry(b.country)) p.country = b.country;
   if (b.styles) p.styles = list(b.styles).filter((s): s is StyleId => typeof s === "string" && Object.hasOwn(STYLES, s)).slice(0, 2);
   if (b.avoid) p.avoid = COLOR_FAMILIES.filter((c) => list(b.avoid).includes(c));
   if (typeof b.noShorts === "boolean") p.noShorts = b.noShorts;
@@ -23,7 +28,7 @@ export function parseProfile(b: Record<string, unknown>): Partial<Profile> {
   if (b.plan === null) p.plan = null;
   else if (b.plan) {
     const { occasion, date } = b.plan as Record<string, unknown>;
-    if (OCCASIONS.some((o) => o.id === occasion) && isDay(date)) p.plan = { occasion: occasion as string, date };
+    if (isOccasion(occasion) && isDay(date)) p.plan = { occasion, date };
   }
   return p;
 }

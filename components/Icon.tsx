@@ -26,7 +26,7 @@ const PATHS = {
 export type IconName = keyof typeof PATHS;
 
 export default function Icon({ name, size = 22, width = 1.8, fill = "none" }: { name: IconName; size?: number; width?: number; fill?: string }) {
-  return <svg className="icon" aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[name]} /></svg>;
+  return <svg className={`icon ${name === "back" || name === "next" ? "turn" : ""}`} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[name]} /></svg>;
 }
 
 export const Star = ({ size = 16 }: { size?: number }) => <svg className="icon star" aria-hidden="true" width={size} height={size} viewBox="0 0 24 24"><path fill="currentColor" d="M12 0Q12 12 24 12Q12 12 12 24Q12 12 0 12Q12 12 12 0Z" /></svg>;

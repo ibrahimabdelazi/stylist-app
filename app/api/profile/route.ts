@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { parseProfile } from "@/lib/profile";
+import { ctxOf, fail } from "@/lib/server";
 import { getProfile, getUserId, updateProfile } from "@/lib/session";
 
 export async function GET() {
@@ -8,7 +9,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const patch = parseProfile(await req.json().catch(() => ({})));
-  if (!Object.keys(patch).length) return NextResponse.json({ error: "البيانات مش صح" }, { status: 400 });
+  if (!Object.keys(patch).length) return fail(ctxOf(req), 400, { ar: "البيانات غير صحيحة", en: "Those details aren't valid" });
   const uid = (await getUserId())!;
   updateProfile(uid, patch);
   return NextResponse.json({ profile: getProfile(uid) });

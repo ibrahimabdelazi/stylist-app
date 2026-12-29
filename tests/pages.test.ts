@@ -19,7 +19,7 @@ const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true 
 const profile = (p: Partial<Profile>): Profile => ({ id: "u", gender: "men", createdAt: "", ...p });
 
 describe("I1: كل لينك جوه الموقع بيفتح صفحة موجودة", () => {
-  const routes = files("app").filter((f) => f.endsWith("page.tsx")).map((f) => "/" + f.split("/").slice(1, -1).filter((s) => !s.startsWith("(")).join("/"));
+  const routes = files("app").filter((f) => f.endsWith("page.tsx") && !f.includes("[...rest]")).map((f) => "/" + f.split("/").slice(1, -1).filter((s) => !s.startsWith("(") && s !== "[lang]").join("/"));
   const patterns = routes.map((r) => new RegExp("^" + r.replace(/\[[^\]]+\]/g, "[^/]+") + "$"));
   const links = [...files("app"), ...files("components")].filter((f) => f.endsWith(".tsx")).flatMap((f) =>
     [...readFileSync(f, "utf8").matchAll(/(?:href|back|location\.href)\s*=\s*\{?["`](\/[^"`]*)["`]/g)].map((m) => ({ f, to: m[1].replace(/\$\{[^}]+\}/g, "x").split(/[?#]/)[0] || "/" })));
@@ -30,7 +30,7 @@ describe("I1: كل لينك جوه الموقع بيفتح صفحة موجودة
   it("كل رسمة قطعة ليها ملف، وكل مقال ليه طقم وتصنيف", () => {
     for (const id of Object.keys(ART)) expect(existsSync(`public/samples/${id}.webp`), id).toBe(true);
     for (const look of Object.values(LOOKS)) for (const id of look) expect(id in ART, id).toBe(true);
-    for (const p of getPosts()) { expect(p.look.length, p.slug).toBeGreaterThan(2); expect(p.tag, p.slug).not.toBe("مقالات"); }
+    for (const p of [...getPosts("ar"), ...getPosts("en")]) { expect(p.look.length, p.slug).toBeGreaterThan(2); expect(["مقالات", "Articles"], p.slug).not.toContain(p.tag); }
   });
 });
 

@@ -1,44 +1,47 @@
 "use client";
 // رأي الصحاب: لينك تصويت على الأطقم، يتبعت على واتساب
 import { useEffect, useState } from "react";
+import { A, useLang } from "./Lang";
+import { getJson, sendJson } from "@/lib/client";
 
 interface Mine { id: string; occasion: string; votes: number }
 
 export default function AskFriends({ occasion, outfits }: { occasion: string; outfits: string[][] }) {
+  const { t, to } = useLang();
   const [id, setId] = useState(""); const [mine, setMine] = useState<Mine[]>([]);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [copied, setCopied] = useState(false);
-  useEffect(() => { fetch("/api/share").then((r) => r.json()).then((r) => setMine(r.shares)).catch(() => {}); }, []);
+  useEffect(() => { getJson("/api/share").then((r) => setMine(r.shares ?? [])); }, []);
 
   async function create() {
     setBusy(true); setErr("");
-    const r = await fetch("/api/share", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ occasion, outfits }) }).then((r) => r.json()).catch(() => ({ error: "حصلت مشكلة في الاتصال. جرّب تاني." }));
+    const r = await sendJson("/api/share", { occasion, outfits });
     setBusy(false);
     if (r.error) setErr(r.error); else setId(r.id);
   }
-  const url = id ? `${location.origin}/v/${id}` : "";
-  const copy = () => navigator.clipboard.writeText(url).then(() => setCopied(true), () => setErr("معرفناش ننسخ اللينك. انسخه بإيدك من فوق."));
+  const url = id ? location.origin + to(`/v/${id}`) : "";
+  const copy = () => navigator.clipboard.writeText(url).then(() => setCopied(true), () => setErr(t("لم نتمكن من نسخ الرابط. انسخه من الخانة بالأعلى.", "We couldn't copy the link. Copy it from the box above.")));
 
   if (outfits.length < 2) return mine.length ? (
     <div className="card">
-      <b>تصويتات شغالة</b>
-      {mine.map((m) => <div key={m.id}><a href={`/v/${m.id}`}>{m.occasion}</a> <span className="muted">({m.votes ? `عدد الأصوات: ${m.votes}` : "لسه مفيش أصوات"})</span></div>)}
+      <b>{t("تصويتات جارية", "Open polls")}</b>
+      {mine.map((m) => <div key={m.id}><A href={`/v/${m.id}`}>{m.occasion}</A> <span className="muted">({m.votes ? t(`عدد الأصوات: ${m.votes}`, `Votes: ${m.votes}`) : t("لا أصوات بعد", "No votes yet")})</span></div>)}
     </div>
   ) : null;
   return (
     <div className="card">
       {!id ? (
         <>
-          <p style={{ marginTop: 0 }}>محتار؟ ابعت الأطقم لصحابك يصوّتوا من غير تسجيل.</p>
-          <button className="btn" onClick={create} disabled={busy}>خد رأي صحابك</button>
-          <p className="muted" style={{ marginBottom: 0 }}>اللي معاه اللينك هيشوف الأطقم دي بس، مش دولابك. واللينك بينتهي بعد 48 ساعة.</p>
+          <p style={{ marginTop: 0 }}>{t("محتار؟ أرسل الأطقم إلى أصدقائك ليصوّتوا دون تسجيل.", "Can't decide? Send the outfits to your friends. They can vote without signing up.")}</p>
+          <button className="btn" onClick={create} disabled={busy}>{t("خذ رأي أصدقائك", "Ask your friends")}</button>
+          <p className="muted" style={{ marginBottom: 0 }}>{t("من يفتح الرابط يرى هذه الأطقم فقط، ولا يرى دولابك. وينتهي الرابط بعد 48 ساعة.", "Anyone with the link sees these outfits only, not your wardrobe. It expires after 48 hours.")}</p>
         </>
       ) : (
         <div style={{ display: "grid", gap: 8 }}>
-          <b>اللينك جاهز</b>
-          <input readOnly dir="ltr" value={url} aria-label="لينك التصويت" onFocus={(e) => e.target.select()} />
-          <a className="btn" href={`https://wa.me/?text=${encodeURIComponent(`محتار ألبس إيه، ساعدني أختار: ${url}`)}`} target="_blank" rel="noopener noreferrer">ابعته على واتساب</a>
-          <button className="btn secondary" onClick={copy}>{copied ? "اتنسخ" : "انسخ اللينك"}</button>
-          <a href={`/v/${id}`}>شوف النتيجة</a>
+          <b>{t("الرابط جاهز", "Your link is ready")}</b>
+          <input readOnly dir="ltr" value={url} aria-label={t("رابط التصويت", "Poll link")} onFocus={(e) => e.target.select()} />
+          <a className="btn" href={`https://wa.me/?text=${encodeURIComponent(t(`محتار ماذا ألبس، ساعدني أختار: ${url}`, `Help me pick what to wear: ${url}`))}`} target="_blank" rel="noopener noreferrer">{t("أرسله على واتساب", "Send on WhatsApp")}</a>
+          <button className="btn secondary" onClick={copy}>{copied ? t("تم النسخ", "Copied") : t("انسخ الرابط", "Copy link")}</button>
+          <A href={`/v/${id}`}>{t("شاهد النتيجة", "See the results")}</A>
         </div>
       )}
       {err && <p className="error" role="alert">{err}</p>}

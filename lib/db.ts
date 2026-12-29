@@ -5,11 +5,12 @@ import crypto from "node:crypto";
 import type { Item, Shop, Gender } from "./types";
 import type { Share } from "./share";
 import type { ShopEvent } from "./stats";
-import { sampleItems, sampleShop, DEMO_USER } from "./sample";
+import { rawSampleItems, sampleShop, DEMO_USER } from "./sample";
 
 export type StyleId = "classic" | "casual" | "modest" | "evening";
 export interface Profile {
   id: string; gender: Gender; createdAt: string;
+  country?: string; // للي ناقص العملاء في كل بلد. من غيره يبقى مصر
   styles?: StyleId[]; // من أسئلة البداية
   avoid?: string[]; // ألوان مش بيحبها
   noShorts?: boolean;
@@ -18,7 +19,7 @@ export interface Profile {
 }
 export interface SavedOutfit { id: string; owner: string; occasion: string; itemIds: string[]; at: string }
 export interface Wish { owner: string; itemId: string; at: string }
-export interface Wear { owner: string; itemIds: string[]; date: string } // YYYY-MM-DD بتوقيت القاهرة
+export interface Wear { owner: string; itemIds: string[]; date: string } // YYYY-MM-DD بتوقيت العميل
 export interface UsageLog { at: string; kind: "classify" | "outfits" | "scan"; costUsd: number; inputTokens: number; outputTokens: number; ms: number }
 export interface ShopKey { key: string; shopId: string } // منفصل عن بيانات المحل، عشان ميطلعش معاها في أي رد
 export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[]; shares: Share[]; saved: SavedOutfit[]; wishes: Wish[]; wears: Wear[]; events: ShopEvent[]; shopKeys: ShopKey[] }
@@ -31,7 +32,7 @@ const DB_FILE = () => path.join(DATA_DIR, "db.json");
 const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [], shopKeys: [] });
 
 // أول مرة: نبدأ بالدولاب والمحل التجريبيين عشان المعاينة تبقى فيها حاجة تتشاف
-const initial = (): DB => ({ items: sampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [], shopKeys: [] });
+export const initial = (): DB => ({ items: rawSampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [], shopKeys: [] });
 
 export function readDB(): DB {
   if (!fs.existsSync(DB_FILE())) return process.env.STYLIST_NO_SAMPLE ? empty() : initial();
