@@ -7,7 +7,7 @@ import { artUrl, LOOKS } from "@/lib/art";
 import { getPost, summary } from "@/lib/blog";
 import { siteLang, DEFAULT_CTX, to, tr, type Lang, type SiteLang } from "@/lib/i18n";
 import { sampleArt, sampleItems } from "@/lib/sample";
-import { absoluteUrl, jsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_NAME_AR, SITE_TITLE, siteMeta } from "@/lib/site";
+import { HAS_SAMPLES, absoluteUrl, jsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_NAME_AR, SITE_TITLE, siteMeta } from "@/lib/site";
 
 // مقالات الصفحة الرئيسية: بتتغير مع الموسم
 const FEATURED: Record<SiteLang, string[]> = { ar: ["malabis-ramadan", "malabis-hodoor-alfarah", "tansiq-alwan-almalabis"], en: ["what-to-wear-to-iftar", "arab-wedding-guest-outfit", "match-clothes-colors"] };
@@ -48,10 +48,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <div className="verdict buy"><img src={artUrl("blazer-gray")} alt="" /><div><b className="h">{t("اشترِه", "Buy it", "اشتريه")}</b><p>{t("مثال: يليق مع 4 قمصان عندك، وليس عندك بليزر.", "Example: it goes with 4 of your shirts and you don't own a blazer.", "مثال: يليق مع 4 قمصان عندك، ومعندكش بليزر.")}</p></div></div>
         <div className="say"><h2>{t("في المحل ومحتار؟ صوّر القطعة أولًا", "Unsure in the shop? Take a photo first", "في المحل ومحتار؟ صوّر القطعة الأول")}</h2><p>{t("يخبرك ستايليستي هل تستحق الشراء، وماذا تلبس معها، وهل عندك مثلها.", "Stylisti tells you if it's worth buying, what you'd wear it with and whether you already own one like it.", "ستايليستي هيقولك تستاهل تشتريها ولا لأ، وتلبس معاها إيه، وعندك زيها ولا لأ.")}</p><A href="/check">{t("جرّبها على قطعة", "Try it on a piece")}</A></div>
       </section>
-      <section className="band sand"><div className="wrap">
+      {HAS_SAMPLES && <section className="band sand"><div className="wrap">
         <h2>{t("القطعة التي تنقصك، من محل في بلدك", "The piece you're missing, from a shop in your country", "القطعة اللي ناقصاك، من محل في بلدك")}</h2><p>{t("بالسعر والمقاس ومكان الشراء. المنتجات والأسعار هنا للتجربة فقط.", "With the price, sizes and where to buy it. The products and prices shown here are samples.", "بالسعر والمقاس ومكان الشرا. المنتجات والأسعار هنا للتجربة بس.")}</p>
         <ul className="four">{(["s1", "s8", "s3", "s9"] as const).map((id) => { const p = products.find((x) => x.id === id)!; return <li key={id}><A className="card" href={`/store/${id}`}><img src={sampleArt(p.image)!} alt="" loading="lazy" />{p.name}<b><SamplePrice egp={p.shop!.price} /></b></A></li>; })}</ul>
-      </div></section>
+      </div></section>}
       <section className="wrap">
         <div className="sectionHead"><h2>{t("من المدونة", "From the blog")}</h2><A href="/blog">{t("كل المقالات", "All articles")}</A></div>
         <div className="three">{FEATURED[siteLang(lang)].map((slug) => <PostCard key={slug} post={summary(getPost(slug, lang)!)} />)}</div>

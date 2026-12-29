@@ -4,6 +4,8 @@ import { siteLang, to, tr, type Lang, type SiteLang, type Text } from "./i18n";
 
 // SITE_URL بيتحط لما الدومين يشتغل. من غيره الموقع شغال عادي، بس كل الصفحات noindex
 // عشان جوجل ميسجلش عنوان مؤقت أو نسخة معاينة.
+/** من غير بيانات تجريبية، أي زرار أو لينك ليها هيفتح على فاضي، فبيختفي. */
+export const HAS_SAMPLES = !process.env.NEXT_PUBLIC_NO_SAMPLE;
 export const SITE_NAME = "Stylisti";
 export const SITE_NAME_AR = "ستايليستي";
 export const SITE_TITLE: Text = { ar: "ستايليستي Stylisti: تنسيق ملابسك حسب المناسبة", en: "Stylisti: outfits from the clothes you already own", eg: "ستايليستي Stylisti: تنسيق لبسك حسب المناسبة" };

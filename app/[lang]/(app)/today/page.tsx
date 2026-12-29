@@ -1,4 +1,5 @@
 "use client";
+import { HAS_SAMPLES } from "@/lib/site";
 import { A, useCountry, useLang } from "@/components/Lang";
 import { useEffect, useState } from "react";
 import Board, { toPiece } from "@/components/Board";
@@ -45,7 +46,7 @@ export default function TodayPage() {
         <A className="btn" href="/start">{say("ابدأ بدون تصوير", "Start without photos", "ابدأ من غير تصوير")}</A>
         <A className="btn secondary" href="/wardrobe">{say("صوّر قطعك", "Photograph your clothes")}</A>
       </div>
-      <p className="muted" style={{ marginTop: 20 }}>{say("تريد أن تجرب أولًا؟", "Want a look first?", "عايز تجرب الأول؟")} <button className="link" onClick={useDemo}>{say("افتح الدولاب التجريبي", "Open the sample wardrobe")}</button>{say("، وفيه 20 قطعة مرسومة وليست حقيقية.", ". It has 20 drawn pieces, not real ones.", "، وفيه 20 قطعة مرسومة مش حقيقية.")}</p>
+      {HAS_SAMPLES && <p className="muted" style={{ marginTop: 20 }}>{say("تريد أن تجرب أولًا؟", "Want a look first?", "عايز تجرب الأول؟")} <button className="link" onClick={useDemo}>{say("افتح الدولاب التجريبي", "Open the sample wardrobe")}</button>{say("، وفيه 20 قطعة مرسومة وليست حقيقية.", ". It has 20 drawn pieces, not real ones.", "، وفيه 20 قطعة مرسومة مش حقيقية.")}</p>}
     </>
   );
   const o = t.occasion, outfits = t.count > 2 ? say("3 أطقم", "3 outfits") : t.count === 2 ? say("طقمان", "2 outfits", "طقمين") : say("طقم واحد", "1 outfit");

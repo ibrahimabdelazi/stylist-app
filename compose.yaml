@@ -15,6 +15,7 @@ services:
       context: .
       args:
         SITE_URL: ${DOMAIN:+https://${DOMAIN}}
+        STYLIST_NO_SAMPLE: ${STYLIST_NO_SAMPLE:-}
     env_file: [{ path: .env, required: false }]
     environment:
       SITE_URL: ${DOMAIN:+https://${DOMAIN}}

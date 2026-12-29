@@ -8,6 +8,9 @@ COPY . .
 # الدومين بيتكتب جوه الصفحات وقت الـ build، فلو اتغير لازم build من جديد
 ARG SITE_URL=
 ENV SITE_URL=$SITE_URL
+# لو 1، لينكات البيانات التجريبية بتختفي من الصفحات
+ARG STYLIST_NO_SAMPLE=
+ENV STYLIST_NO_SAMPLE=$STYLIST_NO_SAMPLE
 RUN npm run build && npm prune --omit=dev && rm -rf .next/cache
 
 FROM node:22-slim
