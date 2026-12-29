@@ -25,7 +25,7 @@ export function crop(src: HTMLCanvasElement, b: { x: number; y: number; w: numbe
   if (!b) return src;
   const c = document.createElement("canvas"), side = Math.max(b.w, b.h), g = c.getContext("2d")!;
   c.width = c.height = side;
-  g.fillStyle = "#EADFCF"; // لون --linen
+  g.fillStyle = "#F3F4F4"; // لون --linen
   g.fillRect(0, 0, side, side);
   g.drawImage(src, b.x, b.y, b.w, b.h, (side - b.w) / 2, (side - b.h) / 2, b.w, b.h);
   return c;

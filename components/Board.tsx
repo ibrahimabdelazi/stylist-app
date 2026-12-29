@@ -13,7 +13,7 @@ export interface BoardPiece { id: string; category: Category; name: string; src:
 export const toPiece = (it: { id: string; category: Category; name: string; image: string; shop?: { price: number; currency?: string } }): BoardPiece =>
   ({ id: it.id, category: it.category, name: it.name, src: `/api/img/${it.image}`, framed: /\.jpe?g$/i.test(it.image), price: it.shop?.price, currency: it.shop?.currency });
 
-interface Props { pieces?: BoardPiece[]; art?: readonly ArtId[]; // رسومات جاهزة، اسمها بلغة الصفحة
+interface Props { pieces?: BoardPiece[]; art?: readonly ArtId[]; // صور جاهزة، اسمها بلغة الصفحة
   onPick?: (p: BoardPiece) => void; busy?: string; prices?: boolean; className?: string; label?: string }
 
 export default function Board({ pieces: given = [], art, onPick, busy = "", prices, className = "", label }: Props) {

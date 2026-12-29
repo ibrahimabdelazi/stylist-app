@@ -74,7 +74,7 @@ export default function Start() {
       )}
       {step === 5 && (
         <>
-          <h1>{t("ماذا عندك من هذه القطع؟", "Which of these do you own?", "عندك إيه من القطع دي؟")}</h1><p className="muted">{t("حدد ما عندك لترى أول طقم بدون تصوير. هذه رسومات، وتستطيع إضافة صور قطعك لاحقًا.", "Tick what you own to get your first outfit without taking photos. These are drawings; you can add your real pieces later.", "علّم على اللي عندك وهتاخد أول طقم من غير ما تصوّر حاجة. دي رسومات، وتقدر تضيف صور قطعك بعدين.")}</p>
+          <h1>{t("ماذا عندك من هذه القطع؟", "Which of these do you own?", "عندك إيه من القطع دي؟")}</h1><p className="muted">{t("حدد ما عندك لترى أول طقم بدون تصوير. هذه صور توضيحية، وتستطيع إضافة صور قطعك لاحقًا.", "Tick what you own to get your first outfit without taking photos. These are example pictures; you can add your real pieces later.", "علّم على اللي عندك وهتاخد أول طقم من غير ما تصوّر حاجة. دي صور توضيحية، وتقدر تضيف صور قطعك بعدين.")}</p>
           <div className="basics">{basicsFor(g, country).map((id) => <button key={id} aria-pressed={basics.includes(id)} onClick={() => setBasics(flip(basics, id))}><img src={artUrl(id)} alt="" />{artName(id, { lang, country })}{basics.includes(id) && <span className="tick"><Icon name="check" size={16} width={2.8} /></span>}</button>)}</div>
         </>
       )}

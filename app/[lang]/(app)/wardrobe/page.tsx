@@ -2,6 +2,7 @@
 import { A, useLang } from "@/components/Lang";
 import { useEffect, useState } from "react";
 import Closet from "@/components/Closet";
+import ExampleOutfit from "@/components/ExampleOutfit";
 import Icon from "@/components/Icon";
 import ItemEditor from "@/components/ItemEditor";
 import MultiScan from "@/components/MultiScan";
@@ -25,8 +26,9 @@ export default function Wardrobe() {
       </div>
       {err && <p className="error" role="alert">{err}</p>}
       {!items && !err && <p className="muted" role="status">{t("نفتح دولابك...", "Opening your wardrobe...", "بنفتح دولابك...")}</p>}
-      {empty && <p>{t("دولابك فارغ. ابدأ بـ 5 أو 6 قطع تلبسها كثيرًا، وسنعلقها هنا. وإذا كنت لا تريد التصوير الآن،", "Your wardrobe is empty. Start with 5 or 6 pieces you wear a lot and we'll hang them here. No photos right now?", "دولابك لسه فاضي. ابدأ بـ 5 أو 6 قطع بتلبسهم كتير، وهنعلقهم هنا. ولو مش عايز تصوّر دلوقتي،")} <A href="/start">{t("اختر ما عندك من القائمة", "Tick what you own", "اختار اللي عندك من القايمة")}</A>.</p>}
-      {(adding || empty) && <div className="adders"><MultiScan onSaved={saved} /><ItemEditor onSaved={saved} /></div>}
+      {empty && !adding && <ExampleOutfit onAdd={() => setAdding(true)} />}
+      {empty && <p>{t("ابدأ بـ 5 أو 6 قطع تلبسها كثيرًا، وسنعلقها هنا. وإذا كنت لا تريد التصوير الآن،", "Start with 5 or 6 pieces you wear a lot and we'll hang them here. No photos right now?", "ابدأ بـ 5 أو 6 قطع بتلبسهم كتير، وهنعلقهم هنا. ولو مش عايز تصوّر دلوقتي،")} <A href="/start">{t("اختر ما عندك من القائمة", "Tick what you own", "اختار اللي عندك من القايمة")}</A>.</p>}
+      {adding && <div className="adders"><MultiScan onSaved={saved} /><ItemEditor onSaved={saved} /></div>}
       {!!items?.length && <Closet items={items} />}
       {(items?.length ?? 0) >= 3 && <A className="btn" style={{ marginTop: 20 }} href="/style">{t("نسّق لي طقمًا", "Style me", "نسّقلي طقم")}</A>}
     </div>
