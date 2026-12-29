@@ -2,13 +2,14 @@
 import { A, useLang } from "@/components/Lang";
 import { use, useEffect, useState } from "react";
 import Board, { toPiece } from "@/components/Board";
+import SendToFriend from "@/components/SendToFriend";
 import TopBar from "@/components/TopBar";
 import { getJson, sendJson } from "@/lib/client";
 import { money } from "@/lib/countries";
 import { comma } from "@/lib/i18n";
 import type { Item } from "@/lib/types";
 
-interface Saved { id: string; title: string; itemIds: string[]; items: Array<Item & { shopName?: string }> }
+interface Saved { id: string; occasion: string; title: string; itemIds: string[]; items: Array<Item & { shopName?: string }> }
 
 export default function SavedOutfit({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params), { t, lang, to } = useLang();
@@ -26,6 +27,7 @@ export default function SavedOutfit({ params }: { params: Promise<{ id: string }
       <p className="muted swapHint" role="status">{note || `${comma(lang, s.items.map((i) => i.name))}.`}</p>
       <div className="row"><button className="btn" onClick={wear}>{t("سألبسه", "I'll wear it")}</button><button className="btn secondary" onClick={remove}>{t("احذفه من المحفوظ", "Remove from saved")}</button></div>
       {s.items.filter((i) => i.shop).map((i) => <p key={i.id}>{t("ينقصك:", "Still missing:")} <A href={`/store/${i.id}`}>{i.name}</A>{t("، ", ", ")}{money(i.shop!.price, i.shop!.currency!, lang)}{t("، من ", ", from ")}{i.shopName}.</p>)}
+      <SendToFriend occasion={s.occasion} outfit={s.itemIds} />
     </>
   );
 }

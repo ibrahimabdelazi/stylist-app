@@ -24,8 +24,10 @@ export default async function Privacy({ params }: { params: Promise<{ lang: stri
       <p>{t("أعداد فقط: كم مرة ظهر المنتج، وكم شخصًا حفظه أو فتح مكان الشراء. لا ترى المحلات دولابك ولا صورك ولا بياناتك.", "Numbers only: how often a product was shown, and how many people saved it or opened where to buy it. Shops don't see your wardrobe, photos or details.")}</p>
       <h2>{t("رأي الأصدقاء", "Asking friends")}</h2>
       <p>{t("من لديه الرابط يرى الأطقم التي أرسلتها فقط. وينتهي الرابط بعد 48 ساعة.", "Anyone with the link sees only the outfits you sent. The link expires after 48 hours.")}</p>
+      <h2>{t("أصدقاؤك والمحادثات", "Friends and chats")}</h2>
+      <p>{t("نحفظ الاسم الذي تكتبه لأصدقائك ورسائلك والأطقم التي ترسلها، ويراها الصديق الذي تحدثه فقط. الرسائل ليست مشفرة، فمن يدير الخادم يستطيع الوصول إليها. لا يرى صديقك قطع دولابك لينسّق لك إلا إذا سمحت له، ويمكنك إلغاء الإذن في أي وقت. وإلغاء الصداقة يحذف المحادثة عندكما معًا.", "We store the name you give your friends, your messages and the outfits you send. Only the friend you're talking to sees them. Messages aren't encrypted, so whoever runs the server can access them. A friend sees your pieces to style you only if you allow it, and you can turn that off at any time. Removing a friend deletes the chat for both of you.")}</p>
       <h2>{t("كيف تحذف بياناتك", "How to delete your data")}</h2>
-      <p>{t("يمكنك حذف أي قطعة من صفحتها في الدولاب، وأي طقم من المحفوظ. حذف القطعة يزيلها من دولابك، وقد يبقى ملف الصورة نفسه مخزنًا حتى ننظف النسخة التجريبية.", "You can delete any piece from its page in your wardrobe and any outfit from your saved list. Deleting a piece removes it from your wardrobe, but the photo file itself may stay stored until we clean up the trial version.")}</p>
+      <p>{t("يمكنك حذف أي قطعة من صفحتها في الدولاب، وأي طقم من المحفوظ. حذف القطعة يزيلها من دولابك، لكنها تبقى في الأطقم التي أرسلتها من قبل في محادثة. وقد يبقى ملف الصورة نفسه مخزنًا حتى ننظف النسخة التجريبية.", "You can delete any piece from its page in your wardrobe and any outfit from your saved list. Deleting a piece removes it from your wardrobe, but outfits you already sent in a chat still show it, and the photo file itself may stay stored until we clean up the trial version.")}</p>
     </article>
   );
 }

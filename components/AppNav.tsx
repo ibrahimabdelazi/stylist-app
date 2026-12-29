@@ -10,7 +10,7 @@ const TABS: Array<{ href: string; name: Text; icon: IconName; also?: string[] }>
   { href: "/wardrobe", name: { ar: "دولابي", en: "Wardrobe" }, icon: "hanger" },
   { href: "/style", name: { ar: "نسّق لي", en: "Style me" }, icon: "hanger" },
   { href: "/store", name: { ar: "تسوّق", en: "Shop" }, icon: "bag" },
-  { href: "/me", name: { ar: "ستايلي", en: "Me" }, icon: "user", also: ["/shop"] },
+  { href: "/me", name: { ar: "ستايلي", en: "Me" }, icon: "user", also: ["/shop", "/friends"] },
 ];
 
 export default function AppNav() {

@@ -3,6 +3,7 @@ import { A, useCountry, useLang } from "@/components/Lang";
 import { useEffect, useState } from "react";
 import AskFriends from "@/components/AskFriends";
 import Board, { toPiece } from "@/components/Board";
+import SendToFriend from "@/components/SendToFriend";
 import Icon from "@/components/Icon";
 import TopBar from "@/components/TopBar";
 import { artUrl, type ArtId } from "@/lib/art";
@@ -109,6 +110,7 @@ export default function Style() {
           )}
         </>
       )}
+      {o && <SendToFriend occasion={occ} outfit={o.itemIds} all={outfits.map((x) => x.itemIds)} />}
       <div id="friends"><AskFriends key={outfits.map((x) => x.itemIds.join()).join("|") || "none"} occasion={occ} outfits={outfits.map((x) => x.itemIds)} /></div>
       {o && res.usedAI && <p className="muted">{t("اختارها ستايليستي بالذكاء الاصطناعي.", "Picked by Stylisti using AI.")}</p>}
     </>

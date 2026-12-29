@@ -1,6 +1,6 @@
 // حاجات مشتركة بين الـ API: لغة وبلد الطلب، والبيانات زي ما الزائر يشوفها، وفحص الطقم
 import { NextResponse } from "next/server";
-import { readDB, type DB } from "./db";
+import { readDB, type DB, type Profile } from "./db";
 import { currencyOf, isCountry, samplePrice } from "./countries";
 import { isZone } from "./days";
 import { DEFAULT_CTX, tr, type Ctx, type Text } from "./i18n";
@@ -46,3 +46,6 @@ export function outfitParts(db: DB, uid: string, ids: unknown): Item[] | null {
   const byId = new Map(db.items.map((i) => [i.id, i])), shopItemIds = ids.filter((id) => byId.get(id)?.source === "shop");
   return validateOutfit({ itemIds: ids, shopItemIds, score: 0, reason: "" }, byId, uid).length ? null : ids.map((id) => byId.get(id)!);
 }
+
+/** لما حد ينسق لصاحبه: بلد صاحبه (محلاته وعملته ومناسباته) ولغة اللي بينسق. */
+export const friendCtx = (ctx: Ctx, friend: Profile): Ctx => ({ ...ctx, country: friend.country ?? ctx.country });
