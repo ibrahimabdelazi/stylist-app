@@ -11,6 +11,8 @@ ENV SITE_URL=$SITE_URL
 # لو 1، لينكات البيانات التجريبية بتختفي من الصفحات
 ARG STYLIST_NO_SAMPLE=
 ENV STYLIST_NO_SAMPLE=$STYLIST_NO_SAMPLE
+# بيظهر فقرة السيرفر والنسخ الاحتياطية في صفحة الخصوصية
+ENV STYLISTI_SERVER=1
 RUN npm run build && npm prune --omit=dev && rm -rf .next/cache
 
 FROM node:22-slim

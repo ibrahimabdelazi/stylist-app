@@ -4,6 +4,9 @@ import { siteMeta } from "@/lib/site";
 export const generateMetadata = siteMeta("/privacy", { ar: "الخصوصية", en: "Privacy" },
   { ar: "البيانات التي يحفظها ستايليستي عنك، وأين تذهب، وكيف تحذفها.", en: "What Stylisti stores about you, where it goes and how to delete it." });
 
+// السيرفر الخاص والنسخ الاحتياطية في نسخة Docker بس، مش على Vercel (المتغير في Dockerfile)
+const ON_SERVER = process.env.STYLISTI_SERVER === "1";
+
 export default async function Privacy({ params }: { params: Promise<{ lang: string }> }) {
   const t = tr((await params).lang as Lang);
   return (
@@ -18,6 +21,10 @@ export default async function Privacy({ params }: { params: Promise<{ lang: stri
         <li>{t("نقترح بلدك وطريقة الكلام من توقيت جهازك ولغته، لا من موقعك. ويُحفظ ما تختاره على جهازك، ويمكنك تغييره في أي وقت.", "We suggest your country and wording from your device's time zone and language, not your location. What you choose is kept on your device and you can change it at any time.")}</li>
         <li>{t("إذا كان عندك محل: اسمه وبلده وعنوانه ورقمه ورابطه ومنتجاته، وهذه تظهر للعملاء.", "If you have a shop: its name, country, address, phone, link and products. Customers can see these.")}</li>
       </ul>
+      {ON_SERVER && <>
+        <h2>{t("أين تُحفظ بياناتك", "Where your data is kept")}</h2>
+        <p>{t("بياناتك وصورك محفوظة على خادم خاص، ومن يديره يستطيع الوصول إليها. ونأخذ نسخة احتياطية كل يوم ونحتفظ بها نحو أسبوع، لذلك قد يبقى فيها ما تحذفه خلال هذه المدة، ومنه المحادثات بعد إلغاء الصداقة.", "Your data and photos are kept on a private server, and whoever runs it can access them. We make a backup every day and keep it for about a week, so what you delete may stay in the backups for that time, including chats after you remove a friend.")}</p>
+      </>}
       <h2>{t("أين تذهب صورك", "Where your photos go")}</h2>
       <p>{t("إزالة خلفية الصورة تتم على جهازك. وعندما يعمل التعرف التلقائي، تُرسل الصورة إلى خدمة Claude من شركة Anthropic للتعرف على القطعة، وتُرسل إليها أسماء القطع وألوانها وبلدك لاختيار الأطقم.", "Backgrounds are removed on your device. When automatic recognition is on, the photo is sent to Anthropic's Claude service to recognize the piece, and the names and colors of your pieces and your country are sent to it to pick outfits.")}</p>
       <h2>{t("ما تراه المحلات", "What shops see")}</h2>
