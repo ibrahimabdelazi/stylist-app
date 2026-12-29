@@ -10,7 +10,7 @@ export const DEMO_USER = "user_demo";
 export const DEMO_CLOSED: Text = { ar: "هذا دولاب تجريبي يراه كل الزوار، لذلك لا يمكنك الإضافة إليه. أنشئ دولابك من صفحة اليوم.", en: "This sample wardrobe is shared by all visitors, so you can't add to it. Create your own from the Today page.", eg: "ده دولاب تجريبي بيشوفه كل الناس، فمينفعش تضيف فيه. اعمل دولابك من صفحة النهارده." };
 export const DEMO_SHOP = "shop_demo";
 
-// رسومات القطع في public/samples، ومنها الاسم والنوع واللون والرسمية
+// صور القطع الجاهزة في public/samples، ومنها الاسم والنوع واللون والرسمية
 const WARDROBE: ArtId[] = ["shirt-white", "shirt-sky", "shirt-navy", "tee-black", "tee-white", "polo-olive", "sweat-gray", "shirt-burg", "trouser-navy", "trouser-black", "jeans-blue", "jeans-black", "chino-beige", "sneaker-white", "sneaker-black", "sandal-brown", "denim-jacket", "leather-jacket", "watch", "belt-brown"];
 const ONE_SIZE = "مقاس واحد";
 const PRODUCTS: Array<[ArtId, number, string[], formality?: number]> = [ // السعر بالجنيه، وبيتحول تقريبي لعملة الزائر
@@ -35,7 +35,7 @@ export function sampleShop(w: Where = DEFAULT_CTX): Shop {
   return { id: DEMO_SHOP, name: t("محل تجريبي (بيانات غير حقيقية)", "Sample shop (not real)", "محل تجريبي (بيانات مش حقيقية)"), address: t("شارع تجريبي", "Sample street"), link: LINK, freeUntil: "2027-03-11", createdAt: NOW };
 }
 
-/** رسمة القطعة التجريبية، أو null لو دي مش صورة تجريبية. */
+/** صورة القطعة التجريبية، أو null لو دي مش صورة تجريبية. */
 export function sampleArtId(image: string): ArtId | null {
   const m = /^sample-([ws])(\d+)\.(?:svg|webp)$/.exec(image), i = Number(m?.[2]) - 1;
   return (m && (m[1] === "w" ? WARDROBE[i] : PRODUCTS[i]?.[0])) || null;

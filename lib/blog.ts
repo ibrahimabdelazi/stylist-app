@@ -19,7 +19,7 @@ export interface Post {
   updated: string;
   cover: string;
   tag: string; // تصنيف قصير بيظهر على الكارت
-  look: ArtId[]; // الطقم المرسوم على الكارت، اسمه من LOOKS في lib/art.ts
+  look: ArtId[]; // الطقم اللي على الكارت، اسمه من LOOKS في lib/art.ts
   minutes: number;
   translation?: string; // لينك نفس المقال باللغة التانية. مكتوب في المقال الإنجليزي بس
   body: string; // Markdown
@@ -42,7 +42,7 @@ function outfitHtml(text: string): string {
     if (parts.length === 1) { caption = parts[0]; continue; }
     const [category, color, name] = parts;
     if (!(category in CATEGORY_NAME) || !name) throw new Error(`سطر طقم غلط: "${line}"`);
-    pieces.push(`<li><svg viewBox="20 20 160 160" aria-hidden="true">${garmentShape(category as Category, colorHex(color))}</svg><span>${escapeHtml(name)}</span></li>`);
+    pieces.push(`<li>${garmentShape(category as Category, colorHex(color), name)}<span>${escapeHtml(name)}</span></li>`);
   }
   return `<figure class="postOutfit">${caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : ""}<ul>${pieces.join("")}</ul></figure>`;
 }

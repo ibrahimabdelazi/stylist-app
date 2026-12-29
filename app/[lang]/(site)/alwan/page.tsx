@@ -18,7 +18,7 @@ export default async function Colors({ params }: { params: Promise<{ lang: strin
   return (
     <div className="wrap alwan">
       <h1>{t("أداة تنسيق الألوان", "Color matching tool")}</h1>
-      <p className="lead">{t("اختر لون قطعة عندك، وسترى الألوان التي تليق معها على طقم كامل.", "Pick the color of something you own and see the colors that go with it, drawn on a full outfit.", "اختار لون قطعة عندك، وهتشوف الألوان اللي تليق معاها على طقم كامل.")}</p>
+      <p className="lead">{t("اختر لون قطعة عندك، وسترى الألوان التي تليق معها على طقم كامل.", "Pick the color of something you own and see the colors that go with it, shown on a full outfit.", "اختار لون قطعة عندك، وهتشوف الألوان اللي تليق معاها على طقم كامل.")}</p>
       <ColorMatcher />
       <article className="post">
         <h2>{t("جدول الألوان: كل لون وما يليق معه", "Color chart: every color and what goes with it", "جدول الألوان: كل لون ويليق مع إيه")}</h2>

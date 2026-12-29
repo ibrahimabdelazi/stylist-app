@@ -2,6 +2,7 @@
 import { A, useLang } from "@/components/Lang";
 import { useEffect, useState } from "react";
 import Closet from "@/components/Closet";
+import ExampleOutfit from "@/components/ExampleOutfit";
 import Icon from "@/components/Icon";
 import ItemEditor from "@/components/ItemEditor";
 import MultiScan from "@/components/MultiScan";
@@ -26,8 +27,9 @@ export default function Wardrobe() {
       {err && <p className="error" role="alert">{err}</p>}
       {!items && !err && <p className="muted" role="status">{t("نفتح دولابك...", "Opening your wardrobe...", "بنفتح دولابك...")}</p>}
       {demo && <p className="muted">{t("هذا دولاب تجريبي يراه كل الزوار، لذلك الإضافة إليه مغلقة.", "This sample wardrobe is shared by all visitors, so adding to it is closed.", "ده دولاب تجريبي بيشوفه كل الناس، فالإضافة فيه مقفولة.")} <A href="/start">{t("أنشئ دولابك أنت", "Create your own", "اعمل دولابك إنت")}</A></p>}
-      {empty && !demo && <p>{t("دولابك فارغ. ابدأ بـ 5 أو 6 قطع تلبسها كثيرًا، وسنعلقها هنا. وإذا كنت لا تريد التصوير الآن،", "Your wardrobe is empty. Start with 5 or 6 pieces you wear a lot and we'll hang them here. No photos right now?", "دولابك لسه فاضي. ابدأ بـ 5 أو 6 قطع بتلبسهم كتير، وهنعلقهم هنا. ولو مش عايز تصوّر دلوقتي،")} <A href="/start">{t("اختر ما عندك من القائمة", "Tick what you own", "اختار اللي عندك من القايمة")}</A>.</p>}
-      {items && !demo && (adding || empty) && <div className="adders"><MultiScan onSaved={saved} /><ItemEditor onSaved={saved} /></div>}
+      {empty && !demo && !adding && <ExampleOutfit onAdd={() => setAdding(true)} />}
+      {empty && !demo && <p>{t("ابدأ بـ 5 أو 6 قطع تلبسها كثيرًا، وسنعلقها هنا. وإذا كنت لا تريد التصوير الآن،", "Start with 5 or 6 pieces you wear a lot and we'll hang them here. No photos right now?", "ابدأ بـ 5 أو 6 قطع بتلبسهم كتير، وهنعلقهم هنا. ولو مش عايز تصوّر دلوقتي،")} <A href="/start">{t("اختر ما عندك من القائمة", "Tick what you own", "اختار اللي عندك من القايمة")}</A>.</p>}
+      {items && !demo && adding && <div className="adders"><MultiScan onSaved={saved} /><ItemEditor onSaved={saved} /></div>}
       {!!items?.length && <Closet items={items} />}
       {(items?.length ?? 0) >= 3 && <A className="btn" style={{ marginTop: 20 }} href="/style">{t("نسّق لي طقمًا", "Style me", "نسّقلي طقم")}</A>}
     </div>

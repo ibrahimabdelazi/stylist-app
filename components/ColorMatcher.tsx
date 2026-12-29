@@ -1,5 +1,5 @@
 "use client";
-// اختار لون عندك وشوف اللي يليق معاه على رسمة طقم. كل البيانات جاية من lib/colorguide.ts.
+// اختار لون عندك وشوف اللي يليق معاه على صورة طقم. كل البيانات جاية من lib/colorguide.ts.
 import { useEffect, useState } from "react";
 import { useLang } from "./Lang";
 import { COLOR_HEX, colorName, isDark } from "@/lib/colors";
@@ -11,7 +11,7 @@ const PIECES = [["bottom", "بنطلون", "Trousers"], ["top", "قميص أو �
 type Piece = (typeof PIECES)[number][0];
 
 const Shape = ({ category, color, label }: { category: Category; color: string; label: string }) => (
-  <li><svg viewBox="20 20 160 160" aria-hidden="true" dangerouslySetInnerHTML={{ __html: garmentShape(category, COLOR_HEX[color]) }} /><span>{label}</span></li>
+  <li><span dangerouslySetInnerHTML={{ __html: garmentShape(category, COLOR_HEX[color]) }} /><span>{label}</span></li>
 );
 
 export default function ColorMatcher() {
