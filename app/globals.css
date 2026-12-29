@@ -352,7 +352,7 @@ main.site .pickRow h2 { font-size: 16px; line-height: 24px; margin-top: 14px; }
 }
 .occasions button { font-size: 15px; line-height: 21px; }
 [lang="en"] .occasions button { font-size: 14px; }
-[lang="en"] .occasions img { inset-inline-end: -14px; }
+.occasions img { inset-inline-end: -14px; }
 [lang="en"] .occasions span { width: calc(100% - 70px); }
 body:has(> main.site) { min-height: 100dvh; display: flex; flex-direction: column; }
 body > main.site { flex: 1; width: 100%; }

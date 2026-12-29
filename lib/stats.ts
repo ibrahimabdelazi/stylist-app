@@ -21,15 +21,15 @@ export function shopStats(products: Item[], events: ShopEvent[], wishes: Array<{
 }
 
 export const MIN_WARDROBES = 5; // أقل من كده الرقم ممكن يكشف دولاب حد بعينه
-const NEEDS = [["shoes", "work", "أحذية رسمية", "smart shoes"], ["shoes", "outing", "أحذية كاجوال", "casual shoes"], ["outer", "wedding", "بليزرات وجاكيتات رسمية", "blazers and smart jackets"], ["bottom", "work", "بناطيل رسمية", "smart trousers"], ["top", "work", "قمصان وبلوزات رسمية", "smart shirts and blouses"]] as const;
+const NEEDS = [["shoes", "work", "أحذية رسمية", "smart shoes", "جزم كلاسيك"], ["shoes", "outing", "أحذية كاجوال", "casual shoes", "جزم كاجوال"], ["outer", "wedding", "بليزرات وجاكيتات رسمية", "blazers and smart jackets", undefined], ["bottom", "work", "بناطيل رسمية", "smart trousers", undefined], ["top", "work", "قمصان وبلوزات رسمية", "smart shirts and blouses", undefined]] as const;
 
 /** الأنواع الناقصة في أكبر عدد من الدواليب، من غير أي بيانات عن أصحابها. inCountry: أصحاب الدواليب اللي في بلد المحل. */
 export function demand(items: Item[], lang: Lang = "ar", inCountry: (owner: string) => boolean = () => true): Array<{ name: string; wardrobes: number }> {
   const owners = new Map<string, Item[]>();
   for (const i of items) if (i.source === "wardrobe" && inCountry(i.owner)) owners.set(i.owner, [...(owners.get(i.owner) ?? []), i]);
   const wardrobes = [...owners.values()].filter((w) => w.length >= 3);
-  return NEEDS.map(([category, occasion, ar, en]) => {
+  return NEEDS.map(([category, occasion, ar, en, eg]) => {
     const occ = OCCASIONS.find((o) => o.id === occasion)!;
-    return { name: tr(lang)(ar, en), wardrobes: wardrobes.filter((w) => !w.some((i) => i.category === category && fitsOccasion(i, occ))).length };
+    return { name: tr(lang)(ar, en, eg), wardrobes: wardrobes.filter((w) => !w.some((i) => i.category === category && fitsOccasion(i, occ))).length };
   }).filter((n) => n.wardrobes >= MIN_WARDROBES).sort((a, b) => b.wardrobes - a.wardrobes).slice(0, 2);
 }

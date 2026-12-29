@@ -12,7 +12,8 @@ const EN: Record<string, string> = {
 };
 // "نبيتي" و"متعدد" مش مفهومين في كل الدول
 const AR: Record<string, string> = { "نبيتي": "عنابي", "متعدد": "متعدد الألوان" };
-export const colorName = (c: string, lang: Lang) => (lang === "en" ? EN[c] : AR[c]) ?? c;
+const EG: Record<string, string> = { "ذهبي": "دهبي", "متعدد": "متعدد الألوان" };
+export const colorName = (c: string, lang: Lang) => ({ ar: AR, eg: EG, en: EN })[lang][c] ?? c;
 
 export const COLOR_HEX: Record<string, string> = {
   "أبيض": "#f5f5f2", "أسود": "#1d1d1f", "رمادي": "#8a8d91", "كحلي": "#1f2a44", "بيج": "#d8c3a5",

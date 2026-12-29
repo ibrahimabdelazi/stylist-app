@@ -7,5 +7,5 @@ const LINKS: Array<[string, Text]> = [["/studio", { ar: "جرّب التنسيق
 
 export default function SiteNav() {
   const path = barePath(usePathname()), { t } = useLang();
-  return <nav aria-label={t("القائمة", "Menu")}>{LINKS.map(([href, name]) => <A key={href} href={href} aria-current={path.startsWith(href) && (path === href || path[href.length] === "/") ? "page" : undefined}>{t(name)}</A>)}</nav>;
+  return <nav aria-label={t("القائمة", "Menu", "القايمة")}>{LINKS.map(([href, name]) => <A key={href} href={href} aria-current={path.startsWith(href) && (path === href || path[href.length] === "/") ? "page" : undefined}>{t(name)}</A>)}</nav>;
 }

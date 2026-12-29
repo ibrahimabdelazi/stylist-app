@@ -1,6 +1,6 @@
 "use client";
 // أول مرة: 5 أسئلة، وآخرهم قطع أساسية تتعلّم من غير تصوير
-import { CountrySelect, useCountry, useLang } from "@/components/Lang";
+import { CountrySelect, LangSelect, useCountry, useLang } from "@/components/Lang";
 import { useState } from "react";
 import Board from "@/components/Board";
 import Icon from "@/components/Icon";
@@ -40,17 +40,18 @@ export default function Start() {
       <div className="steps" role="img" aria-label={t(`خطوة ${step} من ${STEPS}`, `Step ${step} of ${STEPS}`)}>{Array.from({ length: STEPS }, (_, i) => <i key={i} className={i < step ? "on" : ""} />)}</div>
       {step === 1 && (
         <>
-          <h1>{t("لمن ننسّق الملابس؟", "Who are we styling?")}</h1>
+          <h1>{t("لمن ننسّق الملابس؟", "Who are we styling?", "بننسّق لمين؟")}</h1>
           <div className="choices">
-            {([["men", t("رجال", "Men"), LOOKS.outingMen], ["women", t("نساء", "Women"), LOOKS.outingWomen]] as const).map(([k, name, look]) => <button key={k} aria-pressed={gender === k} onClick={() => { setGender(k); setStyles([]); setBasics([]); }}><Board art={look} />{name}</button>)}
+            {([["men", t("رجال", "Men", "رجالي"), LOOKS.outingMen], ["women", t("نساء", "Women", "حريمي"), LOOKS.outingWomen]] as const).map(([k, name, look]) => <button key={k} aria-pressed={gender === k} onClick={() => { setGender(k); setStyles([]); setBasics([]); }}><Board art={look} />{name}</button>)}
           </div>
-          <button className="link" aria-pressed={gender === "unisex"} onClick={() => { setGender("unisex"); setStyles([]); setBasics([]); move(2); }}>{t("الاثنان", "Both")}</button>
-          <label>{t("بلدك (يحدد العملة والمحلات والمناسبات)", "Your country (sets currency, shops and occasions)")}<CountrySelect onChange={(c) => { setCountry(c); setBasics([]); }} /></label>
+          <button className="link" aria-pressed={gender === "unisex"} onClick={() => { setGender("unisex"); setStyles([]); setBasics([]); move(2); }}>{t("الاثنان", "Both", "الاتنين")}</button>
+          <label>{t("بلدك (نحدد منه العملة والمحلات والمناسبات)", "Your country (sets currency, shops and occasions)", "بلدك (بنحدد منه العملة والمحلات والمناسبات)")}<CountrySelect onChange={(c) => { setCountry(c); setBasics([]); }} /></label>
+          <label>{t("اللغة", "Language")}<LangSelect /></label>
         </>
       )}
       {step === 2 && (
         <>
-          <h1>{t("أي ستايل أقرب إليك؟", "Which style is closest to yours?")}</h1><p className="muted">{t("اختر واحدًا أو اثنين.", "Pick one or two.")}</p>
+          <h1>{t("ما الستايل الأقرب إليك؟", "Which style is closest to yours?", "أنهي ستايل أقرب ليك؟")}</h1><p className="muted">{t("اختر واحدًا أو اثنين.", "Pick one or two.", "اختار واحد أو اتنين.")}</p>
           <div className="choices">
             {(Object.entries(STYLE_LOOKS[g]) as Array<[StyleId, ArtId[]]>).map(([k, look]) => (
               <button key={k} aria-pressed={styles.includes(k)} disabled={!styles.includes(k) && styles.length === 2} onClick={() => setStyles(flip(styles, k))}><Board art={look} />{t(STYLES[k])}</button>
@@ -60,20 +61,20 @@ export default function Start() {
       )}
       {step === 3 && (
         <>
-          <h1>{t("هل هناك ألوان لا تحبها؟", "Any colors you don't like?")}</h1><p className="muted">{t("لن نقترحها عليك من المحلات. إن لم يكن هناك، فتابع.", "We won't suggest them from shops. If there are none, carry on.")}</p>
+          <h1>{t("هل توجد ألوان لا تحبها؟", "Any colors you don't like?", "فيه ألوان مش بتحبها؟")}</h1><p className="muted">{t("لن نقترحها عليك من المحلات. إذا لم يكن هناك شيء، فتابع.", "We won't suggest them from shops. If there are none, carry on.", "مش هنقترحها عليك من المحلات. لو مفيش، كمّل.")}</p>
           <div className="chips">{COLOR_FAMILIES.map((c) => <button key={c} className={`chip dot ${avoid.includes(c) ? "on" : ""}`} aria-pressed={avoid.includes(c)} onClick={() => setAvoid(flip(avoid, c))}><i style={{ background: COLOR_HEX[c] }} />{colorName(c, lang)}</button>)}</div>
         </>
       )}
       {step === 4 && (
         <>
-          <h1>{t("ما مقاسك؟", "What's your size?")}</h1><p className="muted">{t("لنميّز لك المنتجات المتوفرة بمقاسك. إن لم تكن متأكدًا، فتابع.", "So we can highlight products in your size. Not sure? Carry on.")}</p>
-          <b>{t("الملابس", "Clothes")}</b><div className="chips">{CLOTHES_SIZES.map((s) => <button key={s} className={`chip ${sizes.clothes === s ? "on" : ""}`} aria-pressed={sizes.clothes === s} onClick={() => setSizes({ ...sizes, clothes: sizes.clothes === s ? "" : s })}>{s}</button>)}</div>
-          <b>{t("الحذاء (مقاس أوروبي)", "Shoes (EU size)")}</b><div className="chips">{SHOE_SIZES.map((s) => <button key={s} className={`chip ${sizes.shoes === s ? "on" : ""}`} aria-pressed={sizes.shoes === s} onClick={() => setSizes({ ...sizes, shoes: sizes.shoes === s ? "" : s })}>{s}</button>)}</div>
+          <h1>{t("ما مقاسك؟", "What's your size?", "مقاسك كام؟")}</h1><p className="muted">{t("لنبيّن لك المنتجات التي بمقاسك. إذا لم تكن متأكدًا، فتابع.", "So we can highlight products in your size. Not sure? Carry on.", "عشان نعلّملك على المنتجات اللي بمقاسك. لو مش متأكد، كمّل.")}</p>
+          <b>{t("الملابس", "Clothes", "اللبس")}</b><div className="chips">{CLOTHES_SIZES.map((s) => <button key={s} className={`chip ${sizes.clothes === s ? "on" : ""}`} aria-pressed={sizes.clothes === s} onClick={() => setSizes({ ...sizes, clothes: sizes.clothes === s ? "" : s })}>{s}</button>)}</div>
+          <b>{t("الحذاء (مقاس أوروبي)", "Shoes (EU size)", "الجزمة (مقاس أوروبي)")}</b><div className="chips">{SHOE_SIZES.map((s) => <button key={s} className={`chip ${sizes.shoes === s ? "on" : ""}`} aria-pressed={sizes.shoes === s} onClick={() => setSizes({ ...sizes, shoes: sizes.shoes === s ? "" : s })}>{s}</button>)}</div>
         </>
       )}
       {step === 5 && (
         <>
-          <h1>{t("ماذا لديك من هذه القطع؟", "Which of these do you own?")}</h1><p className="muted">{t("حدد ما لديك لتحصل على أول طقم دون أن تصوّر شيئًا. هذه رسومات، ويمكنك إضافة قطعك بصورها لاحقًا.", "Tick what you own to get your first outfit without taking photos. These are drawings; you can add your real pieces later.")}</p>
+          <h1>{t("ماذا عندك من هذه القطع؟", "Which of these do you own?", "عندك إيه من القطع دي؟")}</h1><p className="muted">{t("حدد ما عندك لترى أول طقم بدون تصوير. هذه رسومات، وتستطيع إضافة صور قطعك لاحقًا.", "Tick what you own to get your first outfit without taking photos. These are drawings; you can add your real pieces later.", "علّم على اللي عندك وهتاخد أول طقم من غير ما تصوّر حاجة. دي رسومات، وتقدر تضيف صور قطعك بعدين.")}</p>
           <div className="basics">{basicsFor(g, country).map((id) => <button key={id} aria-pressed={basics.includes(id)} onClick={() => setBasics(flip(basics, id))}><img src={artUrl(id)} alt="" />{artName(id, { lang, country })}{basics.includes(id) && <span className="tick"><Icon name="check" size={16} width={2.8} /></span>}</button>)}</div>
         </>
       )}
@@ -81,8 +82,8 @@ export default function Start() {
       <div className="row footBar">
         {step > 1 && <button className="btn secondary back" onClick={() => move(step - 1)}>{t("رجوع", "Back")}</button>}
         {step < STEPS
-          ? <button className="btn" disabled={step === 1 && !gender} onClick={() => move(step + 1)}>{t("متابعة", "Next")}</button>
-          : <button className="btn" disabled={busy} onClick={finish}>{busy ? t("نجهز دولابك...", "Setting up your wardrobe...") : basics.length ? t(`جهّز دولابي (${pieceCount(basics.length)})`, `Set up my wardrobe (${pieceCount(basics.length, lang)})`) : t("لا شيء منها، سأصوّر قطعي", "None of these, I'll take photos")}</button>}
+          ? <button className="btn" disabled={step === 1 && !gender} onClick={() => move(step + 1)}>{t("التالي", "Next", "كمّل")}</button>
+          : <button className="btn" disabled={busy} onClick={finish}>{busy ? t("نجهز دولابك...", "Setting up your wardrobe...", "بنجهز دولابك...") : basics.length ? t(`جهّز دولابي (${pieceCount(basics.length)})`, `Set up my wardrobe (${pieceCount(basics.length, lang)})`, `جهّز دولابي (${pieceCount(basics.length, lang)})`) : t("لا شيء منها، سأصوّر قطعي", "None of these, I'll take photos", "ولا واحدة، هصوّر قطعي")}</button>}
       </div>
     </>
   );

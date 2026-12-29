@@ -55,7 +55,7 @@ const pieceProps = {
 // نفس تعريف الخانات للقطعة الواحدة وللصورة اللي فيها كذا قطعة
 type Where = Pick<Ctx, "lang" | "country">;
 const pieceRules = ({ lang, country }: Where) => `- category: top (shirt, t-shirt, blouse, sweater), bottom (trousers, jeans, skirt), dress (any one-piece garment: dress, abaya, jumpsuit, kaftan, men's thobe / dishdasha / kandura / jalabiya), outer (jacket, blazer, coat, cardigan, bisht), shoes, accessory (bag, belt, tie, watch, scarf, headscarf, shemagh, ghutra).
-- name: ${lang === "en" ? 'short English description, 2-4 words, with the garment word last, e.g. "White classic shirt"' : 'short description in simple standard Arabic understood in every Arab country, 2-4 words, with the garment word first, e.g. "قميص أبيض كلاسيكي"'}. For traditional clothing use the name people use in ${countryName(country, "en")}.
+- name: ${lang === "en" ? 'short English description, 2-4 words, with the garment word last, e.g. "White classic shirt"' : lang === "eg" ? 'short description in everyday Egyptian Arabic, 2-4 words, with the garment word first, e.g. "جزمة كلاسيك سودا"' : 'short description in simple standard Arabic understood in every Arab country, 2-4 words, with the garment word first, e.g. "حذاء رسمي أسود"'}. For traditional clothing use the name people use in ${countryName(country, "en")}.
 - color: the dominant color family. The values are Arabic: ${COLOR_FAMILIES.map((c) => `${c} = ${colorName(c, "en")}`).join(", ")}.
 - formality: 1 very casual (sportswear), 2 casual, 3 smart casual, 4 formal, 5 very formal (suit, evening dress). A clean thobe, abaya or dress sandals worn with a thobe are 4.
 - gender: who usually wears it in ${countryName(country, "en")}; unisex if unclear.`;
@@ -114,7 +114,7 @@ export async function pickOutfits(candidates: Outfit[], byId: Map<string, Item>,
       type: "object", additionalProperties: false, required: ["index", "reason"],
       properties: { index: { type: "integer" }, reason: { type: "string" } },
     } } },
-  }, `You are a friendly personal stylist for someone in ${countryName(occ.country, "en")}. Judge the outfits by what suits that country and occasion. Choose the 3 best and most different outfits for the occasion from the numbered list. Use only the given numbers. For each, write one short reason in ${occ.lang === "en" ? "plain English" : "simple standard Arabic that readers in any Arab country understand, with no dialect words"} (under 20 words) about why it suits the occasion. Return exactly 3 picks when the list has 3 or more.`);
+  }, `You are a friendly personal stylist for someone in ${countryName(occ.country, "en")}. Judge the outfits by what suits that country and occasion. Choose the 3 best and most different outfits for the occasion from the numbered list. Use only the given numbers. For each, write one short reason in ${occ.lang === "en" ? "plain English" : occ.lang === "eg" ? "light, polite everyday Egyptian Arabic, the way you would talk to a colleague, with no slang, no jokes and no heavy formal words" : "easy standard Arabic that readers in any Arab country understand, with no dialect words"} (under 20 words) about why it suits the occasion. Return exactly 3 picks when the list has 3 or more.`);
   const seen = new Set<number>();
   const result: Outfit[] = [];
   for (const p of out.picks) {

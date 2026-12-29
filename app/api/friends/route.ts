@@ -19,8 +19,8 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const ctx = ctxOf(req), body = await req.json().catch(() => ({})), uid = (await getUserId())!, name = cleanName(body.name);
-  if (uid === DEMO_USER) return fail(ctx, 403, { ar: "هذا دولاب تجريبي يراه الجميع. أنشئ دولابك أولًا ثم أضف أصدقاءك.", en: "This sample wardrobe is shared by everyone. Create your own first, then add friends." });
-  if (!name) return fail(ctx, 400, { ar: "اكتب اسمك حتى يعرفك صديقك", en: "Enter your name so your friend knows it's you" });
+  if (uid === DEMO_USER) return fail(ctx, 403, { ar: "هذا دولاب تجريبي مشترك بين الجميع. أنشئ دولابك أولًا، ثم أضف أصدقاءك.", en: "This sample wardrobe is shared by everyone. Create your own first, then add friends.", eg: "ده دولاب تجريبي الكل بيشوفه. اعمل دولابك الأول، وبعدها ضيف أصحابك." });
+  if (!name) return fail(ctx, 400, { ar: "اكتب اسمك حتى يعرفك صديقك", en: "Enter your name so your friend knows it's you", eg: "اكتب اسمك عشان صاحبك يعرفك" });
   updateProfile(uid, { name });
   const invite = update((db) => {
     db.invites = db.invites.filter((i) => inviteLive(i));
@@ -29,5 +29,5 @@ export async function POST(req: Request) {
     db.invites.push(i);
     return i;
   });
-  return invite ? NextResponse.json({ id: invite.id }) : fail(ctx, 409, { ar: "لديك دعوات كثيرة لم تُستخدم بعد. أرسل واحدة منها أو انتظر حتى تنتهي.", en: "You have too many unused invites. Send one of those or wait for them to expire." });
+  return invite ? NextResponse.json({ id: invite.id }) : fail(ctx, 409, { ar: "عندك دعوات كثيرة لم يستعملها أحد. أرسل واحدة منها أو انتظر حتى تنتهي.", en: "You have too many unused invites. Send one of those or wait for them to expire.", eg: "عندك دعوات كتير لسه محدش استخدمها. ابعت واحدة منهم أو استنى لما تنتهي." });
 }

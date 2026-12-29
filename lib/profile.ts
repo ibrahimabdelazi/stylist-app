@@ -8,7 +8,7 @@ import type { Text } from "./i18n";
 import { isOccasion } from "./occasions";
 
 export const STYLES: Record<StyleId, Text> = {
-  classic: { ar: "كلاسيكي", en: "Classic" }, casual: { ar: "كاجوال", en: "Casual" }, modest: { ar: "محتشم ومريح", en: "Modest and relaxed" }, evening: { ar: "سهرة", en: "Dressy" },
+  classic: { ar: "كلاسيكي", en: "Classic", eg: "كلاسيك" }, casual: { ar: "كاجوال", en: "Casual" }, modest: { ar: "محتشم ومريح", en: "Modest and relaxed" }, evening: { ar: "سهرة", en: "Dressy", eg: "سواريه" },
 };
 export const CLOTHES_SIZES = ["S", "M", "L", "XL", "XXL"];
 export const SHOE_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"];

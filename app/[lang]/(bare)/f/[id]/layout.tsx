@@ -4,7 +4,7 @@ import { defaultCover } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const lang = (await params).lang as Lang, t = tr(lang);
-  const title = t("دعوة من صديق", "An invite from a friend"), description = t("تحدثا عن الأطقم داخل ستايليستي، ورشّح كل منكما للآخر ما يلبسه.", "Talk outfits inside Stylisti and pick what the other should wear.");
+  const title = t("دعوة من صديق", "An invite from a friend", "دعوة من صاحبك"), description = t("تحدثا عن الأطقم داخل ستايليستي، وليقترح كل منكما على الآخر ما يلبسه.", "Talk outfits inside Stylisti and pick what the other should wear.", "اتكلموا عن الأطقم جوه ستايليستي، وكل واحد يقترح على التاني يلبس إيه.");
   return { title, description, openGraph: { title, description, images: [defaultCover(lang)] }, robots: { index: false, follow: false } };
 }
 

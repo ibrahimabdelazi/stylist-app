@@ -15,15 +15,15 @@ import { allowed } from "@/lib/store";
 export async function POST(req: Request) {
   const ctx = ctxOf(req), body = await req.json().catch(() => ({}));
   const occ = getOccasion(String(body.occasion), body.detail, ctx);
-  if (!occ) return fail(ctx, 400, { ar: "اختر مناسبة", en: "Pick an occasion" });
+  if (!occ) return fail(ctx, 400, { ar: "اختر مناسبة", en: "Pick an occasion", eg: "اختار مناسبة" });
   const uid = (await getUserId())!;
   const db = viewDB(ctx), profile = getProfile(uid);
   let result: StyleResult;
   if (body.with) {
     const wardrobe = wardrobeOf(db, uid), piece = wardrobe.find((i) => i.id === body.with);
-    if (!piece) return fail(ctx, 404, { ar: "هذه القطعة ليست في دولابك", en: "That piece isn't in your wardrobe" });
+    if (!piece) return fail(ctx, 404, { ar: "هذه القطعة ليست في دولابك", en: "That piece isn't in your wardrobe", eg: "القطعة دي مش في دولابك" });
     const outfits = buildAround(piece, wardrobe, occ);
-    result = { outfits, gaps: [], usedAI: false, ms: 0, message: outfits.length ? undefined : tr(ctx.lang)(`لا يوجد في دولابك طقم كامل مع "${piece.name}" لهذه المناسبة. جرّب مناسبة أخرى.`, `Your wardrobe can't complete an outfit with "${piece.name}" for this occasion. Try another one.`) };
+    result = { outfits, gaps: [], usedAI: false, ms: 0, message: outfits.length ? undefined : tr(ctx.lang)(`لا يوجد في دولابك طقم كامل مع "${piece.name}" لهذه المناسبة. جرّب مناسبة أخرى.`, `Your wardrobe can't complete an outfit with "${piece.name}" for this occasion. Try another one.`, `مفيش في دولابك طقم كامل مع "${piece.name}" للمناسبة دي. جرّب مناسبة تانية.`) };
   } else {
     result = await suggest(uid, [...wardrobeOf(db, uid), ...productsOf(db, ctx).filter((i) => allowed(i, profile))], occ, profile.gender, aiEnabled() ? pickOutfits : undefined);
   }

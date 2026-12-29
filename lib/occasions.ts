@@ -21,56 +21,56 @@ export interface Occasion {
 }
 
 type Raw = Omit<Occasion, "name" | "question" | "details" | "lang" | "country"> & { name: Text; question: Text; details: Array<{ name: Text; title: Text; rule?: Rule }> };
-const x = (ar: string, en: string): Text => ({ ar, en });
+const x = (ar: string, en: string, eg?: string): Text => ({ ar, en, eg });
 
 const ALL: Raw[] = [
-  { id: "wedding", name: x("زفاف", "Wedding"), minFormality: 4, maxFormality: 5, needsOuterPreferred: true, noWhiteDress: true,
-    question: x("أين الزفاف؟", "Where is the wedding?"), details: [
-      { name: x("قاعة مغلقة", "Indoor venue"), title: x("زفاف في قاعة", "Indoor wedding") },
-      { name: x("مكان مفتوح", "Outdoors"), title: x("زفاف في مكان مفتوح", "Outdoor wedding"), rule: { minFormality: 3, needsOuterPreferred: false } }] },
+  { id: "wedding", name: x("زفاف", "Wedding", "فرح"), minFormality: 4, maxFormality: 5, needsOuterPreferred: true, noWhiteDress: true,
+    question: x("أين الزفاف؟", "Where is the wedding?", "الفرح فين؟"), details: [
+      { name: x("قاعة", "Indoor venue"), title: x("زفاف في قاعة", "Indoor wedding", "فرح في قاعة") },
+      { name: x("مكان مفتوح", "Outdoors"), title: x("زفاف في مكان مفتوح", "Outdoor wedding", "فرح في مكان مفتوح"), rule: { minFormality: 3, needsOuterPreferred: false } }] },
   { id: "engagement", name: x("خطوبة", "Engagement party"), minFormality: 3, maxFormality: 5, noWhiteDress: true,
-    question: x("أين الخطوبة؟", "Where is the party?"), details: [
+    question: x("أين الخطوبة؟", "Where is the party?", "الخطوبة فين؟"), details: [
       { name: x("في البيت", "At home"), title: x("خطوبة في البيت", "Engagement party at home") },
       { name: x("في قاعة", "At a venue"), title: x("خطوبة في قاعة", "Engagement party at a venue"), rule: { minFormality: 4, needsOuterPreferred: true } }] },
-  { id: "nikah", name: x("عقد قران", "Nikah ceremony"), minFormality: 3, maxFormality: 5, noWhiteDress: true,
-    question: x("أين عقد القران؟", "Where is the ceremony?"), details: [
-      { name: x("في المسجد", "At the mosque"), title: x("عقد قران في المسجد", "Nikah at the mosque"), rule: { maxFormality: 4 } },
-      { name: x("في قاعة أو بيت", "At a venue or home"), title: x("عقد قران وحفل", "Nikah and party"), rule: { needsOuterPreferred: true } }] },
-  { id: "work", name: x("عمل", "Work"), minFormality: 3, maxFormality: 4,
-    question: x("كيف سيكون يومك؟", "What kind of day is it?"), details: [
-      { name: x("يوم عادي", "Regular day"), title: x("يوم عمل عادي", "Regular work day") },
+  { id: "nikah", name: x("عقد قران", "Nikah ceremony", "كتب كتاب"), minFormality: 3, maxFormality: 5, noWhiteDress: true,
+    question: x("أين عقد القران؟", "Where is the ceremony?", "كتب الكتاب فين؟"), details: [
+      { name: x("في المسجد", "At the mosque", "في الجامع"), title: x("عقد قران في المسجد", "Nikah at the mosque", "كتب كتاب في الجامع"), rule: { maxFormality: 4 } },
+      { name: x("في قاعة أو بيت", "At a venue or home"), title: x("عقد قران وحفل", "Nikah and party", "كتب كتاب وحفلة"), rule: { needsOuterPreferred: true } }] },
+  { id: "work", name: x("عمل", "Work", "شغل"), minFormality: 3, maxFormality: 4,
+    question: x("كيف سيكون يومك؟", "What kind of day is it?", "يومك هيكون عامل إزاي؟"), details: [
+      { name: x("يوم عادي", "Regular day"), title: x("يوم عمل عادي", "Regular work day", "يوم شغل عادي") },
       { name: x("اجتماع مهم", "Big meeting"), title: x("اجتماع مهم", "Big meeting"), rule: { minFormality: 4, maxFormality: 5, needsOuterPreferred: true } }] },
-  { id: "interview", name: x("مقابلة عمل", "Job interview"), minFormality: 4, maxFormality: 5, needsOuterPreferred: true,
-    question: x("ما نوع الشركة؟", "What kind of company?"), details: [
+  { id: "interview", name: x("مقابلة عمل", "Job interview", "مقابلة شغل"), minFormality: 4, maxFormality: 5, needsOuterPreferred: true,
+    question: x("ما نوع الشركة؟", "What kind of company?", "الشركة نوعها إيه؟"), details: [
       { name: x("رسمية", "Corporate"), title: x("مقابلة في شركة رسمية", "Corporate interview") },
       { name: x("ناشئة أو إبداعية", "Startup or creative"), title: x("مقابلة في شركة ناشئة", "Startup interview"), rule: { minFormality: 3, maxFormality: 4, needsOuterPreferred: false } }] },
   { id: "condolence", name: x("عزاء", "Funeral"), minFormality: 3, maxFormality: 5, darkOnly: true, avoidColors: ["أحمر", "وردي", "أصفر", "برتقالي", "ذهبي"],
-    question: x("أين العزاء؟", "Where is it?"), details: [
-      { name: x("قاعة أو مسجد", "Service or venue"), title: x("عزاء", "Funeral service") },
+    question: x("أين العزاء؟", "Where is it?", "العزاء فين؟"), details: [
+      { name: x("قاعة أو مسجد", "Service or venue", "قاعة أو جامع"), title: x("عزاء", "Funeral service") },
       { name: x("في البيت", "Visiting at home"), title: x("عزاء في البيت", "Condolence visit"), rule: { minFormality: 2, maxFormality: 4 } }] },
   { id: "eid", name: x("العيد", "Eid"), minFormality: 2, maxFormality: 4,
-    question: x("ما خطتك في العيد؟", "What are you doing for Eid?"), details: [
+    question: x("ماذا ستفعل في العيد؟", "What are you doing for Eid?", "هتعمل إيه في العيد؟"), details: [
       { name: x("الصلاة والزيارات", "Prayer and visits"), title: x("صلاة العيد والزيارات", "Eid prayer and visits") },
-      { name: x("خروج مع الأصدقاء", "Out with friends"), title: x("خروج في العيد", "Eid outing"), rule: { minFormality: 1, maxFormality: 3 } }] },
-  { id: "friday", name: x("صلاة الجمعة أو زيارة عائلية", "Friday prayer or family visit"), minFormality: 2, maxFormality: 4,
-    question: x("إلى أين بالتحديد؟", "Which one?"), details: [
-      { name: x("زيارة عائلية", "Family visit"), title: x("زيارة عائلية", "Family visit") },
+      { name: x("خروج مع الأصدقاء", "Out with friends", "خروجة مع الأصحاب"), title: x("خروج في العيد", "Eid outing", "خروجة العيد"), rule: { minFormality: 1, maxFormality: 3 } }] },
+  { id: "friday", name: x("صلاة الجمعة أو زيارة عائلية", "Friday prayer or family visit", "صلاة الجمعة أو زيارة عيلة"), minFormality: 2, maxFormality: 4,
+    question: x("أي واحدة منهما؟", "Which one?", "أنهي واحدة فيهم؟"), details: [
+      { name: x("زيارة عائلية", "Family visit", "زيارة عيلة"), title: x("زيارة عائلية", "Family visit", "زيارة عيلة") },
       { name: x("صلاة الجمعة", "Friday prayer"), title: x("صلاة الجمعة", "Friday prayer"), rule: { maxFormality: 3 } }] },
-  { id: "date", name: x("عشاء في الخارج", "Date night"), minFormality: 2, maxFormality: 4,
-    question: x("ما نوع المكان؟", "What kind of place?"), details: [
-      { name: x("مطعم عادي", "Casual spot"), title: x("عشاء في مطعم", "Casual date") },
-      { name: x("مطعم راقٍ", "Smart restaurant"), title: x("عشاء في مطعم راقٍ", "Dinner at a smart restaurant"), rule: { minFormality: 3, maxFormality: 5 } }] },
-  { id: "outing", name: x("خروج مع الأصدقاء", "Out with friends"), minFormality: 1, maxFormality: 3,
-    question: x("متى ستخرج؟", "When?"), details: [
-      { name: x("في النهار", "Daytime"), title: x("خروج في النهار", "Daytime outing") },
-      { name: x("في المساء", "Evening"), title: x("خروج في المساء", "Evening out"), rule: { minFormality: 2, maxFormality: 4 } }] },
-  { id: "visit", name: x("زيارة عائلية", "Family visit"), minFormality: 2, maxFormality: 4,
-    question: x("ما نوع الزيارة؟", "What's the occasion?"), details: [
-      { name: x("زيارة عادية", "Just a visit"), title: x("زيارة عائلية", "Family visit") },
-      { name: x("غداء أو احتفال", "Celebration"), title: x("احتفال عائلي", "Family celebration"), rule: { minFormality: 3 } }] },
+  { id: "date", name: x("عشاء في مطعم", "Date night", "عشا بره"), minFormality: 2, maxFormality: 4,
+    question: x("ما نوع المكان؟", "What kind of place?", "المكان نوعه إيه؟"), details: [
+      { name: x("مطعم عادي", "Casual spot"), title: x("عشاء في مطعم", "Casual date", "عشا في مطعم") },
+      { name: x("مطعم فاخر", "Smart restaurant", "مطعم شيك"), title: x("عشاء في مطعم فاخر", "Dinner at a smart restaurant", "عشا في مطعم شيك"), rule: { minFormality: 3, maxFormality: 5 } }] },
+  { id: "outing", name: x("خروج مع الأصدقاء", "Out with friends", "خروجة مع الأصحاب"), minFormality: 1, maxFormality: 3,
+    question: x("متى ستخرج؟", "When?", "هتخرج إمتى؟"), details: [
+      { name: x("في النهار", "Daytime", "بالنهار"), title: x("خروج في النهار", "Daytime outing", "خروجة بالنهار") },
+      { name: x("في المساء", "Evening", "بليل"), title: x("خروج في المساء", "Evening out", "خروجة بليل"), rule: { minFormality: 2, maxFormality: 4 } }] },
+  { id: "visit", name: x("زيارة عائلية", "Family visit", "زيارة عيلة"), minFormality: 2, maxFormality: 4,
+    question: x("ما نوع الزيارة؟", "What's the occasion?", "الزيارة نوعها إيه؟"), details: [
+      { name: x("زيارة عادية", "Just a visit"), title: x("زيارة عائلية", "Family visit", "زيارة عيلة") },
+      { name: x("غداء أو احتفال", "Celebration", "غدا أو احتفال"), title: x("احتفال عائلي", "Family celebration", "احتفال مع العيلة"), rule: { minFormality: 3 } }] },
   { id: "university", name: x("جامعة", "University"), minFormality: 1, maxFormality: 3,
-    question: x("ماذا لديك اليوم؟", "What's on today?"), details: [
-      { name: x("محاضرات", "Lectures"), title: x("يوم جامعي", "Day on campus") },
+    question: x("ماذا عندك اليوم؟", "What's on today?", "عندك إيه النهارده؟"), details: [
+      { name: x("محاضرات", "Lectures"), title: x("يوم في الجامعة", "Day on campus") },
       { name: x("مناقشة أو عرض", "Presentation"), title: x("مناقشة في الجامعة", "University presentation"), rule: { minFormality: 3, maxFormality: 4 } }] },
 ];
 

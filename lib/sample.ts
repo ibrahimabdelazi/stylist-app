@@ -30,7 +30,7 @@ type Where = Pick<Ctx, "lang" | "country">;
 
 export function sampleShop(w: Where = DEFAULT_CTX): Shop {
   const t = tr(w.lang);
-  return { id: DEMO_SHOP, name: t("محل تجريبي (بيانات غير حقيقية)", "Sample shop (not real)"), address: t("شارع تجريبي", "Sample street"), link: LINK, freeUntil: "2027-03-11", createdAt: NOW };
+  return { id: DEMO_SHOP, name: t("محل تجريبي (بيانات غير حقيقية)", "Sample shop (not real)", "محل تجريبي (بيانات مش حقيقية)"), address: t("شارع تجريبي", "Sample street"), link: LINK, freeUntil: "2027-03-11", createdAt: NOW };
 }
 
 /** رسمة القطعة التجريبية، أو null لو دي مش صورة تجريبية. */
@@ -45,7 +45,7 @@ export function sampleArt(image: string): string | null {
 
 /** البيانات زي ما بتتحفظ: السعر بالجنيه من غير عملة، عشان يتحول لعملة كل زائر وقت العرض. */
 export function rawSampleItems(): Item[] {
-  const base = (art: ArtId) => { const { en: _en, ...a } = ART[art]; return { ...a, createdAt: NOW }; };
+  const base = (art: ArtId) => { const { en: _en, eg: _eg, ...a } = ART[art]; return { ...a, createdAt: NOW }; };
   const wardrobe = WARDROBE.map((art, i): Item => ({ ...base(art), id: `w${i + 1}`, owner: DEMO_USER, source: "wardrobe", image: `sample-w${i + 1}.webp` }));
   const products = PRODUCTS.map(([art, price, sizes, formality], i): Item => {
     const it = base(art);

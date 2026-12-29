@@ -189,6 +189,7 @@ export function templateReason(parts: Item[], occ: Occasion): string {
     const list = and(lang, colors);
     return `${list.charAt(0).toUpperCase()}${list.slice(1)} ${colors.length > 1 ? "work well together" : "from head to toe keeps it simple"}, and the outfit is dressed up just enough for the occasion.`;
   }
+  if (lang === "eg") return `${colors.length > 1 ? `${colors.slice(0, -1).join(" و")} مع ${colors.at(-1)} ألوان ماشية مع بعض` : `لون واحد هادي، ${colors[0]}`}، ورسمي على قد المناسبة: ${occ.name}.`;
   const colorText = colors.length > 1 ? `${colors.slice(0, -1).join(" و")} مع ${colors.at(-1)} ألوان متناسقة` : `لون واحد هادئ هو ال${colors[0]}`;
   return `${colorText}، ودرجة الرسمية تناسب مناسبتك: ${occ.name}.`;
 }

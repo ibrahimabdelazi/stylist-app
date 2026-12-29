@@ -8,7 +8,7 @@ import { getDeviceId, getProfile, getUserId } from "@/lib/session";
 import { addEvents } from "@/lib/stats";
 import { mySize } from "@/lib/store";
 
-const GONE = { ar: "هذا المنتج غير موجود", en: "That product doesn't exist" };
+const GONE = { ar: "هذا المنتج غير موجود", en: "That product doesn't exist", eg: "المنتج ده مش موجود" };
 const find = (id: string, db: DB = readDB()) => db.items.find((i) => i.id === id && i.source === "shop");
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {

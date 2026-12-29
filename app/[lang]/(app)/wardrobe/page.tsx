@@ -21,14 +21,14 @@ export default function Wardrobe() {
     <div className="wide">
       <div className="row pageHead">
         <div><h1>{t("دولابي", "My wardrobe")}</h1>{!!items?.length && <span className="muted">{pieceCount(items.length, lang)}</span>}</div>
-        {!!items?.length && <button className={`round main ${adding ? "open" : ""}`} aria-expanded={adding} aria-label={adding ? t("إغلاق الإضافة", "Close") : t("أضف قطعًا", "Add pieces")} onClick={() => setAdding(!adding)}><Icon name={adding ? "x" : "plus"} /></button>}
+        {!!items?.length && <button className={`round main ${adding ? "open" : ""}`} aria-expanded={adding} aria-label={adding ? t("إغلاق الإضافة", "Close", "قفل الإضافة") : t("أضف قطعًا", "Add pieces", "ضيف قطع")} onClick={() => setAdding(!adding)}><Icon name={adding ? "x" : "plus"} /></button>}
       </div>
       {err && <p className="error" role="alert">{err}</p>}
-      {!items && !err && <p className="muted" role="status">{t("نفتح دولابك...", "Opening your wardrobe...")}</p>}
-      {empty && <p>{t("دولابك فارغ. ابدأ بـ 5 أو 6 قطع تلبسها كثيرًا، وسنعلقها هنا. وإذا لم ترغب في التصوير الآن،", "Your wardrobe is empty. Start with 5 or 6 pieces you wear a lot and we'll hang them here. No photos right now?")} <A href="/start">{t("حدد ما لديك من القائمة", "Tick what you own")}</A>.</p>}
+      {!items && !err && <p className="muted" role="status">{t("نفتح دولابك...", "Opening your wardrobe...", "بنفتح دولابك...")}</p>}
+      {empty && <p>{t("دولابك فارغ. ابدأ بـ 5 أو 6 قطع تلبسها كثيرًا، وسنعلقها هنا. وإذا كنت لا تريد التصوير الآن،", "Your wardrobe is empty. Start with 5 or 6 pieces you wear a lot and we'll hang them here. No photos right now?", "دولابك لسه فاضي. ابدأ بـ 5 أو 6 قطع بتلبسهم كتير، وهنعلقهم هنا. ولو مش عايز تصوّر دلوقتي،")} <A href="/start">{t("اختر ما عندك من القائمة", "Tick what you own", "اختار اللي عندك من القايمة")}</A>.</p>}
       {(adding || empty) && <div className="adders"><MultiScan onSaved={saved} /><ItemEditor onSaved={saved} /></div>}
       {!!items?.length && <Closet items={items} />}
-      {(items?.length ?? 0) >= 3 && <A className="btn" style={{ marginTop: 20 }} href="/style">{t("نسّق لي طقمًا", "Style me")}</A>}
+      {(items?.length ?? 0) >= 3 && <A className="btn" style={{ marginTop: 20 }} href="/style">{t("نسّق لي طقمًا", "Style me", "نسّقلي طقم")}</A>}
     </div>
   );
 }

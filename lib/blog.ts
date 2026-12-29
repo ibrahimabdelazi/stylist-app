@@ -4,12 +4,12 @@ import path from "node:path";
 import { Marked } from "marked";
 import { LOOKS, type ArtId } from "./art";
 import { COLOR_FAMILIES, COLOR_HEX, colorName } from "./colors";
-import { to, tr, type Lang } from "./i18n";
+import { siteLang, to, tr, type Lang, type SiteLang } from "./i18n";
 import { garmentShape } from "./svg";
 import { CATEGORY_NAME, type Category } from "./types";
 
-const DIR: Record<Lang, string> = { ar: path.join(process.cwd(), "content", "blog"), en: path.join(process.cwd(), "content", "blog", "en") };
-const COVERS: Record<Lang, string> = { ar: "/blog", en: "/blog/en" };
+const DIR: Record<SiteLang, string> = { ar: path.join(process.cwd(), "content", "blog"), en: path.join(process.cwd(), "content", "blog", "en") };
+const COVERS: Record<SiteLang, string> = { ar: "/blog", en: "/blog/en" };
 
 export interface Post {
   slug: string;
@@ -77,7 +77,7 @@ const markdown = (page: Lang) => new Marked({
 });
 
 const MD = { ar: markdown("ar"), en: markdown("en") };
-export const renderPost = (body: string, lang: Lang = "ar"): string => MD[lang].parse(body, { async: false });
+export const renderPost = (body: string, lang: Lang = "ar"): string => MD[siteLang(lang)].parse(body, { async: false });
 
 function parse(slug: string, raw: string, lang: Lang): Post {
   const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(raw.replace(/\r\n/g, "\n"));
@@ -89,14 +89,14 @@ function parse(slug: string, raw: string, lang: Lang): Post {
   }
   for (const key of ["title", "description", "published"]) if (!meta[key]) throw new Error(`${slug}: ناقص ${key}`);
   if (meta.look && !(meta.look in LOOKS)) throw new Error(`${slug}: طقم مش معروف "${meta.look}"`);
-  const cover = `${COVERS[lang]}/${slug}.png`;
+  const cover = `${COVERS[siteLang(lang)]}/${slug}.png`;
   return {
     slug,
     title: meta.title,
     description: meta.description,
     published: meta.published,
     updated: meta.updated || meta.published,
-    cover: fs.existsSync(path.join(process.cwd(), "public", cover)) ? cover : `${COVERS[lang]}/default.png`,
+    cover: fs.existsSync(path.join(process.cwd(), "public", cover)) ? cover : `${COVERS[siteLang(lang)]}/default.png`,
     tag: meta.tag || tr(lang)("مقالات", "Articles"),
     translation: meta.translation,
     look: LOOKS[(meta.look || "workMen") as keyof typeof LOOKS],
@@ -107,9 +107,9 @@ function parse(slug: string, raw: string, lang: Lang): Post {
 
 /** كل المقالات، الأحدث الأول. */
 export function getPosts(lang: Lang = "ar"): Post[] {
-  return fs.readdirSync(DIR[lang])
+  return fs.readdirSync(DIR[siteLang(lang)])
     .filter((f) => f.endsWith(".md"))
-    .map((f) => parse(f.slice(0, -3), fs.readFileSync(path.join(DIR[lang], f), "utf8"), lang))
+    .map((f) => parse(f.slice(0, -3), fs.readFileSync(path.join(DIR[siteLang(lang)], f), "utf8"), lang))
     .sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug));
 }
 
@@ -125,7 +125,7 @@ export function relatedPosts(post: Post, lang: Lang = "ar", count = 3): Post[] {
 export const getPost = (slug: string, lang: Lang = "ar"): Post | undefined => getPosts(lang).find((p) => p.slug === slug);
 
 /** لينك المقال في كل لغة موجود فيها. */
-export function translations({ slug, translation }: Post, lang: Lang): Partial<Record<Lang, string>> {
+export function translations({ slug, translation }: Post, lang: Lang): Partial<Record<SiteLang, string>> {
   const other = lang === "en" ? translation : getPosts("en").find((p) => p.translation === slug)?.slug;
   return lang === "en" ? { ar: other, en: slug } : { ar: slug, en: other };
 }

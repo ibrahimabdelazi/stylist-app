@@ -7,10 +7,10 @@ export interface Section { category: Category; title: Text; hang: Hang }
 
 export const SECTIONS: Section[] = [
   { category: "top", title: { ar: "قمصان وتيشيرتات", en: "Tops" }, hang: "rail" },
-  { category: "bottom", title: { ar: "بناطيل وتنانير", en: "Bottoms" }, hang: "rail" },
-  { category: "dress", title: { ar: "فساتين وعباءات وأثواب", en: "Dresses and robes" }, hang: "rail" },
+  { category: "bottom", title: { ar: "بناطيل وتنانير", en: "Bottoms", eg: "بناطيل وجيبات" }, hang: "rail" },
+  { category: "dress", title: { ar: "فساتين وعبايات وأثواب", en: "Dresses and robes", eg: "فساتين وعبايات" }, hang: "rail" },
   { category: "outer", title: { ar: "جاكيتات", en: "Jackets" }, hang: "rail" },
-  { category: "shoes", title: { ar: "أحذية", en: "Shoes" }, hang: "shelf" },
+  { category: "shoes", title: { ar: "أحذية", en: "Shoes", eg: "جزم" }, hang: "shelf" },
   { category: "accessory", title: { ar: "إكسسوارات", en: "Accessories" }, hang: "shelf" },
 ];
 
@@ -41,4 +41,5 @@ export function colorsOf(items: Item[]): string[] {
 }
 
 export const pieceCount = (n: number, lang: Lang = "ar") =>
-  tr(lang)(n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتان" : n % 100 >= 3 && n % 100 <= 10 ? `${n} قطع` : `${n} قطعة`, n === 1 ? "1 piece" : `${n} pieces`);
+  tr(lang)(n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتان" : n % 100 >= 3 && n % 100 <= 10 ? `${n} قطع` : `${n} قطعة`, n === 1 ? "1 piece" : `${n} pieces`,
+    n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتين" : n % 100 >= 3 && n % 100 <= 10 ? `${n} قطع` : `${n} قطعة`);

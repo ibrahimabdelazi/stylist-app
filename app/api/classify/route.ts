@@ -10,12 +10,12 @@ export async function POST(req: Request) {
   const ctx = ctxOf(req), t = tr(ctx.lang), img = await readImage((await req.formData()).get("image"), ctx.lang);
   if (typeof img === "string") return fail(ctx, 400, img);
   const image = saveImage(img.buf, img.mime);
-  if (!aiEnabled()) return NextResponse.json({ image, guess: null, note: t("التعرف التلقائي غير متاح الآن. اختر البيانات بنفسك.", "Automatic recognition is off right now. Fill in the details yourself.") });
+  if (!aiEnabled()) return NextResponse.json({ image, guess: null, note: t("التعرف التلقائي غير متاح الآن. اختر البيانات بنفسك.", "Automatic recognition is off right now. Fill in the details yourself.", "التعرف التلقائي مش متاح دلوقتي. اختار البيانات بنفسك.") });
   try {
     const guess = await classifyImage(img.buf.toString("base64"), img.mime, ctx);
     return NextResponse.json({ image, guess });
   } catch (e) {
     console.error(e);
-    return NextResponse.json({ image, guess: null, note: t("لم نتمكن من التعرف على القطعة. اختر البيانات بنفسك.", "We couldn't recognize the piece. Fill in the details yourself.") });
+    return NextResponse.json({ image, guess: null, note: t("تعذّر التعرف على القطعة. اختر البيانات بنفسك.", "We couldn't recognize the piece. Fill in the details yourself.", "معرفناش نتعرف على القطعة. اختار البيانات بنفسك.") });
   }
 }

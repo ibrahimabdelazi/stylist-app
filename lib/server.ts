@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { readDB, type DB, type Profile } from "./db";
 import { currencyOf, isCountry, samplePrice } from "./countries";
 import { isZone } from "./days";
-import { DEFAULT_CTX, tr, type Ctx, type Text } from "./i18n";
+import { DEFAULT_CTX, isLang, tr, type Ctx, type Text } from "./i18n";
 import { validateOutfit } from "./outfits";
 import { DEMO_SHOP, localizeItem, sampleShop } from "./sample";
 import type { Item, Shop } from "./types";
@@ -13,7 +13,8 @@ export type ShownItem = Item & { shopName?: string };
 /** اللغة والبلد والتوقيت من المتصفح (lib/client.ts). أي قيمة غلط بترجع للافتراضي. */
 export function ctxOf(req: Request): Ctx {
   const country = req.headers.get("x-country"), tz = req.headers.get("x-tz");
-  return { lang: req.headers.get("x-lang") === "en" ? "en" : "ar", country: isCountry(country) ? country : DEFAULT_CTX.country, tz: isZone(tz) ? tz : DEFAULT_CTX.tz };
+  const lang = req.headers.get("x-lang");
+  return { lang: isLang(lang) ? lang : DEFAULT_CTX.lang, country: isCountry(country) ? country : DEFAULT_CTX.country, tz: isZone(tz) ? tz : DEFAULT_CTX.tz };
 }
 export const fail = (ctx: Ctx, status: number, error: string | Text) => NextResponse.json({ error: typeof error === "string" ? error : tr(ctx.lang)(error) }, { status });
 

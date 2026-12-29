@@ -1,5 +1,5 @@
 // الدول والعملات وعادات كل بلد. البلد بيحدد العملة والمحلات والمناسبات، واللغة اختيار منفصل.
-import type { Lang } from "./i18n";
+import { siteLang, type Lang, type SiteLang } from "./i18n";
 
 /** الدول العربية بالترتيب اللي بتظهر بيه في القايمة. */
 export const ARAB = ["EG", "SA", "AE", "KW", "QA", "BH", "OM", "YE", "IQ", "JO", "PS", "LB", "SY", "SD", "LY", "TN", "DZ", "MA", "MR", "SO", "DJ", "KM"];
@@ -24,12 +24,12 @@ export const COUNTRIES = [...CURRENCY.keys()];
 export const isCountry = (c: unknown): c is string => typeof c === "string" && CURRENCY.has(c);
 export const currencyOf = (country: string) => CURRENCY.get(country) ?? "USD";
 
-const NAMES: Record<string, Record<Lang, string>> = { PS: { ar: "فلسطين", en: "Palestine" }, AE: { ar: "الإمارات", en: "United Arab Emirates" }, SA: { ar: "السعودية", en: "Saudi Arabia" } };
-export const countryName = (c: string, lang: Lang) => NAMES[c]?.[lang] ?? new Intl.DisplayNames(lang, { type: "region" }).of(c) ?? c;
+const NAMES: Record<string, Record<SiteLang, string>> = { PS: { ar: "فلسطين", en: "Palestine" }, AE: { ar: "الإمارات", en: "United Arab Emirates" }, SA: { ar: "السعودية", en: "Saudi Arabia" } };
+export const countryName = (c: string, lang: Lang) => NAMES[c]?.[siteLang(lang)] ?? new Intl.DisplayNames(siteLang(lang), { type: "region" }).of(c) ?? c;
 
 /** باقي دول العالم مرتبة بالاسم. */
 export const otherCountries = (lang: Lang) =>
-  COUNTRIES.filter((c) => !isArab(c)).map((c) => ({ code: c, name: countryName(c, lang) })).sort((a, b) => a.name.localeCompare(b.name, lang));
+  COUNTRIES.filter((c) => !isArab(c)).map((c) => ({ code: c, name: countryName(c, lang) })).sort((a, b) => a.name.localeCompare(b.name, siteLang(lang)));
 
 // أسامي قصيرة، لأن العميل بيشوف عملة بلده بس
 const SHORT_AR: Record<string, string> = {
@@ -86,5 +86,5 @@ const ZONES: Record<string, string> = {
 export function guessCountry(tz: string, languages: readonly string[], lang: Lang): string {
   if (ZONES[tz]) return ZONES[tz];
   const region = languages.map((l) => /-([A-Z]{2})$/.exec(l)?.[1]).find(isCountry);
-  return region ?? (lang === "ar" ? "EG" : "US");
+  return region ?? (lang === "en" ? "US" : "EG");
 }

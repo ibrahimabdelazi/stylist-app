@@ -7,7 +7,7 @@ import { ctxOf, fail } from "@/lib/server";
 import { getProfile, getUserId, setUserId, updateProfile } from "@/lib/session";
 
 type P = { params: Promise<{ id: string }> };
-const gone = (req: Request) => fail(ctxOf(req), 404, { ar: "انتهت هذه الدعوة أو استُخدمت من قبل. اطلب من صديقك دعوة جديدة.", en: "This invite has expired or was already used. Ask your friend for a new one." });
+const gone = (req: Request) => fail(ctxOf(req), 404, { ar: "انتهت هذه الدعوة أو استعملها شخص آخر. اطلب من صديقك دعوة جديدة.", en: "This invite has expired or was already used. Ask your friend for a new one.", eg: "الدعوة دي انتهت أو اتستخدمت قبل كده. اطلب من صاحبك دعوة جديدة." });
 
 export async function GET(req: Request, { params }: P) {
   const db = readDB(), invite = findInvite(db.invites, (await params).id), uid = await getUserId(false);
@@ -18,7 +18,7 @@ export async function GET(req: Request, { params }: P) {
 export async function POST(req: Request, { params }: P) {
   const { id } = await params, ctx = ctxOf(req), body = await req.json().catch(() => ({})), name = cleanName(body.name);
   if (!findInvite(readDB().invites, id)) return gone(req);
-  if (!name) return fail(ctx, 400, { ar: "اكتب اسمك حتى يعرفك صديقك", en: "Enter your name so your friend knows it's you" });
+  if (!name) return fail(ctx, 400, { ar: "اكتب اسمك حتى يعرفك صديقك", en: "Enter your name so your friend knows it's you", eg: "اكتب اسمك عشان صاحبك يعرفك" });
   let uid = (await getUserId())!;
   if (uid === DEMO_USER) { uid = newId("user"); await setUserId(uid); } // زي أسئلة البداية: ياخد حساب لوحده
   const chat = update((db) => {
@@ -32,7 +32,7 @@ export async function POST(req: Request, { params }: P) {
     db.chats.push(c);
     return c.id;
   });
-  if (!chat) return fail(ctx, 409, { ar: "لا يمكن قبول هذه الدعوة. إن كانت دعوتك أنت فأرسلها إلى صديقك.", en: "This invite can't be accepted. If it's your own, send it to your friend." });
+  if (!chat) return fail(ctx, 409, { ar: "لا يمكن قبول هذه الدعوة. إذا كانت دعوتك أنت فأرسلها إلى صديقك.", en: "This invite can't be accepted. If it's your own, send it to your friend.", eg: "مينفعش تقبل الدعوة دي. لو دي دعوتك إنت، ابعتها لصاحبك." });
   updateProfile(uid, { name });
   return NextResponse.json({ chat });
 }

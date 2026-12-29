@@ -25,7 +25,7 @@ export interface ChatView { id: string; name: string; rev: number; myOpen: boole
 
 const secret = () => crypto.randomBytes(12).toString("hex");
 export const cleanName = (x: unknown) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, 30) : "");
-export const nameOf = (profiles: Profile[], uid: string, lang: Lang) => profiles.find((p) => p.id === uid)?.name || tr(lang)("صديقك", "Your friend");
+export const nameOf = (profiles: Profile[], uid: string, lang: Lang) => profiles.find((p) => p.id === uid)?.name || tr(lang)("صديقك", "Your friend", "صاحبك");
 
 export const createInvite = (from: string, now = Date.now()): Invite => ({ id: secret(), from, expiresAt: new Date(now + INVITE_DAYS * 864e5).toISOString() });
 export const inviteLive = (i: Invite, now = Date.now()) => Date.parse(i.expiresAt) > now;

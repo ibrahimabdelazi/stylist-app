@@ -22,7 +22,7 @@ export default function Dress({ params }: { params: Promise<{ id: string }> }) {
     const d = dayOf(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
     setToday(d); setPicked({ [d]: nextOccasion(null, d, country).id });
   }, [id]);
-  if (!c || !today) return err ? <><p className="error" role="alert">{err}</p><A className="btn" href="/friends">{t("أصدقائي", "Friends")}</A></> : <p className="muted" role="status">{t("لحظة...", "One moment...")}</p>;
+  if (!c || !today) return err ? <><p className="error" role="alert">{err}</p><A className="btn" href="/friends">{t("أصدقائي", "Friends", "أصحابي")}</A></> : <p className="muted" role="status">{t("لحظة...", "One moment...")}</p>;
 
   const week = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(today) + i * 864e5).toISOString().slice(0, 10));
   const label = (d: string) => { const s = whenText(d, today, w).replace(/^on /, ""); return s.charAt(0).toUpperCase() + s.slice(1); };
@@ -44,7 +44,7 @@ export default function Dress({ params }: { params: Promise<{ id: string }> }) {
     const r = await sendJson(`${url}/style`, { occasion: d.occasion, itemIds: outfit.map((p) => p.id), pieceId: piece });
     setBusy("");
     if (r.error) return setErr(r.error);
-    if (r.total < 2) return setHint(t("لا يوجد بديل مناسب لهذه القطعة.", "There's no good swap for this piece."));
+    if (r.total < 2) return setHint(t("لا يوجد بديل مناسب لهذه القطعة.", "There's no good swap for this piece.", "مفيش بديل مناسب للقطعة دي."));
     setHint(""); patch(d.day, (x) => ({ ...x, options: x.options.map((o, i) => (i === at ? o.map((p) => (p.id === piece ? r.piece : p)) : o)) }));
   }
   const ready = days?.filter((d) => d.options.length) ?? [];
@@ -59,8 +59,8 @@ export default function Dress({ params }: { params: Promise<{ id: string }> }) {
     <>
       <TopBar title={title} back={`/friends/${id}`} />
       <div className="card">
-        <p style={{ marginTop: 0 }}>{t(`قطع دولاب ${c.name} ليست ظاهرة لك بعد. أرسل طلبًا، وبعد الموافقة يمكنك التنسيق منها.`, `${c.name} hasn't let you see their pieces yet. Send a request, and once they agree you can style them from their own clothes.`)}</p>
-        <button className="btn" disabled={asked || !!busy} onClick={ask}>{asked ? t("أرسلنا الطلب", "Request sent") : t("اطلب الإذن", "Ask permission")}</button>
+        <p style={{ marginTop: 0 }}>{t(`لا ترى دولاب ${c.name} بعد. أرسل طلبًا، وبعد الموافقة تستطيع التنسيق منه.`, `${c.name} hasn't let you see their pieces yet. Send a request, and once they agree you can style them from their own clothes.`, `لسه ${c.name} ماسمحش بعرض دولابه عليك. ابعت طلب، ولما يوافق تقدر تنسّق من قطعه.`)}</p>
+        <button className="btn" disabled={asked || !!busy} onClick={ask}>{asked ? t("أرسلنا الطلب", "Request sent", "بعتنا الطلب") : t("اطلب الإذن", "Ask permission")}</button>
         {error}
       </div>
     </>
@@ -68,35 +68,35 @@ export default function Dress({ params }: { params: Promise<{ id: string }> }) {
   if (!days) return (
     <>
       <TopBar title={title} back={`/friends/${id}`} />
-      <h2 style={{ marginTop: 0 }}>{t("لأي يوم؟", "For which days?")}</h2>
+      <h2 style={{ marginTop: 0 }}>{t("لأي يوم؟", "For which days?", "لأنهي يوم؟")}</h2>
       <div className="chips">
         {week.map((d) => <button key={d} className={`chip ${picked[d] ? "on" : ""}`} aria-pressed={!!picked[d]} onClick={() => flip(d)}>{label(d)}</button>)}
         <button className="chip plain" onClick={() => setPicked(Object.fromEntries(week.map((d) => [d, picked[d] ?? nextOccasion(null, d, country).id])))}>{t("الأسبوع كله", "The whole week")}</button>
       </div>
       {chosen.length > 0 && <div className="card">{chosen.map((d) => <label key={d}>{label(d)}<select value={picked[d]} onChange={(e) => setPicked({ ...picked, [d]: e.target.value })}>{occasions.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>)}</div>}
       {error}
-      <button className="btn" disabled={!chosen.length || !!busy} onClick={build}>{busy ? t("نجهز الأطقم...", "Putting outfits together...") : t("جهّز الأطقم", "Put outfits together")}</button>
+      <button className="btn" disabled={!chosen.length || !!busy} onClick={build}>{busy ? t("نجهز الأطقم...", "Putting outfits together...", "بنجهز الأطقم...") : t("جهّز الأطقم", "Put outfits together")}</button>
     </>
   );
   return (
     <>
       <TopBar title={title} onBack={() => setDays(null)} />
-      <p className="muted" role="status">{hint || t("اضغط على أي قطعة لتغييرها وحدها.", "Tap any piece to swap just that one.")}</p>
+      <p className="muted" role="status">{hint || t("اضغط على أي قطعة لتغييرها وحدها.", "Tap any piece to swap just that one.", "دوس على أي قطعة عشان تغيّرها لوحدها.")}</p>
       {days.map((d) => (
         <section className="card outfitCard" key={d.day}>
           <div className="sectionHead" style={{ marginTop: 0 }}><h2>{label(d.day)}</h2><span className="muted">{occName(d.occasion)}</span></div>
           {d.options.length ? (
             <>
               <Board pieces={d.options[d.at]} prices onPick={(p) => swap(d, p.id)} busy={busy} />
-              {d.options[d.at].some((p) => p.shop) && <p className="muted">{t("القطعة التي عليها سعر من المحلات، وليست في دولاب صديقك.", "The piece with a price is from a shop, not from your friend's wardrobe.")}</p>}
-              {d.options.length > 1 && <button className="btn secondary" style={{ marginTop: 12 }} disabled={!!busy} onClick={() => patch(d.day, (x) => ({ ...x, at: (x.at + 1) % x.options.length }))}>{t("طقم آخر", "Another outfit")}</button>}
+              {d.options[d.at].some((p) => p.shop) && <p className="muted">{t("القطعة التي عليها سعر من المحلات، وليست من دولاب صديقك.", "The piece with a price is from a shop, not from your friend's wardrobe.", "القطعة اللي عليها سعر من المحلات، مش من دولاب صاحبك.")}</p>}
+              {d.options.length > 1 && <button className="btn secondary" style={{ marginTop: 12 }} disabled={!!busy} onClick={() => patch(d.day, (x) => ({ ...x, at: (x.at + 1) % x.options.length }))}>{t("طقم آخر", "Another outfit", "طقم تاني")}</button>}
             </>
-          ) : <p>{t("لا توجد قطع كافية لهذه المناسبة، ولن يُرسل هذا اليوم.", "There aren't enough pieces for this occasion, so this day won't be sent.")}</p>}
+          ) : <p>{t("القطع لا تكفي لهذه المناسبة، ولن نرسل هذا اليوم.", "There aren't enough pieces for this occasion, so this day won't be sent.", "القطع مش كفاية للمناسبة دي، فاليوم ده مش هيتبعت.")}</p>}
         </section>
       ))}
-      <label>{t("كلمة مع الترشيح (اختياري)", "Add a note (optional)")}<input value={note} maxLength={1000} dir="auto" onChange={(e) => setNote(e.target.value)} /></label>
+      <label>{t("كلمة مع الاقتراح (اختياري)", "Add a note (optional)", "اكتب كلمة مع الاقتراح (اختياري)")}<input value={note} maxLength={1000} dir="auto" onChange={(e) => setNote(e.target.value)} /></label>
       {error}
-      <div className="footBar"><button className="btn" disabled={!ready.length || !!busy} onClick={send}>{t(`أرسل الترشيح إلى ${c.name}`, `Send to ${c.name}`)}</button></div>
+      <div className="footBar"><button className="btn" disabled={!ready.length || !!busy} onClick={send}>{t(`أرسل الاقتراح إلى ${c.name}`, `Send to ${c.name}`, `ابعت الاقتراح لـ${c.name}`)}</button></div>
     </>
   );
 }

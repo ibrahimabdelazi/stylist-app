@@ -19,14 +19,14 @@ export default function SendToFriend({ occasion, outfit, all = [] }: { occasion:
   }
   return (
     <div className="card">
-      <b>{t("ناقشه مع صديق داخل التطبيق", "Talk it over with a friend here")}</b>
-      {!friends.length ? <p style={{ marginBottom: 0 }}>{t("أضف صديقًا وأرسل إليه الطقم، وأكملا الكلام عنه في محادثة خاصة.", "Add a friend, send them the outfit and keep talking about it in a private chat.")} <A href="/friends">{t("أضف صديقًا", "Add a friend")}</A></p> : (
+      <b>{t("تحدث مع صديقك عنه هنا", "Talk it over with a friend here", "اتكلم مع صاحبك عنه هنا")}</b>
+      {!friends.length ? <p style={{ marginBottom: 0 }}>{t("أضف صديقك وأرسل إليه الطقم، وأكملا الحديث في محادثة خاصة.", "Add a friend, send them the outfit and keep talking about it in a private chat.", "ضيف صاحبك وابعتله الطقم، وكمّلوا الكلام في محادثة بينكم.")} <A href="/friends">{t("أضف صديقًا", "Add a friend", "ضيف صاحبك")}</A></p> : (
         <>
-          {all.length > 1 && <div className="segments"><button aria-pressed={!every} onClick={() => setEvery(false)}>{t("هذا الطقم", "This outfit")}</button><button aria-pressed={every} onClick={() => setEvery(true)}>{t("كل الأطقم ليختار", "All, let them pick")}</button></div>}
-          <div className="chips" style={{ marginTop: 12 }}>{friends.map((f) => <button key={f.id} className="chip" disabled={busy} onClick={() => send(f)}>{t(`أرسل إلى ${f.name}`, `Send to ${f.name}`)}</button>)}</div>
+          {all.length > 1 && <div className="segments"><button aria-pressed={!every} onClick={() => setEvery(false)}>{t("هذا الطقم", "This outfit", "الطقم ده")}</button><button aria-pressed={every} onClick={() => setEvery(true)}>{t("كل الأطقم ليختار", "All, let them pick", "كل الأطقم ويختار هو")}</button></div>}
+          <div className="chips" style={{ marginTop: 12 }}>{friends.map((f) => <button key={f.id} className="chip" disabled={busy} onClick={() => send(f)}>{t(`أرسل إلى ${f.name}`, `Send to ${f.name}`, `ابعت لـ${f.name}`)}</button>)}</div>
         </>
       )}
-      {sent && <p role="status" style={{ marginBottom: 0 }}>{t(`وصل إلى ${sent.name}.`, `Sent to ${sent.name}.`)} <A href={`/friends/${sent.id}`}>{t("افتح المحادثة", "Open the chat")}</A></p>}
+      {sent && <p role="status" style={{ marginBottom: 0 }}>{t(`وصل إلى ${sent.name}.`, `Sent to ${sent.name}.`, `وصل لـ${sent.name}.`)} <A href={`/friends/${sent.id}`}>{t("افتح المحادثة", "Open the chat")}</A></p>}
       {err && <p className="error" role="alert">{err}</p>}
     </div>
   );
