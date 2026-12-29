@@ -6,11 +6,14 @@ import { parseItemFields, type ItemFields } from "@/lib/validate";
 import { readImage, type ImageType } from "@/lib/upload";
 import { MAX_PIECES } from "@/lib/scan";
 import { tr } from "@/lib/i18n";
+import { DEMO_CLOSED, DEMO_USER } from "@/lib/sample";
 import { ctxOf, fail } from "@/lib/server";
 import type { Item } from "@/lib/types";
 
 export async function POST(req: Request) {
-  const ctx = ctxOf(req), t = tr(ctx.lang), form = await req.formData();
+  const ctx = ctxOf(req), t = tr(ctx.lang), owner = (await getUserId())!;
+  if (owner === DEMO_USER) return fail(ctx, 403, DEMO_CLOSED);
+  const form = await req.formData();
   let list: unknown;
   try { list = JSON.parse(String(form.get("items"))); } catch { list = null; }
   if (!Array.isArray(list) || !list.length || list.length > MAX_PIECES) return fail(ctx, 400, t(`اختر من قطعة إلى ${MAX_PIECES}`, `Choose between 1 and ${MAX_PIECES} pieces`, `اختار من قطعة لـ ${MAX_PIECES}`));
@@ -23,7 +26,7 @@ export async function POST(req: Request) {
     if (typeof img === "string") return fail(ctx, 400, `${t("القطعة", "Piece")} ${i + 1}: ${img}`);
     ready.push({ fields, ...img });
   }
-  const owner = (await getUserId())!, createdAt = new Date().toISOString();
+  const createdAt = new Date().toISOString();
   const items: Item[] = ready.map((r) => ({ ...r.fields, image: saveImage(r.buf, r.mime), id: newId("w"), owner, source: "wardrobe", createdAt }));
   update((db) => db.items.push(...items));
   return NextResponse.json({ items });

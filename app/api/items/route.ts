@@ -6,6 +6,7 @@ import { parseItemFields } from "@/lib/validate";
 import { dayOf } from "@/lib/days";
 import { isIdle } from "@/lib/today";
 import { parseNumber } from "@/lib/countries";
+import { DEMO_CLOSED, DEMO_USER } from "@/lib/sample";
 import { ctxOf, fail, shopCurrency, viewDB } from "@/lib/server";
 import type { Item } from "@/lib/types";
 
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
   const ctx = ctxOf(req), db = viewDB(ctx), items = db.items.filter((i) => i.source === source && i.owner === owner).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   if (source === "shop") return NextResponse.json({ items });
   const wears = db.wears.filter((w) => w.owner === owner), today = dayOf(new Date(), ctx.tz);
-  return NextResponse.json({ items: items.map((i) => ({ ...i, idle: isIdle(i, wears, today) })) });
+  return NextResponse.json({ demo: owner === DEMO_USER, items: items.map((i) => ({ ...i, idle: isIdle(i, wears, today) })) });
 }
 
 export async function POST(req: Request) {
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
     item = { ...fields, id: newId("s"), owner: sid, source, createdAt: new Date().toISOString(), shop: { shopId: sid, price, currency: shopCurrency(shop, ctx), sizes, link, address } };
   } else {
     const uid = (await getUserId())!;
+    if (uid === DEMO_USER) return fail(ctx, 403, DEMO_CLOSED);
     item = { ...fields, id: newId("w"), owner: uid, source, createdAt: new Date().toISOString() };
   }
   update((db) => db.items.push(item));

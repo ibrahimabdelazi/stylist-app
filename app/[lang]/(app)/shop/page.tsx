@@ -1,5 +1,6 @@
 "use client";
 // لوحة المحل: الأرقام، واللي ناقص في دواليب العملاء، والمنتجات
+import { HAS_SAMPLES } from "@/lib/site";
 import { A, useCountry, useLang } from "@/components/Lang";
 import { useEffect, useState } from "react";
 import Board from "@/components/Board";
@@ -28,7 +29,7 @@ export default function ShopPage() {
     <>
       <h1>{t("عندك محل؟", "Have a shop?")}</h1>
       <p>{t("أضف منتجاتك لتظهر للعميل الذي يحتاج إليها في طقمه. الاشتراك مجاني لفترة محدودة.", "Add your products and they appear when a customer is missing that piece. Free for a limited time.", "ضيف منتجاتك وهتظهر للعميل اللي محتاجها في طقمه. الاشتراك مجاني لفترة محدودة.")}</p>
-      <div className="stack"><A className="btn" href="/shops#form">{t("سجّل محلك", "Register your shop")}</A><button className="btn secondary" onClick={async () => { await sendJson("/api/shop", { demo: true }); load(); }}>{t("جرّب المحل التجريبي", "Try the sample shop")}</button></div>
+      <div className="stack"><A className="btn" href="/shops#form">{t("سجّل محلك", "Register your shop")}</A>{HAS_SAMPLES && <button className="btn secondary" onClick={async () => { await sendJson("/api/shop", { demo: true }); load(); }}>{t("جرّب المحل التجريبي", "Try the sample shop")}</button>}</div>
     </>
   );
   const { shop, stats, demand, currency } = d;

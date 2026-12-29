@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { CountrySelect, useCountry, useLang } from "./Lang";
+import { HAS_SAMPLES } from "@/lib/site";
 import { sendJson } from "@/lib/client";
 
 export default function ShopForm() {
@@ -21,7 +22,7 @@ export default function ShopForm() {
       <label>{t("رابط المتجر الإلكتروني (إن وجد)", "Online shop link (if any)", "رابط المتجر الأونلاين (لو موجود)")}<input dir="ltr" placeholder="https://" {...on("link")} /></label>
       {err && <p className="error" role="alert">{err}</p>}
       <button className="btn" style={{ marginTop: 14 }} disabled={busy}>{t("سجّل المحل", "Register the shop")}</button>
-      <p className="muted" style={{ marginBottom: 0 }}>{t("تريد أن تجرب أولًا؟", "Want a look first?", "عايز تجرب الأول؟")} <button type="button" className="link" onClick={() => register({ demo: true })}>{t("افتح لوحة المحل التجريبي", "Open the sample shop dashboard")}</button></p>
+      {HAS_SAMPLES && <p className="muted" style={{ marginBottom: 0 }}>{t("تريد أن تجرب أولًا؟", "Want a look first?", "عايز تجرب الأول؟")} <button type="button" className="link" onClick={() => register({ demo: true })}>{t("افتح لوحة المحل التجريبي", "Open the sample shop dashboard")}</button></p>}
     </form>
   );
 }

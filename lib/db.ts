@@ -1,4 +1,4 @@
-// تخزين بسيط في ملف JSON. كفاية للنسخة الأولى، ويتغير لقاعدة بيانات حقيقية بعدين.
+// تخزين بسيط في ملف JSON. كفاية للنسخة الأولى على سيرفر واحد وعملية واحدة، ويتغير لقاعدة بيانات حقيقية بعدين.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -38,14 +38,14 @@ export const initial = (): DB => ({ items: rawSampleItems(), shops: [sampleShop(
 
 export function readDB(): DB {
   if (!fs.existsSync(DB_FILE())) return process.env.STYLIST_NO_SAMPLE ? empty() : initial();
-  try { return { ...empty(), ...JSON.parse(fs.readFileSync(DB_FILE(), "utf8")) }; }
-  catch { return empty(); }
+  // لو الملف بايظ بنقف بخطأ. لو رجّعنا قاعدة فاضية، أول حفظ بعدها هيمسح بيانات كل الناس
+  return { ...empty(), ...JSON.parse(fs.readFileSync(DB_FILE(), "utf8")) };
 }
 
 export function writeDB(db: DB) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const tmp = DB_FILE() + "." + process.pid + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
+  fs.writeFileSync(tmp, JSON.stringify(db, null, 2), { flush: true }); // على الديسك فعلًا قبل ما ياخد مكان القديم
   fs.renameSync(tmp, DB_FILE());
 }
 

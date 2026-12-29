@@ -1,0 +1,62 @@
+# تشغيل ستايليستي على سيرفر عادي. الخطوات في DEPLOY.md
+name: stylisti
+
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  app:
+    <<: *common
+    image: stylisti-app
+    build:
+      context: .
+      args:
+        SITE_URL: ${DOMAIN:+https://${DOMAIN}}
+        STYLIST_NO_SAMPLE: ${STYLIST_NO_SAMPLE:-}
+    env_file: [{ path: .env, required: false }]
+    environment:
+      SITE_URL: ${DOMAIN:+https://${DOMAIN}}
+      DATA_DIR: /data
+    # على السيرفر نفسه بس. الناس بتدخل من HTTPS (Caddy هنا، أو nginx اللي على السيرفر)
+    ports: ["127.0.0.1:${APP_PORT:-3000}:3000"]
+    volumes: ["data:/data"]
+    # الفحص بيقرا البيانات فعلًا، مش بس إن الصفحة بتفتح
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/items').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+
+  # نسخة احتياطية كل يوم في فولدر backups جنب الملف ده
+  backup:
+    <<: *common
+    image: stylisti-app
+    pull_policy: never
+    depends_on: [app]
+    user: root
+    init: true
+    entrypoint: ["sh", "scripts/backup.sh"]
+    command: ["daily"]
+    environment:
+      BACKUP_DAYS: ${BACKUP_DAYS:-7}
+    volumes: ["data:/data", "./backups:/backups"]
+
+  # HTTPS تلقائي. بيشتغل بس لو COMPOSE_PROFILES=https في .env
+  caddy:
+    <<: *common
+    image: caddy:2-alpine
+    profiles: [https]
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  data:
+  caddy:
