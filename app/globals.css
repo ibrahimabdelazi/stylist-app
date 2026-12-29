@@ -53,7 +53,7 @@ input[type="checkbox"] { width: 24px; height: 24px; flex: none; margin: 0; accen
 .sectionHead h2 { margin: 0; }
 .rail ul, .shelf ul { list-style: none; margin: 0; display: flex; width: max-content; min-width: 100%; }
 .scroller.rail { padding-top: 5px; }
-.rail ul { border-top: 3px solid var(--rail); padding: 0 12px 8px; gap: 12px; }
+.rail ul { border-top: 3px solid var(--rail); padding: 0 12px 18px; gap: 12px; }
 .shelf ul { border-bottom: 3px solid var(--rail); padding: 8px 12px 0; gap: 16px; align-items: flex-end; }
 .hung { display: block; border: 0; background: none; padding: 0; cursor: pointer; }
 .hung img { display: block; width: auto; max-width: 150px; object-fit: contain; filter: drop-shadow(0 5px 9px rgba(0, 0, 0, .12)); }
@@ -103,6 +103,7 @@ span.lay { cursor: inherit; }
 .postOutfit li { flex: 1 1 0; max-width: 130px; margin: 0; text-align: center; font-size: 13px; line-height: 20px; }
 .tint { display: block; margin-bottom: 6px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .16)); }
 .tint i { display: block; aspect-ratio: 1; background: var(--g) center / contain no-repeat; background-blend-mode: multiply; -webkit-mask: var(--g) center / contain no-repeat; mask: var(--g) center / contain no-repeat; }
+.tint.small { padding: 24% 12% 0; }
 
 /* عناصر مشتركة */
 .icon { flex: none; display: block; }
@@ -302,8 +303,8 @@ main.site .band.sand { background: var(--linen); }
 .lead { font-size: 18px; line-height: 31px; }
 .reading { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
 .stage { position: relative; background: var(--linen); border-radius: var(--radius-lg); padding: 16px; }
-.stage .board { max-width: 340px; margin-inline: 0 auto; }
-.stage .note { position: absolute; bottom: 16px; inset-inline-end: 16px; margin: 0; padding: 12px 16px; }
+.stage .board { max-width: 340px; margin: 0 0 0 auto; }
+.stage .note { position: absolute; bottom: 16px; left: 16px; margin: 0; padding: 12px 16px; }
 .note small { display: flex; align-items: center; gap: 6px; }
 .note b { display: block; }
 .shopForm { padding: 24px; margin: 0; }

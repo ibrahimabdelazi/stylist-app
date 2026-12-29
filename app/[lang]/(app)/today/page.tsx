@@ -41,8 +41,8 @@ export default function TodayPage() {
     <>
       {logo}
       <h1>{say("لنجهز دولابك أولًا", "Let's set up your wardrobe", "تعالى نجهز دولابك الأول")}</h1>
-      <p>{say("حدد القطع التي عندك لترى أول طقم بدون تصوير. لن يستغرق ذلك دقيقة.", "Tick the pieces you own and get your first outfit without taking a single photo. It takes under a minute.", "علّم على القطع اللي عندك وهتاخد أول طقم من غير ما تصوّر حاجة. مش هياخد دقيقة.")}</p>
       <ExampleOutfit />
+      <p>{say("حدد القطع التي عندك لترى أول طقم بدون تصوير. لن يستغرق ذلك دقيقة.", "Tick the pieces you own and get your first outfit without taking a single photo. It takes under a minute.", "علّم على القطع اللي عندك وهتاخد أول طقم من غير ما تصوّر حاجة. مش هياخد دقيقة.")}</p>
       <div className="stack"><A className="btn secondary" href="/start">{say("ابدأ بدون تصوير", "Start without photos", "ابدأ من غير تصوير")}</A></div>
       <p className="muted" style={{ marginTop: 20 }}>{say("تريد أن تجرب أولًا؟", "Want a look first?", "عايز تجرب الأول؟")} <button className="link" onClick={useDemo}>{say("افتح الدولاب التجريبي", "Open the sample wardrobe")}</button>{say("، وفيه 20 قطعة للتجربة بصور توضيحية.", ". It has 20 example pieces, not yours.", "، وفيه 20 قطعة للتجربة بصور توضيحية.")}</p>
     </>
