@@ -20,17 +20,18 @@ export interface SavedOutfit { id: string; owner: string; occasion: string; item
 export interface Wish { owner: string; itemId: string; at: string }
 export interface Wear { owner: string; itemIds: string[]; date: string } // YYYY-MM-DD بتوقيت القاهرة
 export interface UsageLog { at: string; kind: "classify" | "outfits" | "scan"; costUsd: number; inputTokens: number; outputTokens: number; ms: number }
-export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[]; shares: Share[]; saved: SavedOutfit[]; wishes: Wish[]; wears: Wear[]; events: ShopEvent[] }
+export interface ShopKey { key: string; shopId: string } // منفصل عن بيانات المحل، عشان ميطلعش معاها في أي رد
+export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[]; shares: Share[]; saved: SavedOutfit[]; wishes: Wish[]; wears: Wear[]; events: ShopEvent[]; shopKeys: ShopKey[] }
 
 // على Vercel الملفات الوحيدة اللي ينفع نكتب فيها في /tmp، وبتتمسح مع كل تشغيل جديد (مناسب للمعاينة بس)
 export const DATA_DIR = process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/stylist-data" : path.join(process.cwd(), "data"));
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 const DB_FILE = () => path.join(DATA_DIR, "db.json");
 
-const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [] });
+const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [], shopKeys: [] });
 
 // أول مرة: نبدأ بالدولاب والمحل التجريبيين عشان المعاينة تبقى فيها حاجة تتشاف
-const initial = (): DB => ({ items: sampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [] });
+const initial = (): DB => ({ items: sampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [], shares: [], saved: [], wishes: [], wears: [], events: [], shopKeys: [] });
 
 export function readDB(): DB {
   if (!fs.existsSync(DB_FILE())) return process.env.STYLIST_NO_SAMPLE ? empty() : initial();

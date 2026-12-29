@@ -1,5 +1,7 @@
 // تعريف المستخدم والمحل بكوكي بسيطة. مفيش تسجيل دخول في النسخة الأولى.
+import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { DEMO_SHOP } from "./sample";
 import { newId, readDB, update } from "./db";
 import type { Profile } from "./db";
 import type { Gender } from "./types";
@@ -36,11 +38,15 @@ export function updateProfile(uid: string, patch: Partial<Omit<Profile, "id" | "
 
 export async function getShopId(): Promise<string | null> {
   const sid = (await cookies()).get("sid")?.value ?? null;
-  return sid && readDB().shops.some((s) => s.id === sid) ? sid : null;
+  const db = readDB(), id = sid === DEMO_SHOP ? sid : db.shopKeys.find((k) => k.key === sid)?.shopId; // التجريبي مفتوح للكل
+  return id && db.shops.some((s) => s.id === id) ? id : null;
 }
 
-export async function setShopId(sid: string) {
-  (await cookies()).set("sid", sid, { httpOnly: true, sameSite: "lax", maxAge: YEAR, path: "/" });
+/** رقم المحل بيظهر للعملاء مع كل منتج، فالكوكي بتشيل مفتاح سري بداله. */
+export async function setShopId(shopId: string) {
+  const key = shopId === DEMO_SHOP ? shopId : newId("key") + crypto.randomBytes(10).toString("hex");
+  if (key !== shopId) update((db) => db.shopKeys.push({ key, shopId }));
+  (await cookies()).set("sid", key, { httpOnly: true, sameSite: "lax", maxAge: YEAR, path: "/" });
 }
 
 /** رقم عشوائي للجهاز، للتصويت بس. منفصل عن uid لأن كل اللي بيجربوا الدولاب التجريبي ليهم نفس الـ uid. */
