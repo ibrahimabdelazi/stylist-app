@@ -7,7 +7,7 @@ import { buildOutfits, fitsGender, outfitsWith } from "./outfits";
 
 export const CANDIDATE_ID = "candidate";
 export const MIN_WARDROBE = 3;
-const ENOUGH = 3; // أقل عدد أطقم يخلي القطعة تستاهل
+export const ENOUGH = 3; // أقل عدد أطقم يخلي القطعة تستاهل
 
 export type Verdict = "buy" | "maybe" | "skip";
 export interface PurchaseResult {

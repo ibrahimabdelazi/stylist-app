@@ -41,6 +41,7 @@ export default function Store() {
     <div className="wide">
       <div className="topBar"><h1 className="big">{t("تسوّق ما يناسب دولابك", "Shop for your wardrobe", "تسوّق على حسب دولابك")}</h1><button className="round" aria-label={t("ابحث عن قطعة", "Search", "دوّر على قطعة")} aria-expanded={searching} onClick={() => { setSearching(!searching); setQ(""); }}><Icon name={searching ? "x" : "search"} /></button></div>
       {searching && <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("مثلًا: بليزر أو كحلي", "e.g. blazer or navy")} aria-label={t("ابحث عن قطعة", "Search", "دوّر على قطعة")} style={{ marginBottom: 12 }} />}
+      <A className="line" href="/check"><Icon name="cam" size={24} /><span>{t("في محل وأعجبتك قطعة؟", "In a shop and like something?", "في محل وعجبتك قطعة؟")}<small>{t("صوّرها ونقول لك هل تشتريها.", "Take a photo and we'll tell you whether to buy it.", "صوّرها ونقولك تشتريها ولا لأ.")}</small></span><Icon name="next" size={18} /></A>
       {pieces < 3 && <div className="card">{t("أضف قطعًا إلى دولابك لنخبرك بما يناسب ملابسك من المنتجات.", "Add pieces to your wardrobe and we'll tell you which products go with your clothes.", "ضيف قطع لدولابك عشان نقولك أنهي منتج يليق مع لبسك.")} <A href="/start">{t("ابدأ بدون تصوير", "Start without photos", "ابدأ من غير تصوير")}</A></div>}
       {top && browsing && (
         <A className="need" href={`/store/${top.item.id}`}>

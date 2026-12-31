@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useLang } from "./Lang";
 import { api, sendJson } from "@/lib/client";
 import { currencyLabel } from "@/lib/countries";
+import Icon from "./Icon";
 import PieceFields, { type PieceValues } from "./PieceFields";
 import { toCanvas, toJpeg } from "@/lib/photo";
 import { removeBackground } from "@/lib/cutout";
@@ -80,10 +81,18 @@ export default function ItemEditor({ shop, onSaved, onSubmit, pickLabel, submitL
   return (
     <div className="card">
       {!d && (
-        <label className="btn" style={{ margin: 0 }}>
-          {pickLabel ?? t("صوّر قطعة جديدة", "Photograph a piece")}
-          <input type="file" accept="image/*" capture={onSubmit ? undefined : "environment"} onChange={pick} style={{ display: "none" }} />
-        </label>
+        <div className="stack" style={{ margin: 0 }}>
+          <label className="btn" style={{ margin: 0 }}>
+            <Icon name="cam" size={20} />{pickLabel ?? t("صوّر قطعة جديدة", "Photograph a piece")}
+            <input type="file" accept="image/*" capture="environment" onChange={pick} style={{ display: "none" }} />
+          </label>
+          {onSubmit && (
+            <label className="btn secondary" style={{ margin: 0 }}>
+              {t("اختر من الصور", "Choose from your photos", "اختار من الصور")}
+              <input type="file" accept="image/*" onChange={pick} style={{ display: "none" }} />
+            </label>
+          )}
+        </div>
       )}
       {busy && <p className="muted">{busy}</p>}
       {note && <p className="muted">{note}</p>}

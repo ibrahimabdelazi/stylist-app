@@ -10,7 +10,7 @@ import { money } from "@/lib/countries";
 import type { Item } from "@/lib/types";
 import { CANDIDATE_ID, outfitCountText, type PurchaseResult } from "@/lib/purchase";
 
-type Res = Omit<PurchaseResult, "alternatives"> & { alternatives: Array<{ item: Item; count: number; shopName?: string }> };
+type Res = Omit<PurchaseResult, "alternatives"> & { alternatives: Array<{ item: Item; count: number; shopName?: string }>; missing: Array<{ id: string; name: string; image: string; why: string; product?: Item; shopName?: string }> };
 const TITLE = { buy: { ar: "اشترها", en: "Buy it", eg: "اشتريها" }, maybe: { ar: "فكّر قليلًا", en: "Think about it", eg: "فكّر شوية" }, skip: { ar: "لا أنصحك بها", en: "Skip it", eg: "بلاش تشتريها" } };
 
 export default function Check() {
@@ -33,7 +33,7 @@ export default function Check() {
     <>
       <TopBar title={t("أشتريها أم لا؟", "Should I buy it?", "أشتريها ولا لأ؟")} back="/today" />
       <p className="muted">{t("صوّر القطعة في المحل، أو ارفع صورتها من هاتفك، وسنقارنها بملابسك ونقول لك رأينا.", "Take a photo in the shop or upload one from your phone. We'll compare it with your wardrobe and tell you what we think.", "صوّر القطعة في المحل، أو ارفع صورتها من موبايلك. هنقارنها بدولابك ونقولك رأينا.")}</p>
-      <ItemEditor onSubmit={check} pickLabel={t("اختر صورة القطعة", "Choose a photo", "اختار صورة القطعة")} submitLabel={t("ما رأيك؟", "What do you think?", "إيه رأيك؟")} />
+      <ItemEditor onSubmit={check} pickLabel={t("صوّر القطعة الآن", "Take a photo now", "صوّر القطعة دلوقتي")} submitLabel={t("ما رأيك؟", "What do you think?", "إيه رأيك؟")} />
     </>
   );
   return (
@@ -43,13 +43,26 @@ export default function Check() {
         <img src={`/api/img/${piece.image}`} alt={piece.name} />
         <div><h2>{t(TITLE[res.verdict])}</h2><p>{res.reason}</p></div>
       </div>
-      {res.verdict !== "skip" && res.outfits.length > 0 && (
+      {res.outfits.length > 0 && (
         <>
-          <div className="sectionHead"><h2>{t("تلبسها مع", "Wear it with")}</h2><span className="muted">{outfitCountText(res.count, lang)}</span></div>
+          <div className="sectionHead"><h2>{t("ما يناسبها من دولابك", "Goes with it in your wardrobe", "اللي يليق معاها من دولابك")}</h2><span className="muted">{outfitCountText(res.count, lang)}</span></div>
           <Looks looks={res.outfits.map((o) => ({ title: o.occasion, items: o.items.map((i) => (i.id === CANDIDATE_ID ? { ...i, image: piece.image } : i)) }))} />
         </>
       )}
       {res.similar.length > 0 && <><h2>{t("عندك ما يشبهها", "You already own", "عندك شبهها")}</h2><ul className="scroller cards">{res.similar.map((i) => <li key={i.id}><A href={`/wardrobe/${i.id}`}><img className="thumb" src={`/api/img/${i.image}`} alt="" />{i.name}</A></li>)}</ul></>}
+      {res.missing.length > 0 && (
+        <>
+          <h2>{t("ما ينقص دولابك", "What your wardrobe is missing", "ناقصك في دولابك")}</h2>
+          <div className="card list">
+            {res.missing.map((m) => {
+              const p = m.product, body = <><img src={`/api/img/${p?.image ?? m.image}`} alt="" /><span>{p?.name ?? m.name}<small>{m.why}</small><small>{p ? <>{t("من", "From")} {m.shopName}</> : t("ليست في محلات ستايليستي في بلدك الآن.", "Not in Stylisti shops in your country right now.", "مش موجودة في محلات ستايليستي في بلدك دلوقتي.")}</small></span></>;
+              return p
+                ? <A className="line" key={m.id} href={`/store/${p.id}`}>{body}<b>{money(p.shop!.price, p.shop!.currency!, lang)}</b><Icon name="next" size={18} /></A>
+                : <div className="line" key={m.id}>{body}</div>;
+            })}
+          </div>
+        </>
+      )}
       {res.alternatives.length > 0 && <h2>{t("بدائل من المحلات", "Alternatives from shops")}</h2>}
       {res.alternatives.length > 0 && (
         <div className="card list">
