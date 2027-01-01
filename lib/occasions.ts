@@ -8,6 +8,7 @@ export interface Detail { name: string; title: string; rule?: Rule }
 export interface Occasion {
   id: string;
   name: string;
+  title?: string; // المناسبة بتفاصيلها، زي "فرح في قاعة"
   minFormality: number;
   maxFormality: number;
   darkOnly?: boolean; // زي العزاء
@@ -96,6 +97,7 @@ export const isOccasion = (id: unknown): id is string => ALL.some((o) => o.id ==
 /** detail: رقم إجابة السؤال. من غيره بتشتغل القواعد الأساسية. أي مناسبة معروفة بترجع، حتى لو مش في قايمة البلد (زي طقم محفوظ من قبل السفر). */
 export function getOccasion(id: string, detail: unknown = 0, w: Where = DEFAULT_CTX): Occasion | undefined {
   const raw = ALL.find((o) => o.id === id), o = raw && localize(raw, w);
-  return o && { ...o, ...o.details[Number(detail)]?.rule };
+  const d = o?.details[Number(detail)];
+  return o && { ...o, title: d?.title, ...d?.rule };
 }
 export const occasionTitle = (id: string, detail: unknown = 0, w: Where = DEFAULT_CTX) => getOccasion(id, 0, w)?.details[Number(detail)]?.title ?? "";

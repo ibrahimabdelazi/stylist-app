@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { update, readDB, type DB } from "@/lib/db";
-import { getUserId, getShopId } from "@/lib/session";
+import { getProfile, getUserId, getShopId } from "@/lib/session";
 import { agoText, dayOf } from "@/lib/days";
 import { parseNumber } from "@/lib/countries";
 import { occasionsFor } from "@/lib/occasions";
@@ -24,7 +24,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const ctx = ctxOf(req), db = viewDB(ctx), item = await ownerOf((await params).id, db);
   if (!item || item.source !== "wardrobe") return fail(ctx, 404, { ar: "هذه القطعة ليست في دولابك", en: "That piece isn't in your wardrobe", eg: "القطعة دي مش في دولابك" });
   const worn = lastWorn(item.id, db.wears.filter((w) => w.owner === item.owner));
-  const { best } = pieceValue(item, wardrobeOf(db, item.owner), new Set(), ctx);
+  const { best } = pieceValue(item, wardrobeOf(db, item.owner), new Set(), ctx, getProfile(item.owner).gender);
   return NextResponse.json({
     item, worn: worn && agoText(worn, dayOf(new Date(), ctx.tz), ctx.lang), fits: occasionsFor(ctx).filter((o) => fitsOccasion(item, o)).map((o) => o.name),
     looks: best.slice(0, 4).map((b) => ({ occasion: b.occ.name, items: b.parts })),

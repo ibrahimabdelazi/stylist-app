@@ -9,6 +9,8 @@
     "start": "next start",
     "seed": "tsx scripts/seed.ts",
     "eval:scan": "tsx scripts/eval-scan.ts",
+    "eval:outfits": "tsx scripts/eval-outfits.ts",
+    "ai:cost": "tsx scripts/ai-cost.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

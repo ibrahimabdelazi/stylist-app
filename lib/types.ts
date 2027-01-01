@@ -50,6 +50,7 @@ export interface Shop {
 export interface Outfit {
   itemIds: string[]; // كل القطع، من الدولاب أو من المحل
   shopItemIds: string[]; // القطع اللي من المحل بس (تكملة لفراغ في الدولاب)
-  score: number;
+  score: number; // من 100 (lib/rating.ts)
+  rating?: Record<"colors" | "pieces" | "occasion" | "formality" | "taste" | "variety", number>; // تفصيل الدرجة
   reason: string; // سطر بالعربي ليه الطقم مناسب
 }

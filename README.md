@@ -36,6 +36,13 @@ npm test            # الاختبارات الآلية
 ant auth login      # أو: export ANTHROPIC_API_KEY=...
 ```
 
+الحد اليومي بيتحسب من `db.json`. على Vercel الملف ده بيتمسح، فلازم كمان حد صرف من Claude Console.
+
+```bash
+npm run ai:cost                  # تكلفة الذكاء الاصطناعي، إجمالي ولكل عميل
+npm run eval:outfits -- --dry    # مقارنة النماذج. من غير --dry بيستخدم المفتاح وبيتحسب
+```
+
 من غير مفتاح التطبيق شغال برضه: إدخال بيانات القطعة بإيدك، والأطقم بتختارها قواعد التنسيق.
 
 ## معاينة على Vercel
@@ -53,6 +60,10 @@ ant auth login      # أو: export ANTHROPIC_API_KEY=...
 |---|---|---|
 | `SITE_URL` | | دومين الموقع، زي `https://example.com`. من غيره كل الصفحات `noindex` وجوجل مش هيسجلها |
 | `STYLIST_MODEL` | `claude-opus-5-5` | النموذج المستخدم |
+| `STYLIST_MODEL_CLASSIFY` و`_SCAN` و`_OUTFITS` | `STYLIST_MODEL` | نموذج لكل عملية لوحدها: صورة قطعة، صورة فيها كذا قطعة، اختيار الأطقم |
+| `STYLIST_AI_DAILY_USD` | `5` | أقصى تكلفة للموقع كله في اليوم بالدولار (بتوقيت UTC). بعدها الأطقم بالقواعد |
+| `STYLIST_AI_USER_DAILY_USD` | `0.5` | أقصى تكلفة للعميل الواحد في اليوم |
+| `STYLIST_AI_TIMEOUT_MS` | `25000` | أقصى وقت لطلب الذكاء الاصطناعي |
 | `STYLIST_AI` | | `off` يقفل الذكاء الاصطناعي |
 | `USD_TO_EGP` | `50` | سعر الدولار لحساب التكلفة |
 | `SHOP_FREE_DAYS` | `90` | مدة الاشتراك المجاني للمحلات |

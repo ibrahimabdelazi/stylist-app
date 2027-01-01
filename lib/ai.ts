@@ -5,8 +5,11 @@ import type { Occasion } from "./occasions";
 import { COLOR_FAMILIES, colorName } from "./colors";
 import { countryName } from "./countries";
 import type { Ctx } from "./i18n";
-import { MODEL, costUsd } from "./cost";
-import { update, type UsageLog } from "./db";
+import { costUsd, modelFor } from "./cost";
+import type { AiKind } from "./db";
+import { WEIGHTS } from "./rating";
+import type { Picker } from "./stylist";
+import { endUse, startUse } from "./usage";
 import { MAX_PIECES, type RawPiece } from "./scan";
 import type { ImageType } from "./upload";
 
@@ -15,28 +18,41 @@ export const aiEnabled = () =>
 
 let client: Anthropic | null = null;
 const getClient = () => (client ??= new Anthropic());
+/** أقصى وقت للطلب كله، ومعاه أي إعادة محاولة. بعده الأطقم بتطلع بالقواعد. */
+const timeoutMs = () => Number(process.env.STYLIST_AI_TIMEOUT_MS) || 25_000;
 
-async function askJson<T>(kind: UsageLog["kind"], content: Anthropic.Beta.BetaContentBlockParam[], schema: object, system: string, maxTokens = 2000): Promise<T> {
-  const started = Date.now();
-  const res = await getClient().beta.messages.create({
-    model: MODEL,
-    max_tokens: maxTokens,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    system,
-    output_config: { effort: "low", format: { type: "json_schema", schema } },
-    messages: [{ role: "user", content }],
-  } as Anthropic.Beta.MessageCreateParamsNonStreaming);
-  const usage = res.usage;
-  update((db) => db.usage.push({
-    at: new Date().toISOString(), kind, ms: Date.now() - started,
-    inputTokens: usage.input_tokens, outputTokens: usage.output_tokens,
-    costUsd: costUsd(res.model, usage.input_tokens, usage.output_tokens),
-  }));
-  if (res.stop_reason === "refusal") throw new Error("النموذج رفض الطلب");
-  if (res.stop_reason === "max_tokens") throw new Error("الرد اتقطع");
-  const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-  return JSON.parse(text) as T;
+/** مين طلب، ونموذج مختلف عن الإعدادات (للمقارنة بين النماذج بس). */
+export interface Asker { uid: string; model?: string }
+
+async function askJson<T>(kind: AiKind, { uid, model = modelFor(kind) }: Asker, content: Anthropic.Beta.BetaContentBlockParam[], schema: object, system: string, maxTokens = 4000): Promise<T> {
+  const use = startUse(kind, uid, model), started = Date.now(), ms = () => Date.now() - started;
+  const signal = AbortSignal.timeout(timeoutMs());
+  let res: Anthropic.Beta.BetaMessage;
+  try {
+    res = await getClient().beta.messages.create({
+      model,
+      max_tokens: maxTokens,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      system,
+      output_config: { effort: "low", format: { type: "json_schema", schema } },
+      messages: [{ role: "user", content }],
+    } as Anthropic.Beta.MessageCreateParamsNonStreaming, { signal, maxRetries: 1 });
+  } catch (e) {
+    // الطلب اللي اترفض مبيتحسبش. واللي اتقطع في النص ممكن يكون اتحسب، فبنسيب المبلغ المحجوز
+    const status = e instanceof Anthropic.APIError ? e.status : undefined;
+    endUse(use, { ms: ms(), error: signal.aborted ? "timeout" : status ? `http ${status}` : "connection", ...(status && { costUsd: 0 }) });
+    throw e;
+  }
+  const { input_tokens: inputTokens, output_tokens: outputTokens } = res.usage;
+  const done = (error?: string) => endUse(use, { ms: ms(), ok: !error, ...(error && { error }), model: res.model, inputTokens, outputTokens, costUsd: costUsd(res.model, inputTokens, outputTokens) });
+  // refusal وmax_tokens وschema_enforcement_failed: الرد مش كامل أو مش مطابق، فمبنستخدمهوش
+  if (res.stop_reason !== "end_turn") { done(String(res.stop_reason)); throw new Error(`رد مش صالح: ${res.stop_reason}`); }
+  try {
+    const out = JSON.parse(res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("")) as T;
+    done();
+    return out;
+  } catch (e) { done("bad json"); throw e; }
 }
 
 const CATEGORIES: Category[] = ["top", "bottom", "dress", "outer", "shoes", "accessory"];
@@ -66,8 +82,8 @@ const classifySchema = {
   properties: { isClothing: { type: "boolean" }, ...pieceProps },
 };
 
-export async function classifyImage(base64: string, mediaType: ImageType, w: Where): Promise<Classified> {
-  return askJson<Classified>("classify", [
+export async function classifyImage(base64: string, mediaType: ImageType, w: Where, who: Asker): Promise<Classified> {
+  return askJson<Classified>("classify", who, [
     { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
     { type: "text", text: "Classify the main clothing item in this photo." },
   ], classifySchema,
@@ -87,8 +103,8 @@ const scanSchema = {
 };
 
 /** كل قطع اللبس في صورة واحدة ومكانها بالبكسل. الصورة لازم تكون بنفس المقاس المبعوت. */
-export async function scanImage(base64: string, mediaType: ImageType, width: number, height: number, w: Where): Promise<RawPiece[]> {
-  const out = await askJson<{ pieces: RawPiece[] }>("scan", [
+export async function scanImage(base64: string, mediaType: ImageType, width: number, height: number, w: Where, who: Asker): Promise<RawPiece[]> {
+  const out = await askJson<{ pieces: RawPiece[] }>("scan", who, [
     { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
     { type: "text", text: `The photo is ${width}x${height} pixels. List every clothing item in it.` },
   ], scanSchema,
@@ -103,18 +119,23 @@ ${pieceRules(w)}`, 8000);
 interface Picked { picks: Array<{ index: number; reason: string }> }
 
 // Claude يختار 3 من الأطقم المرشحة ويكتب سبب لكل واحد. ميقدرش يضيف قطع: بيختار أرقام بس.
-export async function pickOutfits(candidates: Outfit[], byId: Map<string, Item>, occ: Occasion): Promise<Outfit[]> {
+export const pickOutfits = (who: Asker): Picker => async (candidates, byId, occ) => {
   const list = candidates.map((c, i) => `${i}: ${c.itemIds.map((id) => {
     const it = byId.get(id)!;
-    return `${it.name} (${colorName(it.color, "en")}${it.source === "shop" ? ", from a shop" : ""})`;
-  }).join(" + ")}`).join("\n");
-  const out = await askJson<Picked>("outfits", [{ type: "text", text: `Occasion: ${occ.name}\nCandidate outfits:\n${list}` }], {
+    return `${it.name} (${it.category}, ${colorName(it.color, "en")}, formality ${it.formality}${it.source === "shop" ? ", from a shop" : ""})`;
+  }).join(" + ")} | score ${c.score}/100${c.rating ? ` (${Object.entries(WEIGHTS).filter(([k]) => k !== "taste" && k !== "variety").map(([k, max]) => `${k} ${c.rating![k as keyof typeof WEIGHTS]}/${max}`).join(", ")})` : ""}`).join("\n");
+  const about = `Occasion: ${occ.title || occ.name}\nExpected formality: ${occ.minFormality} to ${occ.maxFormality} (1 sportswear, 5 suit or evening dress)${occ.darkOnly ? "\nDark, quiet colors are expected." : ""}`;
+  const out = await askJson<Picked>("outfits", who, [{ type: "text", text: `${about}\nCandidate outfits:\n${list}` }], {
     type: "object", additionalProperties: false, required: ["picks"],
     properties: { picks: { type: "array", items: {
       type: "object", additionalProperties: false, required: ["index", "reason"],
       properties: { index: { type: "integer" }, reason: { type: "string" } },
     } } },
-  }, `You are a friendly personal stylist for someone in ${countryName(occ.country, "en")}. Judge the outfits by what suits that country and occasion. Choose the 3 best and most different outfits for the occasion from the numbered list. Use only the given numbers. For each, write one short reason in ${occ.lang === "en" ? "plain English" : occ.lang === "eg" ? "light, polite everyday Egyptian Arabic, the way you would talk to a colleague, with no slang, no jokes and no heavy formal words" : "easy standard Arabic that readers in any Arab country understand, with no dialect words"} (under 20 words) about why it suits the occasion. Return exactly 3 picks when the list has 3 or more.`);
+  }, `You are a friendly personal stylist for someone in ${countryName(occ.country, "en")}. Choose the 3 best outfits for the occasion from the numbered list, best first, and use only the given numbers.
+- Each score comes from fixed rules about color, completeness, occasion and formality. Treat it as a strong hint: choose a lower score over a higher one only when you see a clear styling reason, such as fabrics, the cut implied by the name, or what people in that country wear to that occasion.
+- When outfits are about equally good, prefer picks that differ from each other.
+- For each, write one short reason in ${occ.lang === "en" ? "plain English" : occ.lang === "eg" ? "light, polite everyday Egyptian Arabic, the way you would talk to a colleague, with no slang, no jokes and no heavy formal words" : "easy standard Arabic that readers in any Arab country understand, with no dialect words"} (under 20 words) about why it suits the occasion. The reason must be true of the listed pieces. Never mention scores or numbers.
+- Return exactly 3 picks when the list has 3 or more.`);
   const seen = new Set<number>();
   const result: Outfit[] = [];
   for (const p of out.picks) {
@@ -124,4 +145,4 @@ export async function pickOutfits(candidates: Outfit[], byId: Map<string, Item>,
     if (result.length === 3) break;
   }
   return result;
-}
+};
