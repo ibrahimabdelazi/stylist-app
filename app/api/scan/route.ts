@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { aiEnabled, scanImage } from "@/lib/ai";
 import { readImage } from "@/lib/upload";
 import { ctxOf, fail } from "@/lib/server";
-import { aiUser } from "@/lib/session";
+import { memoryUser } from "@/lib/session";
 import { AiLimitError } from "@/lib/usage";
 import { cleanPieces, SCAN_EDGE } from "@/lib/scan";
 
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (!ok(width) || !ok(height)) return fail(ctx, 400, { ar: "مقاس الصورة غير صحيح", en: "The photo size isn't valid", eg: "مقاس الصورة مش مظبوط" });
   if (!aiEnabled()) return fail(ctx, 503, { ar: "التعرف على عدة قطع في صورة واحدة غير متاح الآن. أضف القطع واحدة واحدة.", en: "Finding several pieces in one photo is off right now. Add them one at a time.", eg: "مش متاح دلوقتي نتعرف على كذا قطعة في صورة واحدة. ضيفهم واحدة واحدة." });
   try {
-    const pieces = cleanPieces(await scanImage(img.buf.toString("base64"), img.mime, width, height, ctx, { uid: await aiUser() }), width, height);
+    const pieces = cleanPieces(await scanImage(img.buf.toString("base64"), img.mime, width, height, ctx, { uid: await memoryUser() }), width, height);
     if (!pieces.length) return fail(ctx, 422, { ar: "لم نجد قطع ملابس واضحة. افرد القطع بجانب بعضها حتى لا تتداخل، وصوّرها من الأعلى.", en: "We couldn't see any clear pieces. Lay them side by side without overlapping and shoot from above.", eg: "مش شايفين قطع لبس واضحة. افرد القطع جنب بعض من غير ما تغطي بعضها، وصوّرها من فوق." });
     return NextResponse.json({ pieces });
   } catch (e) {

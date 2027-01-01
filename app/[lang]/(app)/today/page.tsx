@@ -10,8 +10,9 @@ import { occasionsFor } from "@/lib/occasions";
 import type { Item } from "@/lib/types";
 
 interface Today {
-  demo: boolean; pieces: number; count: number; items: Item[]; today: string; error?: string;
-  occasion: { id: string; name: string; planned: boolean; when: string; date: string };
+  demo: boolean; pieces: number; items: Item[]; today: string; error?: string;
+  occasion: { id: string; name: string; plan: string | null } | null;
+  plans: Array<{ id: string; occasion: string; name: string; when: string; items: Item[] }>;
   unread: number; fromFriend: { chat: string; n: number; look: number; answer?: "yes" | "no"; name: string; items: Item[] } | null;
   rest: { idle: boolean; items: Item[] };
 }
@@ -22,10 +23,19 @@ export default function TodayPage() {
   const [occasion, setOccasion] = useState("wedding"); const [date, setDate] = useState(""); const [err, setErr] = useState(""); const [worn, setWorn] = useState("");
   const load = () => getJson("/api/today").then(setT);
   useEffect(() => { load(); }, []);
-  async function plan(p: object | null) {
-    const r = await sendJson("/api/profile", { plan: p });
-    if (r.error) return setErr(r.error);
-    setPlanning(false); setErr(""); load();
+  const [detail, setDetail] = useState(0); const [hint, setHint] = useState(""); const [busy, setBusy] = useState(false);
+  async function plan(body: object) {
+    setBusy(true); const r = await sendJson("/api/plans", body); setBusy(false);
+    setErr(r.error ?? ""); if (r.error) return;
+    setPlanning(false); load();
+  }
+  async function another() {
+    setBusy(true); const r = await sendJson("/api/today", {}); setBusy(false);
+    setHint(r.error ?? ""); if (r.items) setT((x) => x && { ...x, items: r.items });
+  }
+  async function wearToday() {
+    const r = await sendJson("/api/outfits", { action: "wear", itemIds: t!.items.map((i) => i.id) });
+    setHint(r.error ?? say("سجّلنا أنك لبسته اليوم.", "Noted, you're wearing it today.", "سجّلنا إنك لبسته النهارده."));
   }
   const useDemo = async () => { await sendJson("/api/me", { demo: true }); load(); };
 
@@ -48,11 +58,11 @@ export default function TodayPage() {
       {HAS_SAMPLES && <p className="muted" style={{ marginTop: 20 }}>{say("تريد أن تجرب أولًا؟", "Want a look first?", "عايز تجرب الأول؟")} <button className="link" onClick={useDemo}>{say("افتح الدولاب التجريبي", "Open the sample wardrobe")}</button>{say("، وفيه 20 قطعة للتجربة بصور توضيحية.", ". It has 20 example pieces, not yours.", "، وفيه 20 قطعة للتجربة بصور توضيحية.")}</p>}
     </>
   );
-  const o = t.occasion, outfits = t.count > 2 ? say("3 أطقم", "3 outfits") : t.count === 2 ? say("طقمان", "2 outfits", "طقمين") : say("طقم واحد", "1 outfit");
+  const o = t.occasion!, has = t.items.length > 0, picked = occasionsFor({ lang, country }).find((x) => x.id === occasion);
   return (
     <>
       {logo}
-      <h1>{o.planned ? `${o.name} ${o.when}.` : say("ماذا تلبس اليوم؟", "What are you wearing today?", "هتلبس إيه النهارده؟")}{o.planned && t.count > 0 && ` ${say(`جاهز لك: ${outfits}.`, `${outfits} ready.`, `جاهزلك: ${outfits}.`)}`}</h1>
+      <h1>{o.plan ? say(`${o.name} اليوم.`, `${o.name} today.`, `${o.name} النهارده.`) : say("ماذا تلبس اليوم؟", "What are you wearing today?", "هتلبس إيه النهارده؟")}</h1>
       {t.fromFriend && (
         <section className="card outfitCard">
           <h2 style={{ marginTop: 0 }}>{say(`اقتراح ${t.fromFriend.name} لك اليوم`, `${t.fromFriend.name} picked this for you today`, `اقتراح ${t.fromFriend.name} ليك النهارده`)}</h2>
@@ -63,20 +73,36 @@ export default function TodayPage() {
       )}
       <section className="hero">
         <span className="tag dark">{o.name}</span>
-        {t.count ? <Board pieces={t.items.map(toPiece)} prices /> : <p>{say("يحتاج دولابك إلى قطع أخرى لتكوين طقم لهذه المناسبة.", "Your wardrobe needs a few more pieces to make an outfit for this.", "دولابك ناقصه شوية قطع عشان يطلع طقم للمناسبة دي.")}</p>}
-        <A className="btn" href={t.count ? `/style?occasion=${o.id}` : "/wardrobe"}>{t.count ? (t.count > 1 ? say("اعرض الأطقم", "Show me the outfits", "وريني الأطقم") : say("اعرض الطقم", "Show me the outfit", "وريني الطقم")) : say("أضف قطعًا", "Add pieces", "ضيف قطع")}</A>
+        {has ? <Board pieces={t.items.map(toPiece)} prices /> : <p>{say("يحتاج دولابك إلى قطع أخرى لتكوين طقم لهذه المناسبة.", "Your wardrobe needs a few more pieces to make an outfit for this.", "دولابك ناقصه شوية قطع عشان يطلع طقم للمناسبة دي.")}</p>}
+        {has ? <div className="row"><button className="btn" disabled={busy} onClick={wearToday}>{say("اخترت هذا", "I'll wear it", "هلبسه")}</button><button className="btn secondary" disabled={busy} onClick={() => (o.plan ? plan({ action: "swap", id: o.plan }) : another())}>{say("اقترح غيره", "Show another", "اقترح غيره")}</button></div>
+          : <A className="btn" href="/wardrobe">{say("أضف قطعًا", "Add pieces", "ضيف قطع")}</A>}
       </section>
+      <p className="muted" role="status">{hint || (!planning && err)}</p>
+      {has && <p className="muted planLine"><A href={`/style?occasion=${o.id}`}>{say("اعرض أطقمًا أكثر وغيّر القطع", "See more outfits and swap pieces", "وريني أطقم أكتر وأغيّر القطع")}</A></p>}
+      {t.plans.length > 0 && (
+        <section>
+          <div className="sectionHead"><h2>{say("مناسبات قادمة", "Coming up", "مناسبات جاية")}</h2></div>
+          {t.plans.map((p) => (
+            <div className="plan" key={p.id}>
+              {p.items.length > 0 && <Board pieces={p.items.map(toPiece)} />}
+              <div><b>{p.name}</b><p className="muted">{p.when}{!p.items.length && say("، دولابك لا يكفي لطقم كامل", ", your wardrobe can't complete an outfit yet", "، دولابك مش كفاية لطقم كامل")}</p>
+                <div className="row">{p.items.length > 0 && <button className="link" disabled={busy} onClick={() => plan({ action: "swap", id: p.id })}>{say("غيّر الطقم", "Change outfit")}</button>}<button className="link" disabled={busy} onClick={() => plan({ action: "remove", id: p.id })}>{say("احذف", "Remove", "شيلها")}</button></div></div>
+            </div>
+          ))}
+        </section>
+      )}
       {planning ? (
         <div className="card">
           <label>{say("المناسبة", "Occasion")}
-            <select value={occasion} onChange={(e) => setOccasion(e.target.value)}>{occasionsFor({ lang, country }).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+            <select value={occasion} onChange={(e) => { setOccasion(e.target.value); setDetail(0); }}>{occasionsFor({ lang, country }).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
           </label>
+          {picked && <><b>{picked.question}</b><div className="segments">{picked.details.map((d, i) => <button key={d.name} aria-pressed={detail === i} onClick={() => setDetail(i)}>{d.name}</button>)}</div></>}
           <label>{say("اليوم", "Day")}<input type="date" min={t.today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
           {err && <p className="error" role="alert">{err}</p>}
-          <div className="row" style={{ marginTop: 12 }}><button className="btn" disabled={!date} onClick={() => plan({ occasion, date })}>{say("جهّز لي أطقمًا", "Get me ready", "جهّزلي أطقم")}</button><button className="btn secondary" onClick={() => setPlanning(false)}>{say("إلغاء", "Cancel")}</button></div>
+          <div className="row" style={{ marginTop: 12 }}><button className="btn" disabled={!date || busy} onClick={() => plan({ occasion, detail, date })}>{say("جهّز لي طقمًا", "Get me ready", "جهّزلي طقم")}</button><button className="btn secondary" onClick={() => { setPlanning(false); setErr(""); }}>{say("إلغاء", "Cancel")}</button></div>
         </div>
       ) : (
-        <p className="muted planLine">{o.planned ? <button className="link" onClick={() => plan(null)}>{say("انتهت المناسبة أو أُلغيت", "It's over or cancelled", "المناسبة خلصت أو اتلغت")}</button> : <button className="link" onClick={() => setPlanning(true)}>{say("عندك مناسبة قريبة؟ أضفها ونجهز لك أطقمها", "Something coming up? Add it and we'll get you ready", "عندك مناسبة قريبة؟ ضيفها ونجهزلك أطقمها")}</button>}</p>
+        <p className="planLine"><button className="link" onClick={() => { setPlanning(true); setErr(""); }}>{t.plans.length ? say("أضف مناسبة أخرى", "Add another event", "ضيف مناسبة تانية") : say("عندك مناسبة قريبة؟ أضفها ونجهز لك طقمها", "Something coming up? Add it and we'll get you ready", "عندك مناسبة قريبة؟ ضيفها ونجهزلك طقمها")}</button>{o.plan && <>{" "}<button className="link" onClick={() => plan({ action: "remove", id: o.plan })}>{say("أُلغيت المناسبة", "It's cancelled", "المناسبة اتلغت")}</button></>}</p>
       )}
       <div className="tiles">
         <A href="/check"><Icon name="tag" size={24} />{say("أشتريها أم لا؟", "Should I buy it?", "أشتريها ولا لأ؟")}</A>

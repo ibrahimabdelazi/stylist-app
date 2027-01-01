@@ -6,6 +6,8 @@ import type { Item, Shop, Gender } from "./types";
 import type { Share } from "./share";
 import type { ShopEvent } from "./stats";
 import type { Chat, Invite } from "./friends";
+import type { Daily, Plan } from "./daily";
+import type { Vote } from "./taste";
 import { rawSampleItems, sampleShop, DEMO_USER } from "./sample";
 
 export type StyleId = "classic" | "casual" | "modest" | "evening";
@@ -17,7 +19,6 @@ export interface Profile {
   avoid?: string[]; // ألوان مش بيحبها
   noShorts?: boolean;
   sizes?: { clothes?: string; shoes?: string };
-  plan?: { occasion: string; date: string } | null; // المناسبة الجاية
 }
 export interface SavedOutfit { id: string; owner: string; occasion: string; itemIds: string[]; at: string }
 export interface Wish { owner: string; itemId: string; at: string }
@@ -27,17 +28,17 @@ export type AiKind = "classify" | "outfits" | "scan";
 export interface UsageLog { id?: string; at: string; kind: AiKind; uid?: string; model?: string; ok?: boolean; error?: string; costUsd: number; inputTokens: number; outputTokens: number; ms: number }
 export interface ShownOutfit { owner: string; itemIds: string[] } // آخر أطقم اتعرضت، عشان الدولاب الكبير كله ياخد دوره
 export interface ShopKey { key: string; shopId: string } // منفصل عن بيانات المحل، عشان ميطلعش معاها في أي رد
-export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[]; shown: ShownOutfit[]; shares: Share[]; saved: SavedOutfit[]; wishes: Wish[]; wears: Wear[]; events: ShopEvent[]; chats: Chat[]; invites: Invite[]; shopKeys: ShopKey[] }
+export interface DB { items: Item[]; shops: Shop[]; profiles: Profile[]; usage: UsageLog[]; shown: ShownOutfit[]; votes: Vote[]; daily: Daily[]; plans: Plan[]; shares: Share[]; saved: SavedOutfit[]; wishes: Wish[]; wears: Wear[]; events: ShopEvent[]; chats: Chat[]; invites: Invite[]; shopKeys: ShopKey[] }
 
 // على Vercel الملفات الوحيدة اللي ينفع نكتب فيها في /tmp، وبتتمسح مع كل تشغيل جديد (مناسب للمعاينة بس)
 export const DATA_DIR = process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/stylist-data" : path.join(process.cwd(), "data"));
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 const DB_FILE = () => path.join(DATA_DIR, "db.json");
 
-const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [], shown: [], shares: [], saved: [], wishes: [], wears: [], events: [], chats: [], invites: [], shopKeys: [] });
+const empty = (): DB => ({ items: [], shops: [], profiles: [], usage: [], shown: [], votes: [], daily: [], plans: [], shares: [], saved: [], wishes: [], wears: [], events: [], chats: [], invites: [], shopKeys: [] });
 
 // أول مرة: نبدأ بالدولاب والمحل التجريبيين عشان المعاينة تبقى فيها حاجة تتشاف
-export const initial = (): DB => ({ items: rawSampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [], shown: [], shares: [], saved: [], wishes: [], wears: [], events: [], chats: [], invites: [], shopKeys: [] });
+export const initial = (): DB => ({ items: rawSampleItems(), shops: [sampleShop()], profiles: [{ id: DEMO_USER, gender: "men", createdAt: new Date().toISOString() }], usage: [], shown: [], votes: [], daily: [], plans: [], shares: [], saved: [], wishes: [], wears: [], events: [], chats: [], invites: [], shopKeys: [] });
 
 export function readDB(): DB {
   if (!fs.existsSync(DB_FILE())) return process.env.STYLIST_NO_SAMPLE ? empty() : initial();

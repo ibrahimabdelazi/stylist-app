@@ -7,7 +7,7 @@ export interface Art { name: string; en: string; eg?: string; category: Category
 const a = (name: string, en: string, category: Category, color: string, formality: number, gender: Gender, eg?: string): Art => ({ name, en, eg, category, color, formality, gender });
 
 export const ART = {
-  "tee-white": a("تيشيرت أبيض", "White T-shirt", "top", "أبيض", 1, "unisex"),
+  "tee-white": a("تيشيرت أبيض", "White T-shirt", "top", "أبيض", 2, "unisex"),
   "tee-black": a("تيشيرت أسود", "Black T-shirt", "top", "أسود", 2, "unisex"),
   "shirt-white": a("قميص أبيض", "White shirt", "top", "أبيض", 4, "men"),
   "shirt-sky": a("قميص سماوي", "Light blue shirt", "top", "سماوي", 4, "men"),

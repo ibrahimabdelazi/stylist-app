@@ -5,6 +5,7 @@ import AskFriends from "@/components/AskFriends";
 import Board, { toPiece } from "@/components/Board";
 import SendToFriend from "@/components/SendToFriend";
 import Icon from "@/components/Icon";
+import Taste from "@/components/Taste";
 import TopBar from "@/components/TopBar";
 import { artUrl, type ArtId } from "@/lib/art";
 import { getJson, sendJson } from "@/lib/client";
@@ -14,7 +15,7 @@ import { isOccasion, occasionsFor } from "@/lib/occasions";
 import type { Item } from "@/lib/types";
 
 type ShownItem = Item & { shopName?: string };
-interface Shown { itemIds: string[]; reason: string; items: ShownItem[]; saved: boolean }
+interface Shown { itemIds: string[]; reason: string; items: ShownItem[]; saved: boolean; liked: boolean | null }
 interface Res { outfits: Shown[]; title: string; message?: string; usedAI: boolean; note?: string; error?: string }
 
 const PICTURE: Record<string, ArtId> = { wedding: "blazer-navy", engagement: "dress-nile", work: "shirt-sky", condolence: "shirt-navy", friday: "chino-beige", outing: "denim-jacket", university: "sweat-gray", nikah: "blouse-rose", interview: "blazer-gray", eid: "shirt-white", date: "dress-burg", visit: "polo-olive" };
@@ -47,7 +48,7 @@ export default function Style() {
     if (r.error) return setHint(r.error);
     if (r.total < 2) return setHint(t(`لا يوجد بديل مناسب لـ"${old.name}" في هذه المناسبة.`, `There's no good swap for "${old.name}" for this occasion.`, `مفيش بديل مناسب لـ"${old.name}" في المناسبة دي.`));
     const items = outfit.items.map((it) => (it.id === id ? (r.item as ShownItem) : it));
-    patch(at, { items, itemIds: items.map((it) => it.id), reason: r.reason, saved: false });
+    patch(at, { items, itemIds: items.map((it) => it.id), reason: r.reason, saved: false, liked: null });
     setHint(t(`غيّرناها إلى "${r.item.name}". اضغط مرة أخرى لترى غيرها.`, `Swapped for "${r.item.name}". Tap again for another.`, `غيّرناها لـ"${r.item.name}". دوس تاني عشان تشوف غيرها.`));
   }
   async function save() {
@@ -97,6 +98,7 @@ export default function Style() {
             {outfits.length > 1 && <button className="btn secondary" disabled={!!swapping} onClick={() => { setTab((tab + 1) % outfits.length); setHint(""); }}>{t("طقم آخر", "Next outfit", "طقم تاني")}</button>}
           </div>
           <p>{o.reason}</p>
+          <Taste key={o.itemIds.join()} items={o.items} occasion={occ} liked={o.liked ?? null} onChange={(liked) => patch(tab, { liked })} />
           <p className="muted">{comma(lang, o.items.map((it) => it.name))}.</p>
           {fromShops.length > 0 && (
             <div className="card list">

@@ -13,11 +13,16 @@ import { endUse, startUse } from "./usage";
 import { MAX_PIECES, type RawPiece } from "./scan";
 import type { ImageType } from "./upload";
 
-export const aiEnabled = () =>
-  Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) && process.env.STYLIST_AI !== "off";
+/** المفتاح من غير مسافات حواليه. لو اتلصق معاه كلام تاني بيتعامل كأنه مش موجود، ومن غير ما قيمته تتكتب في السجل. */
+function apiKey(): string | undefined {
+  const key = process.env.ANTHROPIC_API_KEY?.trim();
+  if (key && !/^[\x21-\x7e]+$/.test(key)) { console.error("ANTHROPIC_API_KEY مش مفتاح سليم: لازم المفتاح لوحده من غير أي كلام أو مسافات"); return undefined; }
+  return key || undefined;
+}
+export const aiEnabled = () => Boolean(apiKey() || process.env.ANTHROPIC_AUTH_TOKEN) && process.env.STYLIST_AI !== "off";
 
 let client: Anthropic | null = null;
-const getClient = () => (client ??= new Anthropic());
+const getClient = () => (client ??= new Anthropic(apiKey() ? { apiKey: apiKey() } : {}));
 /** أقصى وقت للطلب كله، ومعاه أي إعادة محاولة. بعده الأطقم بتطلع بالقواعد. */
 const timeoutMs = () => Number(process.env.STYLIST_AI_TIMEOUT_MS) || 25_000;
 
@@ -123,7 +128,7 @@ export const pickOutfits = (who: Asker): Picker => async (candidates, byId, occ)
   const list = candidates.map((c, i) => `${i}: ${c.itemIds.map((id) => {
     const it = byId.get(id)!;
     return `${it.name} (${it.category}, ${colorName(it.color, "en")}, formality ${it.formality}${it.source === "shop" ? ", from a shop" : ""})`;
-  }).join(" + ")} | score ${c.score}/100${c.rating ? ` (${Object.entries(WEIGHTS).filter(([k]) => k !== "taste" && k !== "variety").map(([k, max]) => `${k} ${c.rating![k as keyof typeof WEIGHTS]}/${max}`).join(", ")})` : ""}`).join("\n");
+  }).join(" + ")} | score ${c.score}/100${c.rating ? ` (${Object.entries(WEIGHTS).filter(([k]) => k !== "variety").map(([k, max]) => `${k} ${c.rating![k as keyof typeof WEIGHTS]}/${max}`).join(", ")})` : ""}`).join("\n");
   const about = `Occasion: ${occ.title || occ.name}\nExpected formality: ${occ.minFormality} to ${occ.maxFormality} (1 sportswear, 5 suit or evening dress)${occ.darkOnly ? "\nDark, quiet colors are expected." : ""}`;
   const out = await askJson<Picked>("outfits", who, [{ type: "text", text: `${about}\nCandidate outfits:\n${list}` }], {
     type: "object", additionalProperties: false, required: ["picks"],
@@ -132,7 +137,7 @@ export const pickOutfits = (who: Asker): Picker => async (candidates, byId, occ)
       properties: { index: { type: "integer" }, reason: { type: "string" } },
     } } },
   }, `You are a friendly personal stylist for someone in ${countryName(occ.country, "en")}. Choose the 3 best outfits for the occasion from the numbered list, best first, and use only the given numbers.
-- Each score comes from fixed rules about color, completeness, occasion and formality. Treat it as a strong hint: choose a lower score over a higher one only when you see a clear styling reason, such as fabrics, the cut implied by the name, or what people in that country wear to that occasion.
+- Each score comes from fixed rules about color, completeness, occasion, formality and taste (what this person liked and rejected before; half the points means unknown). Treat it as a strong hint: choose a lower score over a higher one only when you see a clear styling reason, such as fabrics, the cut implied by the name, or what people in that country wear to that occasion.
 - When outfits are about equally good, prefer picks that differ from each other.
 - For each, write one short reason in ${occ.lang === "en" ? "plain English" : occ.lang === "eg" ? "light, polite everyday Egyptian Arabic, the way you would talk to a colleague, with no slang, no jokes and no heavy formal words" : "easy standard Arabic that readers in any Arab country understand, with no dialect words"} (under 20 words) about why it suits the occasion. The reason must be true of the listed pieces. Never mention scores or numbers.
 - Return exactly 3 picks when the list has 3 or more.`);

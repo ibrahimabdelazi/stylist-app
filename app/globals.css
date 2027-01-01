@@ -164,6 +164,16 @@ nav.bottom .navLogo { display: none; }
 .hero > .tag { position: absolute; z-index: 1; top: 14px; inset-inline-start: 14px; }
 .hero > p { padding-top: 36px; }
 .planLine { margin: 0 0 12px; }
+.footNote { flex-basis: 100%; margin: 0; }
+.footBar:has(.back) .btn:not(.back) { flex: 1; width: 0; }
+.taste .chips { margin-bottom: 8px; }
+.taste p { margin: 0 0 8px; }
+.taste p:empty { display: none; }
+.plan { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.plan .board { width: 104px; flex: none; }
+.plan > div:last-child { flex: 1; min-width: 0; }
+.plan p { margin: 2px 0 8px; }
+.plan .row { justify-content: flex-start; gap: 16px; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .tiles a { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 92px; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px 10px; color: inherit; text-decoration: none; font: 600 14px/20px var(--font-sans); }
 

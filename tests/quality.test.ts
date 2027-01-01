@@ -116,6 +116,11 @@ describe("حد الذكاء الاصطناعي ووقته", () => {
     expect(Date.now() - at).toBeLessThan(2000); expect(r.usedAI).toBe(false); expect(r.outfits.length).toBe(3);
     const [u] = await usage(); expect(u).toMatchObject({ ok: false, error: "timeout" }); expect(u.costUsd).toBeGreaterThan(0);
   });
+  it("مفتاح متلصق معاه كلام: الذكاء الاصطناعي مقفول، ومسافة زيادة عادي", async () => {
+    const { aiEnabled } = await import("../lib/ai"), log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("ANTHROPIC_API_KEY", "curl https://x -H 'x-api-key: sk-secret'"); expect(aiEnabled()).toBe(false); expect(JSON.stringify(log.mock.calls)).not.toContain("sk-secret");
+    vi.stubEnv("ANTHROPIC_API_KEY", " test\n"); expect(aiEnabled()).toBe(true); vi.stubEnv("ANTHROPIC_API_KEY", "test"); log.mockRestore();
+  });
   it("رد مش مكتمل أو مش مطابق مبيتستخدمش", async () => {
     jar.set("uid", "big");
     for (const stop of ["refusal", "max_tokens", "schema_enforcement_failed"]) { reply = message("{}", stop); const r = await style("work"); expect(r.usedAI).toBe(false); expect(r.outfits.length).toBe(3); }

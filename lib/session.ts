@@ -4,6 +4,9 @@ import { cookies } from "next/headers";
 import { DEMO_SHOP, DEMO_USER } from "./sample";
 import { newId, readDB, update } from "./db";
 import type { Profile } from "./db";
+import type { Who } from "./daily";
+import { dayOf } from "./days";
+import type { Ctx } from "./i18n";
 import type { Gender } from "./types";
 
 const YEAR = 60 * 60 * 24 * 365;
@@ -49,10 +52,15 @@ export async function setShopId(shopId: string) {
   (await cookies()).set("sid", key, { httpOnly: true, sameSite: "lax", maxAge: YEAR, path: "/" });
 }
 
-/** صاحب حد الذكاء الاصطناعي. الدولاب التجريبي مشترك بين كل الزوار، فبنعد فيه بالجهاز. */
-export async function aiUser(uid?: string): Promise<string> {
+/** صاحب الحد والذوق والمناسبات. الدولاب التجريبي مشترك بين كل الزوار، فكل جهاز فيه ليه حاجته لوحده. */
+export async function memoryUser(uid?: string): Promise<string> {
   const id = uid ?? (await getUserId())!;
   return id === DEMO_USER ? getDeviceId() : id;
+}
+
+export async function whoIs(ctx: Ctx): Promise<Who> {
+  const uid = (await getUserId())!;
+  return { uid, who: await memoryUser(uid), ctx, profile: getProfile(uid), today: dayOf(new Date(), ctx.tz) };
 }
 
 /** رقم عشوائي للجهاز، للتصويت بس. منفصل عن uid لأن كل اللي بيجربوا الدولاب التجريبي ليهم نفس الـ uid. */

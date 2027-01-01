@@ -2,19 +2,19 @@
 import type { Item, Gender, Outfit } from "./types";
 import type { Occasion } from "./occasions";
 import { tr } from "./i18n";
-import { buildOutfits, validateOutfit } from "./outfits";
+import { buildOutfits, validateOutfit, type Memory } from "./outfits";
 import { AiLimitError } from "./usage";
 
 export type Picker = (cands: Outfit[], byId: Map<string, Item>, occ: Occasion) => Promise<Outfit[]>;
 
 export interface StyleResult { outfits: Outfit[]; gaps: string[]; usedAI: boolean; ms: number; message?: string; note?: string }
 
-export async function suggest(ownerId: string, all: Item[], occ: Occasion, gender: Gender, picker?: Picker, seen?: Map<string, number>): Promise<StyleResult> {
+export async function suggest(ownerId: string, all: Item[], occ: Occasion, gender: Gender, picker?: Picker, memory?: Memory): Promise<StyleResult> {
   const started = Date.now();
   const wardrobe = all.filter((i) => i.source === "wardrobe" && i.owner === ownerId);
   const shopItems = all.filter((i) => i.source === "shop");
   const byId = new Map(all.map((i) => [i.id, i]));
-  const { candidates, gaps } = buildOutfits(wardrobe, shopItems, occ, gender, 8, seen);
+  const { candidates, gaps } = buildOutfits(wardrobe, shopItems, occ, gender, 8, memory);
   if (!candidates.length)
     return { outfits: [], gaps, usedAI: false, ms: Date.now() - started, message: tr(occ.lang)("القطع في دولابك لا تكفي لهذه المناسبة. أضف قطعًا أخرى.", "There aren't enough pieces in your wardrobe for this occasion yet. Add a few more.", "القطع اللي في دولابك مش كفاية للمناسبة دي. ضيف قطع تانية.") };
 

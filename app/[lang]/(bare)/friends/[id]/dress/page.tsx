@@ -8,7 +8,7 @@ import { getJson, sendJson } from "@/lib/client";
 import { dayOf, whenText } from "@/lib/days";
 import type { ChatView, PieceView } from "@/lib/friends";
 import { occasionsFor } from "@/lib/occasions";
-import { nextOccasion } from "@/lib/today";
+import { dayOccasion } from "@/lib/today";
 
 interface Day { day: string; occasion: string; at: number; options: PieceView[][] }
 
@@ -20,13 +20,13 @@ export default function Dress({ params }: { params: Promise<{ id: string }> }) {
   useEffect(() => {
     getJson(url).then((r) => (r.error ? setErr(r.error) : setC(r)));
     const d = dayOf(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
-    setToday(d); setPicked({ [d]: nextOccasion(null, d, country).id });
+    setToday(d); setPicked({ [d]: dayOccasion(d, country) });
   }, [id]);
   if (!c || !today) return err ? <><p className="error" role="alert">{err}</p><A className="btn" href="/friends">{t("أصدقائي", "Friends", "أصحابي")}</A></> : <p className="muted" role="status">{t("لحظة...", "One moment...")}</p>;
 
   const week = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(today) + i * 864e5).toISOString().slice(0, 10));
   const label = (d: string) => { const s = whenText(d, today, w).replace(/^on /, ""); return s.charAt(0).toUpperCase() + s.slice(1); };
-  const flip = (d: string) => setPicked((p) => { const { [d]: was, ...rest } = p; return was ? rest : { ...p, [d]: nextOccasion(null, d, country).id }; });
+  const flip = (d: string) => setPicked((p) => { const { [d]: was, ...rest } = p; return was ? rest : { ...p, [d]: dayOccasion(d, country) }; });
   const chosen = week.filter((d) => picked[d]), occasions = occasionsFor(w), occName = (o: string) => occasions.find((x) => x.id === o)?.name ?? "";
 
   async function ask() { setBusy("ask"); const r = await sendJson(url, { kind: "ask" }); setBusy(""); if (r.error) setErr(r.error); else setAsked(true); }
@@ -71,7 +71,7 @@ export default function Dress({ params }: { params: Promise<{ id: string }> }) {
       <h2 style={{ marginTop: 0 }}>{t("لأي يوم؟", "For which days?", "لأنهي يوم؟")}</h2>
       <div className="chips">
         {week.map((d) => <button key={d} className={`chip ${picked[d] ? "on" : ""}`} aria-pressed={!!picked[d]} onClick={() => flip(d)}>{label(d)}</button>)}
-        <button className="chip plain" onClick={() => setPicked(Object.fromEntries(week.map((d) => [d, picked[d] ?? nextOccasion(null, d, country).id])))}>{t("الأسبوع كله", "The whole week")}</button>
+        <button className="chip plain" onClick={() => setPicked(Object.fromEntries(week.map((d) => [d, picked[d] ?? dayOccasion(d, country)])))}>{t("الأسبوع كله", "The whole week")}</button>
       </div>
       {chosen.length > 0 && <div className="card">{chosen.map((d) => <label key={d}>{label(d)}<select value={picked[d]} onChange={(e) => setPicked({ ...picked, [d]: e.target.value })}>{occasions.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>)}</div>}
       {error}
