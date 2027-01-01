@@ -1,9 +1,10 @@
 // قطع الدولاب (للمستخدم) ومنتجات المحل (لصاحب المحل)
 import { NextResponse } from "next/server";
 import { readDB, update, newId } from "@/lib/db";
-import { getUserId, getShopId } from "@/lib/session";
+import { getUserId, getShopId, memoryUser } from "@/lib/session";
 import { parseItemFields } from "@/lib/validate";
 import { dayOf } from "@/lib/days";
+import { canUsePhoto } from "@/lib/photos";
 import { isIdle } from "@/lib/today";
 import { parseNumber } from "@/lib/countries";
 import { DEMO_CLOSED, DEMO_USER } from "@/lib/sample";
@@ -24,6 +25,7 @@ export async function POST(req: Request) {
   const ctx = ctxOf(req), body = await req.json().catch(() => ({}));
   const fields = parseItemFields(body, ctx.lang);
   if (typeof fields === "string") return fail(ctx, 400, fields);
+  if (!canUsePhoto(readDB(), fields.image, await memoryUser())) return fail(ctx, 400, { ar: "لم نجد الصورة. ارفعها من جديد.", en: "We couldn't find the photo. Upload it again.", eg: "ملقيناش الصورة. ارفعها تاني." });
   const source = body.source === "shop" ? "shop" : "wardrobe";
   let item: Item;
   if (source === "shop") {

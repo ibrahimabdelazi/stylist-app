@@ -5,6 +5,7 @@ import { DEMO_SHOP, DEMO_USER } from "./sample";
 import { newId, readDB, update } from "./db";
 import type { Profile } from "./db";
 import type { Who } from "./daily";
+import type { Viewer } from "./photos";
 import { dayOf } from "./days";
 import type { Ctx } from "./i18n";
 import type { Gender } from "./types";
@@ -56,6 +57,18 @@ export async function setShopId(shopId: string) {
 export async function memoryUser(uid?: string): Promise<string> {
   const id = uid ?? (await getUserId())!;
   return id === DEMO_USER ? getDeviceId() : id;
+}
+
+/** مين اللي بيطلب صورة. من غير ما نعمل كوكي جديدة. */
+export async function viewer(): Promise<Viewer> {
+  const uid = await getUserId(false);
+  return { uid, who: uid === DEMO_USER ? (await cookies()).get("vid")?.value ?? null : uid };
+}
+
+/** بعد مسح البيانات: المتصفح يبدأ من جديد. */
+export async function forgetUser() {
+  const jar = await cookies();
+  jar.delete("uid"); jar.delete("vid");
 }
 
 export async function whoIs(ctx: Ctx): Promise<Who> {

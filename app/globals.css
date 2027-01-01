@@ -164,6 +164,8 @@ nav.bottom .navLogo { display: none; }
 .hero > .tag { position: absolute; z-index: 1; top: 14px; inset-inline-start: 14px; }
 .hero > p { padding-top: 36px; }
 .planLine { margin: 0 0 12px; }
+.wipe { margin-top: 24px; }
+.btn.danger { background: #b00020; border-color: #b00020; color: #fff; }
 .footNote { flex-basis: 100%; margin: 0; }
 .footBar:has(.back) .btn:not(.back) { flex: 1; width: 0; }
 .taste .chips { margin-bottom: 8px; }

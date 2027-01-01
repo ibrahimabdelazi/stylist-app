@@ -15,10 +15,13 @@ import type { Item } from "@/lib/types";
 interface Data { style: MyStyle | null; profile: Profile; wishes: number; unread: number; share: string | null; error?: string }
 interface Saved { id: string; title: string; itemIds: string[]; items: Item[] }
 
+const toCenter = (el: HTMLElement | null) => el?.scrollIntoView({ block: "center" }); // الزرارين يبانوا فوق القايمة اللي تحت
+
 export default function Me() {
   const { t, lang } = useLang(), country = useCountry();
   const [d, setD] = useState<Data | null>(null); const [saved, setSaved] = useState<Saved[]>([]);
   const [editing, setEditing] = useState(false); const [err, setErr] = useState("");
+  const [wipe, setWipe] = useState<"" | "ask" | "busy">(""); const [wipeErr, setWipeErr] = useState("");
   const loadSaved = () => getJson("/api/outfits").then((r) => setSaved(r.outfits ?? []));
   useEffect(() => { if (country) { getJson("/api/mystyle").then(setD); loadSaved(); } }, [country]);
   if (!d) return <p className="muted" role="status">{t("نتعرف على ستايلك...", "Working out your style...", "بنشوف ستايلك...")}</p>;
@@ -27,6 +30,11 @@ export default function Me() {
   const set = async (patch: Partial<Profile>) => {
     const r = await sendJson("/api/profile", patch);
     setErr(r.error ?? ""); if (r.profile) setD({ ...d, profile: r.profile });
+  };
+  const wipeAll = async () => {
+    setWipe("busy"); setWipeErr("");
+    const r = await sendJson("/api/me", {}, "DELETE");
+    if (r.ok) location.assign(lang === "en" ? "/en" : "/"); else { setWipe("ask"); setWipeErr(r.error ?? ""); }
   };
   const WHO = { men: t("رجال", "Men", "رجالي"), women: t("نساء", "Women", "حريمي"), unisex: t("الجميع", "Everyone", "الكل") };
   const avoid = p.avoid ?? [], flip = (c: string) => set({ avoid: avoid.includes(c) ? avoid.filter((x) => x !== c) : [...avoid, c] });
@@ -75,6 +83,16 @@ export default function Me() {
         <A href="/shop"><Icon name="bag" />{t("عندك محل؟", "Have a shop?")}<small>{t("أضف منتجاتك", "Add your products", "ضيف منتجاتك")}</small><Icon name="next" size={18} /></A>
       </div>
       <label id="lang">{t("اللغة وطريقة الكلام", "Language")}<LangSelect /></label>
+      <div className="wipe" id="delete">
+        {!wipe ? <button className="link" onClick={() => setWipe("ask")}>{t("احذف كل بياناتي", "Delete all my data", "امسح كل بياناتي")}</button> : (
+          <div className="card" role="group" aria-labelledby="wipeTitle" ref={toCenter}>
+            <b id="wipeTitle">{t("هل تريد حذف كل بياناتك؟", "Delete all your data?", "تمسح كل بياناتك؟")}</b>
+            <p>{t("سنحذف دولابك وصورك وأطقمك ومناسباتك وتفضيلاتك ومحادثاتك عندك وعند أصدقائك. لا يمكن إعادتها بعد الحذف. وإذا كان عندك محل فسيبقى كما هو.", "We'll delete your wardrobe, photos, outfits, events, preferences and chats, for you and your friends. This can't be undone. If you have a shop, it stays as it is.", "هنمسح دولابك وصورك وأطقمك ومناسباتك وتفضيلاتك ومحادثاتك عندك وعند أصحابك. ومش هينفع ترجع بعد المسح. ولو عندك محل هيفضل زي ما هو.")}</p>
+            {wipeErr && <p className="error" role="alert">{wipeErr}</p>}
+            <div className="row"><button className="btn danger" disabled={wipe === "busy"} onClick={wipeAll}>{wipe === "busy" ? t("نحذف بياناتك...", "Deleting...", "بنمسح...") : t("نعم، احذفها", "Yes, delete it", "أيوه، امسحها")}</button><button className="btn secondary" disabled={wipe === "busy"} onClick={() => setWipe("")}>{t("إلغاء", "Cancel", "لا، خليها")}</button></div>
+          </div>
+        )}
+      </div>
     </>
   );
 }
