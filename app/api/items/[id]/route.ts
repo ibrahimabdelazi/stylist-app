@@ -7,6 +7,7 @@ import { occasionsFor } from "@/lib/occasions";
 import { fitsOccasion } from "@/lib/outfits";
 import { pieceValue } from "@/lib/purchase";
 import { ctxOf, fail, shopCurrency, viewDB, wardrobeOf } from "@/lib/server";
+import { erase, forgetPhotos } from "@/lib/photos";
 import { lastWorn } from "@/lib/today";
 import { parseItemFields } from "@/lib/validate";
 
@@ -58,7 +59,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!(await ownerOf(id))) return fail(ctxOf(req), 404, GONE);
-  update((db) => { db.items = db.items.filter((i) => i.id !== id); db.wishes = db.wishes.filter((w) => w.itemId !== id); });
+  const it = await ownerOf(id);
+  if (!it) return fail(ctxOf(req), 404, GONE);
+  erase(update((db) => {
+    db.items = db.items.filter((i) => i.id !== id);
+    db.wishes = db.wishes.filter((w) => w.itemId !== id);
+    return forgetPhotos(db, [it.image]);
+  }));
   return NextResponse.json({ ok: true });
 }
