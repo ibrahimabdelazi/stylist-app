@@ -32,8 +32,8 @@ function basics(p: Limits, w: Where): Item[] {
 }
 
 /** أرخص منتج يقوم بنفس الدور في كل الأطقم دي، والأولوية لنفس اللون والشكل. */
-function productFor(piece: Item, looks: Look[], products: Item[]): Item | undefined {
-  return products.filter((s) => s.category === piece.category && looks.every(({ occ, parts }) => fitsOccasion(s, occ) && scoreOutfit(parts.map((x) => (x.id === piece.id ? s : x)), occ) > 0))
+function productFor(piece: Item, looks: Look[], products: Item[], gender: Gender): Item | undefined {
+  return products.filter((s) => s.category === piece.category && looks.every(({ occ, parts }) => fitsOccasion(s, occ) && scoreOutfit(parts.map((x) => (x.id === piece.id ? s : x)), occ, { gender }) > 0))
     .sort((a, b) => Number(isSimilar(b, piece)) - Number(isSimilar(a, piece)) || a.shop!.price - b.shop!.price)[0];
 }
 
@@ -49,7 +49,7 @@ export function missingPieces(candidate: Item, verdict: Verdict, wardrobe: Item[
   const products = shopItems.filter((i) => allowed(i, p) && !owned(i));
   const names = (list: Occasion[]) => (w.lang === "en" ? and(w.lang, list.map((o) => lower(w.lang, o.name))) : comma(w.lang, list.map((o) => o.name)));
   const add = (item: Item, looks: Look[], forPiece: boolean, why: (shown: Item) => string) => {
-    const product = productFor(item, looks, products);
+    const product = productFor(item, looks, products, p.gender);
     out.push({ piece: item, forPiece, why: why(product ?? item), looks, product }); // العدد بيتحسب على القطعة اللي هتظهر للعميل
     have = [...have, item];
   };
@@ -73,15 +73,17 @@ export function missingPieces(candidate: Item, verdict: Verdict, wardrobe: Item[
   };
 
   // 1) القطعة نفسها: عندك زيها يبقى مش محتاجة تكملة
-  const now = pieceValue(piece, wardrobe, new Set(), w).count;
+  const now = pieceValue(piece, wardrobe, new Set(), w, p.gender).count;
   if (now < ENOUGH && !wardrobe.some((x) => isSimilar(piece, x))) {
     const best = pool().filter((i) => i.category !== piece.category)
-      .map((item) => ({ item, v: pieceValue(piece, [...wardrobe, item], new Set(), w) }))
+      .map((item) => ({ item, v: pieceValue(piece, [...wardrobe, item], new Set(), w, p.gender) }))
       .filter((x) => x.v.count > now).sort((a, b) => b.v.count - a.v.count)[0];
     if (best) {
-      const looks = best.v.best.filter((b) => b.parts.some((x) => x.id === best.item.id)).slice(0, 1);
+      // أحسن طقم للمناسبة ممكن ميكونش فيه القطعة المرشحة، فبنشيل اللي بياخد مكانها
+      const base = best.item.category === "dress" ? ["dress", "top", "bottom"] : ["top", "bottom"].includes(best.item.category) ? ["dress", best.item.category] : [best.item.category];
+      const looks = pieceValue(piece, [...wardrobe.filter((i) => !base.includes(i.category)), best.item], new Set(), w, p.gender).best.filter((b) => b.parts.some((x) => x.id === best.item.id)).slice(0, 1);
       add(best.item, looks, true, (shown) => {
-        const n = pieceValue(piece, [...wardrobe, shown], new Set(), w).count;
+        const n = pieceValue(piece, [...wardrobe, shown], new Set(), w, p.gender).count;
         return t(`مع القطعة التي صوّرتها يصبح عندك ${outfitCountText(n, "ar")}.`, `With the piece you photographed, you'd have ${outfitCountText(n, "en")}.`, `مع القطعة اللي صوّرتها هيبقى عندك ${outfitCountText(n, "eg")}.`);
       });
     } else if (!now) {
@@ -94,7 +96,7 @@ export function missingPieces(candidate: Item, verdict: Verdict, wardrobe: Item[
   while (out.length < MAX_MISSING) {
     const covered = coveredOccasions(have, p.gender, w), open = occasions.filter((o) => !covered.has(o.id));
     if (!open.length && out.length) break;
-    const ranked = pool().map((item) => ({ item, v: pieceValue(item, have, covered, w) })).sort((a, b) => b.v.unlocks.length - a.v.unlocks.length || b.v.count - a.v.count), best = ranked[0];
+    const ranked = pool().map((item) => ({ item, v: pieceValue(item, have, covered, w, p.gender) })).sort((a, b) => b.v.unlocks.length - a.v.unlocks.length || b.v.count - a.v.count), best = ranked[0];
     if (best?.v.unlocks.length) {
       const list = names(best.v.unlocks);
       add(best.item, best.v.best.filter((b) => best.v.unlocks.includes(b.occ)), false, () => t(`تكمل ملابسك في: ${list}.`, `Completes your outfits for: ${list}.`, `هتكمّل لبسك في: ${list}.`));
@@ -103,7 +105,7 @@ export function missingPieces(candidate: Item, verdict: Verdict, wardrobe: Item[
       // كل المناسبات متغطية: قطعة واحدة من نوع غير اللي في إيده
       const extra = ranked.find((x) => x.item.category !== piece.category);
       if (!out.length && extra && extra.v.count >= ENOUGH) add(extra.item, extra.v.best.slice(0, 1), false, (shown) => {
-        const n = pieceValue(shown, have, covered, w).count;
+        const n = pieceValue(shown, have, covered, w, p.gender).count;
         return t(`ليس عندك مثلها، وتلبسها بأكثر من شكل (${outfitCountText(n, "ar")}).`, `You don't own anything like it, and it works in ${outfitCountText(n, "en")}.`, `معندكش زيها، وهتلبسها بكذا شكل (${outfitCountText(n, "eg")}).`);
       });
       break;

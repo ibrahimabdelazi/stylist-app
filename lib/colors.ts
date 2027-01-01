@@ -41,12 +41,3 @@ export function pairScore(a: string, b: string): number {
   if (a === b) return 0; // نفس اللون الملون من فوق لتحت ممل شوية
   return 1;
 }
-
-// درجة توافق مجموعة ألوان: متوسط كل الأزواج، وعقوبة لو فيه أكتر من لونين صريحين
-export function paletteScore(colors: string[]): number {
-  let total = 0, n = 0;
-  for (let i = 0; i < colors.length; i++)
-    for (let j = i + 1; j < colors.length; j++) { total += pairScore(colors[i], colors[j]); n++; }
-  const loud = new Set(colors.filter((c) => !isNeutral(c))).size;
-  return (n ? total / n : 0) - (loud > 2 ? 1.5 : 0);
-}

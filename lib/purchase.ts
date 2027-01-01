@@ -44,14 +44,14 @@ export const coveredOccasions = (wardrobe: Item[], gender: Gender, w: Where = DE
   new Set(occasionsFor(w).filter((occ) => buildOutfits(wardrobe, [], occ, gender, 1).candidates.length).map((o) => o.id));
 
 /** القطعة دي هتزوّد إيه للدولاب: كام طقم، وأحسن طقم لكل مناسبة، وأنهي مناسبات مكنش ليها طقم. */
-export function pieceValue(piece: Item, wardrobe: Item[], covered: Set<string>, w: Where = DEFAULT_CTX): PieceValue {
-  const { all, count } = wearings(piece, wardrobe, w);
+export function pieceValue(piece: Item, wardrobe: Item[], covered: Set<string>, w: Where = DEFAULT_CTX, gender?: Gender): PieceValue {
+  const { all, count } = wearings(piece, wardrobe, w, gender);
   const best = occasionsFor(w).flatMap((occ) => all.filter((o) => o.occ.id === occ.id).sort((a, b) => b.score - a.score).slice(0, 1)).sort((a, b) => b.score - a.score);
   return { count, best, unlocks: best.filter((o) => !covered.has(o.occ.id)).map((o) => o.occ) };
 }
 
-function wearings(piece: Item, wardrobe: Item[], w: Where) {
-  const all = occasionsFor(w).flatMap((occ) => outfitsWith(piece, wardrobe, occ).map((o) => ({ occ, ...o })));
+function wearings(piece: Item, wardrobe: Item[], w: Where, gender?: Gender) {
+  const all = occasionsFor(w).flatMap((occ) => outfitsWith(piece, wardrobe, occ, gender).map((o) => ({ occ, ...o })));
   // الجاكت والجزمة بيضاعفوا العدد من غير ما الطقم يتغير بجد، فبنعد اختلاف القطع الأساسية بس
   const key = (parts: Item[]) => parts.filter((p) => p.id !== piece.id && (p.category === "top" || p.category === "bottom" || p.category === "dress")).map((p) => p.id).sort().join("+");
   return { all, count: new Set(all.map((o) => key(o.parts))).size };
@@ -61,7 +61,7 @@ export function evaluatePurchase(fields: ItemFields, owner: string, wardrobe: It
   const { lang } = w, t = tr(lang);
   const piece: Item = { ...fields, id: CANDIDATE_ID, owner, source: "wardrobe", createdAt: "" };
   const similar = wardrobe.filter((x) => isSimilar(piece, x));
-  const { count, best, unlocks: opened } = pieceValue(piece, wardrobe, coveredOccasions(wardrobe, gender, w), w);
+  const { count, best, unlocks: opened } = pieceValue(piece, wardrobe, coveredOccasions(wardrobe, gender, w), w, gender);
   const unlocks = opened.map((o) => o.name);
 
   let verdict: Verdict, reason: string;
@@ -84,7 +84,7 @@ export function evaluatePurchase(fields: ItemFields, owner: string, wardrobe: It
 
   const alternatives = verdict === "buy" ? [] : shopItems
     .filter((s) => s.category === piece.category && fitsGender(s, gender) && !isSimilar(s, piece) && !wardrobe.some((x) => isSimilar(s, x)))
-    .map((item) => ({ item, count: wearings(item, wardrobe, w).count }))
+    .map((item) => ({ item, count: wearings(item, wardrobe, w, gender).count }))
     .filter((a) => a.count >= ENOUGH && (similar.length > 0 || a.count > count))
     .sort((a, b) => b.count - a.count || a.item.shop!.price - b.item.shop!.price)
     .slice(0, 2);

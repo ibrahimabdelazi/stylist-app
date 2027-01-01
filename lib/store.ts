@@ -24,7 +24,7 @@ export function storeFor(wardrobe: Item[], products: Item[], profile: Profile, w
   const covered = coveredOccasions(wardrobe, profile.gender, w);
   return products.filter((i) => allowed(i, profile))
     .map((item) => {
-      const v = pieceValue(item, wardrobe, covered, w);
+      const v = pieceValue(item, wardrobe, covered, w, profile.gender);
       return { item, count: v.count, unlocks: v.unlocks.map((o) => o.id), occasions: v.best.map((b) => b.occ.id) };
     })
     .sort((a, b) => b.unlocks.length - a.unlocks.length

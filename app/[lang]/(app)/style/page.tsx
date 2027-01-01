@@ -15,7 +15,7 @@ import type { Item } from "@/lib/types";
 
 type ShownItem = Item & { shopName?: string };
 interface Shown { itemIds: string[]; reason: string; items: ShownItem[]; saved: boolean }
-interface Res { outfits: Shown[]; title: string; message?: string; usedAI: boolean; error?: string }
+interface Res { outfits: Shown[]; title: string; message?: string; usedAI: boolean; note?: string; error?: string }
 
 const PICTURE: Record<string, ArtId> = { wedding: "blazer-navy", engagement: "dress-nile", work: "shirt-sky", condolence: "shirt-navy", friday: "chino-beige", outing: "denim-jacket", university: "sweat-gray", nikah: "blouse-rose", interview: "blazer-gray", eid: "shirt-white", date: "dress-burg", visit: "polo-olive" };
 
@@ -112,6 +112,7 @@ export default function Style() {
       )}
       {o && <SendToFriend occasion={occ} outfit={o.itemIds} all={outfits.map((x) => x.itemIds)} />}
       <div id="friends"><AskFriends key={outfits.map((x) => x.itemIds.join()).join("|") || "none"} occasion={occ} outfits={outfits.map((x) => x.itemIds)} /></div>
+      {o && res.note && <p className="muted">{res.note}</p>}
       {o && res.usedAI && <p className="muted">{t("اختارها ستايليستي بالذكاء الاصطناعي.", "Picked by Stylisti using AI.", "ستايليستي اختارها بالذكاء الاصطناعي.")}</p>}
     </>
   );
