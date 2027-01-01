@@ -1,5 +1,6 @@
 // تظبيط أطقم لصاحبك من دولابه هو، بعد ما يسمح: طقم لكل يوم، وتغيير قطعة لوحدها
 import { NextResponse } from "next/server";
+import { tasteMemory } from "@/lib/daily";
 import { dayOf, isDay } from "@/lib/days";
 import { inPlan, PLAN_DAYS, pieceView, seatOf, spread } from "@/lib/friends";
 import { getOccasion } from "@/lib/occasions";
@@ -32,7 +33,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!days.length) return fail(ctx, 400, { ar: "اختر يومًا واحدًا على الأقل", en: "Pick at least one day", eg: "اختار يوم واحد على الأقل" });
   if (!wardrobe.length) return fail(ctx, 409, { ar: "دولاب صديقك ما زال فارغًا. اطلب منه أن يضيف قطعه أولًا.", en: "Your friend's wardrobe is still empty. Ask them to add their pieces first.", eg: "دولاب صاحبك لسه فاضي. اطلب منه يضيف قطعه الأول." });
   const byId = new Map(db.items.map((i) => [i.id, i]));
-  const options = days.map((d) => buildOutfits(wardrobe, shops, getOccasion(d.occasion, 0, ctx)!, profile.gender, 6).candidates.map((c) => c.itemIds.map((x) => byId.get(x)!)));
+  const options = days.map((d) => buildOutfits(wardrobe, shops, getOccasion(d.occasion, 0, ctx)!, profile.gender, 6, tasteMemory(db, who)).candidates.map((c) => c.itemIds.map((x) => byId.get(x)!)));
   const first = spread(options);
   return NextResponse.json({ days: days.map((d, n) => ({ ...d, at: first[n], options: options[n].map((o) => o.map(show)) })) });
 }

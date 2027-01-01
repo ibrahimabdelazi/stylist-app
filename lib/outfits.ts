@@ -109,6 +109,9 @@ export function buildAround(piece: Item, wardrobe: Item[], occ: Occasion, gender
   return chosen.map((parts) => toOutfit(parts, occ, { gender }));
 }
 
+/** اللي نعرفه عن العميل. stale: أطقم منرجعلهاش غير لو مفيش غيرها (مرفوضة أو اتلبست قريب). */
+export interface Memory extends Omit<RateOptions, "gender"> { stale?: (parts: Item[]) => boolean }
+
 export interface BuildResult {
   candidates: Outfit[]; // مرتبة من الأحسن، متنوعة
   gaps: string[]; // أنواع ناقصة من الدولاب للمناسبة دي
@@ -132,8 +135,8 @@ function slots(wardrobe: Item[], shopItems: Item[], occ: Occasion, gender: Gende
 }
 
 // بيبني الأطقم من الدولاب، ولو فيه نوع ناقص يكمّله من منتجات المحلات بس
-export function buildOutfits(wardrobe: Item[], shopItems: Item[], occ: Occasion, gender: Gender, limit = 8, seen?: Map<string, number>): BuildResult {
-  const opts: RateOptions = { gender, seen };
+export function buildOutfits(wardrobe: Item[], shopItems: Item[], occ: Occasion, gender: Gender, limit = 8, memory: Memory = {}): BuildResult {
+  const { seen, stale } = memory, opts: RateOptions = { gender, seen, taste: memory.taste };
   // اللي بينسّق للاتنين: أطقم رجالي لوحدها وحريمي لوحدها، وبناخد الناحية اللي دولابها أكمل
   const sides = (gender === "unisex" ? (["men", "women"] as const) : [gender]).map((g) => slots(wardrobe, shopItems, occ, g, seen));
   const least = Math.min(...sides.map((s) => s.gaps.length)), open = sides.filter((s) => s.gaps.length === least);
@@ -152,14 +155,16 @@ export function buildOutfits(wardrobe: Item[], shopItems: Item[], occ: Occasion,
     const aIds = new Set(a.map((p) => p.id)), bIds = new Set(b.map((p) => p.id));
     return a.filter((p) => !bIds.has(p.id)).length >= 2 || b.filter((p) => !aIds.has(p.id)).length >= 2;
   };
-  for (const pass of [1, 2]) {
-    for (const c of all) {
-      if (chosen.length >= limit) break;
-      if (chosen.includes(c.parts)) continue;
-      if (pass === 1 && chosen.some((prev) => prev[0].id === c.parts[0].id)) continue;
-      if (chosen.every((prev) => differsEnough(prev, c.parts))) chosen.push(c.parts);
+  const isStale = stale ?? (() => false), fresh = all.filter((c) => !isStale(c.parts)), old = all.filter((c) => isStale(c.parts));
+  for (const [list, max] of [[fresh, limit], [old, Math.min(limit, 3)]] as const)
+    for (const pass of [1, 2]) {
+      for (const c of list) {
+        if (chosen.length >= max) break;
+        if (chosen.includes(c.parts)) continue;
+        if (pass === 1 && chosen.some((prev) => prev[0].id === c.parts[0].id)) continue;
+        if (chosen.every((prev) => differsEnough(prev, c.parts))) chosen.push(c.parts);
+      }
     }
-  }
 
   return {
     gaps,

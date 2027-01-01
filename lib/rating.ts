@@ -8,8 +8,9 @@ export const WEIGHTS = { colors: 25, pieces: 25, occasion: 20, formality: 15, ta
 export type Criterion = keyof typeof WEIGHTS;
 export interface Rating { total: number; parts: Record<Criterion, number>; rejected?: "colors" | "robe" | "gender" }
 
-/** gender: لو العميل بينسّق للاتنين، الطقم الواحد يا رجالي يا حريمي. seen: كل قطعة ظهرت في كام يوم قريب. */
-export interface RateOptions { gender?: Gender; seen?: Map<string, number> }
+/** gender: لو العميل بينسّق للاتنين، الطقم الواحد يا رجالي يا حريمي.
+ *  seen: كل قطعة ظهرت قريب كام مرة، وبالسالب للقطع المنسية. taste: من 0 لـ 1 (lib/taste.ts). */
+export interface RateOptions { gender?: Gender; seen?: Map<string, number>; taste?: (parts: Item[], occasion: string) => number }
 
 /** الثوب الرجالي: قطعة واحدة، وأبيضه مقبول في العزاء. */
 export const isRobe = (i: Item) => i.category === "dress" && i.gender === "men";
@@ -42,7 +43,7 @@ function colorFit(parts: Item[]): number | null {
 
 const ZERO: Rating["parts"] = { colors: 0, pieces: 0, occasion: 0, formality: 0, taste: 0, variety: 0 };
 
-export function rateOutfit(parts: Item[], occ: Occasion, { gender, seen }: RateOptions = {}): Rating {
+export function rateOutfit(parts: Item[], occ: Occasion, { gender, seen, taste }: RateOptions = {}): Rating {
   const reject = (rejected: Rating["rejected"]): Rating => ({ total: 0, parts: ZERO, rejected });
   if (robeClash(parts)) return reject("robe");
   if (gender === "unisex" && parts.some((p) => p.gender === "men") && parts.some((p) => p.gender === "women")) return reject("gender");
@@ -66,8 +67,7 @@ export function rateOutfit(parts: Item[], occ: Occasion, { gender, seen }: RateO
   const formality = 1 - main.reduce((s, p) => s + Math.abs(p.formality - mid), 0) / main.length / 2 - Math.max(0, Math.max(...levels) - Math.min(...levels) - 1) * 0.25;
 
   const variety = seen ? 1 - Math.min(1, main.reduce((s, p) => s + (seen.get(p.id) ?? 0), 0) / main.length / 3) : 1;
-  // الذوق في النص لحد ما يبقى فيه "عجبني" و"مش ذوقي" نتعلم منهم
-  const fit: Record<Criterion, number> = { colors, pieces, occasion, formality, taste: 0.5, variety };
+  const fit: Record<Criterion, number> = { colors, pieces, occasion, formality, taste: taste ? taste(parts, occ.id) : 0.5, variety };
   const points = Object.fromEntries(Object.entries(WEIGHTS).map(([k, w]) => [k, Math.round(Math.min(1, Math.max(0, fit[k as Criterion])) * w * 10) / 10])) as Rating["parts"];
   return { total: Math.round(Object.values(points).reduce((a, b) => a + b, 0) * 10) / 10, parts: points };
 }

@@ -2,10 +2,8 @@
 import type { Profile, StyleId } from "./db";
 import type { Gender } from "./types";
 import { COLOR_FAMILIES } from "./colors";
-import { isDay } from "./days";
 import { isCountry } from "./countries";
 import type { Text } from "./i18n";
-import { isOccasion } from "./occasions";
 
 export const STYLES: Record<StyleId, Text> = {
   classic: { ar: "كلاسيكي", en: "Classic", eg: "كلاسيك" }, casual: { ar: "كاجوال", en: "Casual" }, modest: { ar: "محتشم ومريح", en: "Modest and relaxed" }, evening: { ar: "سهرة", en: "Dressy", eg: "سواريه" },
@@ -24,11 +22,6 @@ export function parseProfile(b: Record<string, unknown>): Partial<Profile> {
   if (b.sizes && typeof b.sizes === "object") {
     const { clothes, shoes } = b.sizes as Record<string, string>;
     p.sizes = { ...(CLOTHES_SIZES.includes(clothes) && { clothes }), ...(SHOE_SIZES.includes(shoes) && { shoes }) };
-  }
-  if (b.plan === null) p.plan = null;
-  else if (b.plan) {
-    const { occasion, date } = b.plan as Record<string, unknown>;
-    if (isOccasion(occasion) && isDay(date)) p.plan = { occasion, date };
   }
   return p;
 }

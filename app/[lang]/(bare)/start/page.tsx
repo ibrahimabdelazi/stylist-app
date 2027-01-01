@@ -4,11 +4,12 @@ import { CountrySelect, LangSelect, useCountry, useLang } from "@/components/Lan
 import { useState } from "react";
 import Board from "@/components/Board";
 import Icon from "@/components/Icon";
-import { artName, artUrl, basicsFor, LOOKS, type ArtId } from "@/lib/art";
+import { ART, artName, artUrl, basicsFor, LOOKS, type ArtId } from "@/lib/art";
 import { sendJson, setCountry } from "@/lib/client";
 import { COLOR_FAMILIES, COLOR_HEX, colorName } from "@/lib/colors";
 import type { StyleId } from "@/lib/db";
 import { CLOTHES_SIZES, SHOE_SIZES, STYLES } from "@/lib/profile";
+import { missingForOutfit, missingText } from "@/lib/start";
 import type { Gender } from "@/lib/types";
 import { pieceCount } from "@/lib/wardrobe";
 
@@ -26,6 +27,7 @@ export default function Start() {
   const [sizes, setSizes] = useState({ clothes: "", shoes: "" }); const [basics, setBasics] = useState<ArtId[]>([]);
   const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
   const g = gender ?? "unisex", flip = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
+  const need = basics.length ? missingForOutfit(basics.map((id) => ART[id].category)) : []; // السيرفر بيحسب معاها اللي في الدولاب من قبل
   const move = (n: number) => { setStep(n); scrollTo(0, 0); };
 
   async function finish() {
@@ -75,11 +77,11 @@ export default function Start() {
       {step === 5 && (
         <>
           <h1>{t("ماذا عندك من هذه القطع؟", "Which of these do you own?", "عندك إيه من القطع دي؟")}</h1><p className="muted">{t("حدد ما عندك لترى أول طقم بدون تصوير. هذه صور توضيحية، وتستطيع إضافة صور قطعك لاحقًا.", "Tick what you own to get your first outfit without taking photos. These are example pictures; you can add your real pieces later.", "علّم على اللي عندك وهتاخد أول طقم من غير ما تصوّر حاجة. دي صور توضيحية، وتقدر تضيف صور قطعك بعدين.")}</p>
-          <div className="basics">{basicsFor(g, country).map((id) => <button key={id} aria-pressed={basics.includes(id)} onClick={() => setBasics(flip(basics, id))}><img src={artUrl(id)} alt="" />{artName(id, { lang, country })}{basics.includes(id) && <span className="tick"><Icon name="check" size={16} width={2.8} /></span>}</button>)}</div>
+          <div className="basics">{basicsFor(g, country).map((id) => <button key={id} aria-pressed={basics.includes(id)} onClick={() => { setErr(""); setBasics(flip(basics, id)); }}><img src={artUrl(id)} alt="" />{artName(id, { lang, country })}{basics.includes(id) && <span className="tick"><Icon name="check" size={16} width={2.8} /></span>}</button>)}</div>
         </>
       )}
-      {err && <p className="error" role="alert">{err}</p>}
-      <div className="row footBar">
+      <div className="row footBar" style={{ flexWrap: "wrap" }}>
+        {err ? <p className="error footNote" role="alert">{err}</p> : step === STEPS && need.length > 0 && <p className="muted footNote" role="status">{missingText(need, lang)}</p>}
         {step > 1 && <button className="btn secondary back" onClick={() => move(step - 1)}>{t("رجوع", "Back")}</button>}
         {step < STEPS
           ? <button className="btn" disabled={step === 1 && !gender} onClick={() => move(step + 1)}>{t("التالي", "Next", "كمّل")}</button>
