@@ -11,6 +11,8 @@ import { getJson, sendJson } from "@/lib/client";
 import { money, currencyLabel, parseNumber } from "@/lib/countries";
 import { fullDay } from "@/lib/days";
 import { comma } from "@/lib/i18n";
+import { DEMO_SHOP, DEMO_SHOP_CLOSED } from "@/lib/sample";
+import { statusOf } from "@/lib/shops";
 import type { ShopStats } from "@/lib/stats";
 import type { Item, Shop } from "@/lib/types";
 
@@ -32,7 +34,7 @@ export default function ShopPage() {
       <div className="stack"><A className="btn" href="/shops#form">{t("سجّل محلك", "Register your shop")}</A>{HAS_SAMPLES && <button className="btn secondary" onClick={async () => { await sendJson("/api/shop", { demo: true }); load(); }}>{t("جرّب المحل التجريبي", "Try the sample shop")}</button>}</div>
     </>
   );
-  const { shop, stats, demand, currency } = d;
+  const { shop, stats, demand, currency } = d, demo = shop.id === DEMO_SHOP, status = statusOf(shop);
   const open = (item: Item) => { setSure(false); setErr(""); setEdit(edit?.item.id === item.id ? null : { item, price: String(item.shop!.price), sizes: comma(lang, item.shop!.sizes), link: item.shop!.link ?? "", address: item.shop!.address ?? "" }); };
   async function save() {
     const { item, ...rest } = edit!;
@@ -49,17 +51,20 @@ export default function ShopPage() {
   }
   return (
     <>
-      <div className="row pageHead"><div><h1>{shop.name}</h1><span className="muted">{t("الاشتراك مجاني حتى", "Free until", "الاشتراك مجاني لحد")} {fullDay(shop.freeUntil, { lang, country })}</span></div></div>
+      <div className="row pageHead"><div><h1>{shop.name}</h1>{status === "approved" && <span className="muted">{t("الاشتراك مجاني حتى", "Free until", "الاشتراك مجاني لحد")} {fullDay(shop.freeUntil, { lang, country })}</span>}</div></div>
+      {status === "pending" && <div className="card" role="status"><b>{t("محلك قيد المراجعة", "Your shop is being reviewed", "محلك تحت المراجعة")}</b><p style={{ marginBottom: 0 }}>{t("أضف منتجاتك الآن، وستظهر للعملاء بعد الموافقة. والفترة المجانية تبدأ من يوم الموافقة.", "Add your products now and they'll show to customers once approved. Your free period starts on the day of approval.", "ضيف منتجاتك دلوقتي، وهتظهر للعملاء بعد الموافقة. والفترة المجانية هتبدأ من يوم الموافقة.")}</p></div>}
+      {status === "rejected" && <div className="card" role="status"><b>{t("محلك لا يظهر للعملاء الآن", "Your shop isn't shown to customers right now", "محلك مش ظاهر للعملاء دلوقتي")}</b>{shop.note && <p style={{ marginBottom: 0 }}>{t("السبب", "Reason")}: {shop.note}</p>}</div>}
+      {demo && <div className="card"><p style={{ margin: 0 }}>{t(DEMO_SHOP_CLOSED)} <A href="/shops#form">{t("سجّل محلك", "Register your shop")}</A></p></div>}
       <dl className="stats">
         <div><dd>{stats.shown}</dd><dt>{t("ظهور في أطقم العملاء", "shown in outfits")}</dt></div>
         <div><dd>{stats.saved}</dd><dt>{t("حفظوا منتجًا", "saved a product", "حفظوا منتج")}</dt></div>
         <div><dd>{stats.opened}</dd><dt>{t("فتحوا مكان الشراء", "opened where to buy", "فتحوا مكان الشرا")}</dt></div>
       </dl>
       <div className="need plain"><div><b><Star size={18} />{t("ما الذي ينقص العملاء؟", "What are customers missing?", "العملاء ناقصهم إيه؟")}</b><p>{demand.length ? comma(lang, demand.map((n) => t(`${n.name} (${n.wardrobes} دولاب)`, `${n.name} (${n.wardrobes} wardrobes)`))) + "." : t("عدد العملاء في بلدك ما زال قليلًا. عندما يزيد سنخبرك بأكثر القطع التي تنقصهم، بدون أي بيانات عنهم.", "There aren't many customers in your country yet. As they grow we'll show the pieces most of them lack, with no personal data.", "لسه عدد العملاء في بلدك قليل. لما يزيد هنقولك أكتر قطع ناقصاهم، من غير أي بيانات عنهم.")}</p></div></div>
-      <button className="btn" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name={adding ? "x" : "cam"} size={20} />{adding ? t("إغلاق", "Close") : t("أضف منتجًا", "Add a product", "ضيف منتج")}</button>
+      {!demo && <button className="btn" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name={adding ? "x" : "cam"} size={20} />{adding ? t("إغلاق", "Close") : t("أضف منتجًا", "Add a product", "ضيف منتج")}</button>}
       {adding && (
         <div style={{ marginTop: 12 }}>
-          <ItemEditor shop={{ currency }} pickLabel={t("صوّر المنتج", "Photograph the product")} submitLabel={t("انشر المنتج", "Publish")} onSaved={load} preview={(x) => (
+          <ItemEditor shop={{ currency }} pickLabel={t("صوّر المنتج", "Photograph the product")} submitLabel={status === "approved" ? t("انشر المنتج", "Publish") : t("احفظ المنتج", "Save product")} onSaved={load} preview={(x) => (
             <><h2>{t("هكذا يظهر للعميل", "What customers will see", "هيظهر للعميل كده")}</h2>
               <div className="shopPreview"><img src={`/api/img/${x.image}`} alt="" /><div><small>{t("ينقصك من المحلات", "Missing piece, from a shop", "ناقصك من المحلات")}</small><b>{x.name || t("اسم المنتج", "Product name")}</b><div>{parseNumber(x.price) > 0 ? money(parseNumber(x.price), currency, lang) : t("السعر", "Price")}</div><small>{shop.name}{(x.address || shop.address) && `${t("، ", ", ")}${x.address || shop.address}`}</small></div></div></>
           )} />
@@ -70,7 +75,7 @@ export default function ShopPage() {
       <div className="list">
         {items.map((it) => (
           <div key={it.id}>
-            <div className="line"><img src={`/api/img/${it.image}`} alt="" /><span>{it.name}<small>{stats.perItem[it.id] ? `${t("ظهور في الأطقم", "Shown in outfits")}: ${stats.perItem[it.id]}` : t("لم يظهر في طقم بعد", "Not shown in an outfit yet", "لسه ماظهرش في أي طقم")}</small></span><b>{money(it.shop!.price, it.shop!.currency!, lang)}</b><button className="round ghost" aria-label={t(`عدّل ${it.name}`, `Edit ${it.name}`)} aria-expanded={edit?.item.id === it.id} onClick={() => open(it)}><Icon name="edit" /></button></div>
+            <div className="line"><img src={`/api/img/${it.image}`} alt="" /><span>{it.name}<small>{stats.perItem[it.id] ? `${t("ظهور في الأطقم", "Shown in outfits")}: ${stats.perItem[it.id]}` : t("لم يظهر في طقم بعد", "Not shown in an outfit yet", "لسه ماظهرش في أي طقم")}</small></span><b>{money(it.shop!.price, it.shop!.currency!, lang)}</b>{!demo && <button className="round ghost" aria-label={t(`عدّل ${it.name}`, `Edit ${it.name}`)} aria-expanded={edit?.item.id === it.id} onClick={() => open(it)}><Icon name="edit" /></button>}</div>
             {edit?.item.id === it.id && (
               <div className="card">
                 <PieceFields value={edit.item} onChange={(k, v) => setEdit({ ...edit, item: { ...edit.item, [k]: v } as Item })} />

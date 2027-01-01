@@ -85,7 +85,7 @@ describe("K3: القطع الأساسية بتطلع طقم لكل مناسبة 
 });
 
 describe("K4: كل محل لعملاء بلده", () => {
-  const shop = { id: "s-sa", name: "متجر", country: "SA" } as DB["shops"][number];
+  const shop = { id: "s-sa", name: "متجر", country: "SA", status: "approved" } as DB["shops"][number];
   const item = { ...sampleItems().find((i) => i.source === "shop")!, id: "p-sa", shop: { shopId: "s-sa", price: 200, currency: "SAR", sizes: ["M"] } } as Item;
   const data = initial(); data.shops.push(shop); data.items.push(item); // نفس البيانات اللي التطبيق بيبدأ بيها
   it("منتج محل سعودي بيظهر في السعودية بس، وبسعره", () => {

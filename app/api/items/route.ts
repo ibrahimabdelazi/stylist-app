@@ -7,7 +7,7 @@ import { dayOf } from "@/lib/days";
 import { canUsePhoto } from "@/lib/photos";
 import { isIdle } from "@/lib/today";
 import { parseNumber } from "@/lib/countries";
-import { DEMO_CLOSED, DEMO_USER } from "@/lib/sample";
+import { DEMO_CLOSED, DEMO_SHOP, DEMO_SHOP_CLOSED, DEMO_USER } from "@/lib/sample";
 import { ctxOf, fail, shopCurrency, viewDB } from "@/lib/server";
 import type { Item } from "@/lib/types";
 
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   const source = new URL(req.url).searchParams.get("source") === "shop" ? "shop" : "wardrobe";
   const owner = source === "shop" ? await getShopId() : await getUserId();
   if (!owner) return NextResponse.json({ items: [] });
-  const ctx = ctxOf(req), db = viewDB(ctx), items = db.items.filter((i) => i.source === source && i.owner === owner).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const ctx = ctxOf(req), db = viewDB(ctx, undefined, source === "shop" ? owner : undefined), items = db.items.filter((i) => i.source === source && i.owner === owner).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   if (source === "shop") return NextResponse.json({ items });
   const wears = db.wears.filter((w) => w.owner === owner), today = dayOf(new Date(), ctx.tz);
   return NextResponse.json({ demo: owner === DEMO_USER, items: items.map((i) => ({ ...i, idle: isIdle(i, wears, today) })) });
@@ -31,6 +31,7 @@ export async function POST(req: Request) {
   if (source === "shop") {
     const sid = await getShopId();
     if (!sid) return fail(ctx, 401, { ar: "سجّل المحل أولًا", en: "Register the shop first", eg: "سجّل المحل الأول" });
+    if (sid === DEMO_SHOP) return fail(ctx, 403, DEMO_SHOP_CLOSED);
     const shop = readDB().shops.find((s) => s.id === sid)!;
     const price = parseNumber(body.price);
     const sizes = String(body.sizes ?? "").split(/[,،]/).map((s) => s.trim()).filter(Boolean);

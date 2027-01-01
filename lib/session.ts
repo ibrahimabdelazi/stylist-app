@@ -1,8 +1,9 @@
 // تعريف المستخدم والمحل بكوكي بسيطة. مفيش تسجيل دخول في النسخة الأولى.
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { isAdmin } from "./admin";
 import { DEMO_SHOP, DEMO_USER } from "./sample";
-import { newId, readDB, update } from "./db";
+import { newId, peekDB, readDB, update } from "./db";
 import type { Profile } from "./db";
 import type { Who } from "./daily";
 import type { Viewer } from "./photos";
@@ -42,7 +43,7 @@ export function updateProfile(uid: string, patch: Partial<Omit<Profile, "id" | "
 
 export async function getShopId(): Promise<string | null> {
   const sid = (await cookies()).get("sid")?.value ?? null;
-  const db = readDB(), id = sid === DEMO_SHOP ? sid : db.shopKeys.find((k) => k.key === sid)?.shopId; // التجريبي مفتوح للكل
+  const db = peekDB(), id = sid === DEMO_SHOP ? sid : db.shopKeys.find((k) => k.key === sid)?.shopId; // التجريبي مفتوح للكل
   return id && db.shops.some((s) => s.id === id) ? id : null;
 }
 
@@ -62,7 +63,7 @@ export async function memoryUser(uid?: string): Promise<string> {
 /** مين اللي بيطلب صورة. من غير ما نعمل كوكي جديدة. */
 export async function viewer(): Promise<Viewer> {
   const uid = await getUserId(false);
-  return { uid, who: uid === DEMO_USER ? (await cookies()).get("vid")?.value ?? null : uid };
+  return { uid, who: uid === DEMO_USER ? (await cookies()).get("vid")?.value ?? null : uid, shop: await getShopId(), admin: await isAdmin() };
 }
 
 /** بعد مسح البيانات: المتصفح يبدأ من جديد. */

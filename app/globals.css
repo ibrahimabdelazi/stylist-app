@@ -164,6 +164,10 @@ nav.bottom .navLogo { display: none; }
 .hero > .tag { position: absolute; z-index: 1; top: 14px; inset-inline-start: 14px; }
 .hero > p { padding-top: 36px; }
 .planLine { margin: 0 0 12px; }
+.review p { margin: 4px 0 10px; }
+.review .contact { display: flex; flex-wrap: wrap; gap: 4px 16px; overflow-wrap: anywhere; }
+.review li small { display: block; }
+.review .row { margin-top: 12px; }
 .wipe { margin-top: 24px; }
 .btn.danger { background: #b00020; border-color: #b00020; color: #fff; }
 .footNote { flex-basis: 100%; margin: 0; }
