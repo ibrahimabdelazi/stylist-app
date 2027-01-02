@@ -19,7 +19,7 @@ export default async function Privacy({ params }: { params: Promise<{ lang: stri
         <li>{t("إجاباتك عن الستايل والمقاسات والألوان والبلد، والمناسبات التي تكتبها، والأطقم التي حفظتها أو لبستها أو قلت رأيك فيها، وآخر أطقم اقترحناها لك، وعدد مرات استخدامك للتعرف التلقائي.", "Your answers about style, sizes, colors and country, the events you enter, the outfits you saved, wore or rated, the last ones we suggested, and how often you used automatic recognition.")}</li>
         <li>{t("رقم عشوائي في ملفات تعريف الارتباط (الكوكيز) لنعرف دولابك من المتصفح نفسه. إذا حذفت الكوكيز فلن نستطيع إعادة دولابك إليك.", "A random number in a cookie, so we can recognize your wardrobe in the same browser. If you delete the cookie, we can't bring your wardrobe back.")}</li>
         <li>{t("نقترح بلدك وطريقة الكلام من توقيت جهازك ولغته، لا من موقعك. ويُحفظ ما تختاره على جهازك، ويمكنك تغييره في أي وقت.", "We suggest your country and wording from your device's time zone and language, not your location. What you choose is kept on your device and you can change it at any time.")}</li>
-        <li>{t("إذا كان عندك محل: اسمه وبلده وعنوانه ورقمه ورابطه ومنتجاته، وهذه تظهر للعملاء.", "If you have a shop: its name, country, address, phone, link and products. Customers can see these.")}</li>
+        <li>{t("إذا كان عندك محل: اسمه وبلده وعنوانه ورقمه ورابطه ومنتجاته، وهذه تظهر للعملاء بعد أن نراجع المحل ونوافق عليه.", "If you have a shop: its name, country, address, phone, link and products. Customers can see these once we review and approve the shop.")}</li>
       </ul>
       {ON_SERVER && <>
         <h2>{t("أين تُحفظ بياناتك", "Where your data is kept")}</h2>

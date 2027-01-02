@@ -3,11 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { imagePath, newId, saveImage, update, UPLOAD_DIR, type DB } from "./db";
 import { DEMO_USER } from "./sample";
+import { shopLive } from "./shops";
 
 /** صورة اترفعت ولسه ممكن متتحفظش كقطعة. owner هو memoryUser، عشان الدولاب التجريبي مشترك. */
 export interface Photo { name: string; owner: string }
 /** uid: صاحب الدولاب. who: نفسه، أو رقم الجهاز لو في الدولاب التجريبي. */
-export interface Viewer { uid: string | null; who: string | null }
+export interface Viewer { uid: string | null; who: string | null; shop?: string | null; admin?: boolean }
 
 const DAY = 864e5, HOUR = 36e5;
 let swept = 0;
@@ -49,10 +50,12 @@ export function erase(names: string[]) {
   for (const n of names) { const p = isPhoto(n) ? imagePath(n) : null; if (p) fs.rmSync(p, { force: true }); }
 }
 
-/** منتج المحل للكل، وغير كده لصاحب القطعة أو اللي رفع الصورة. */
-export function photoAccess(db: DB, name: string, { uid, who }: Viewer): "public" | "private" | null {
+/** منتج المحل الظاهر للكل، وغير كده لصاحب القطعة أو اللي رفع الصورة. */
+export function photoAccess(db: DB, name: string, { uid, who, shop, admin }: Viewer): "public" | "private" | null {
   const items = db.items.filter((i) => i.image === name);
-  if (items.some((i) => i.source === "shop")) return "public";
+  const products = items.filter((i) => i.source === "shop");
+  if (products.some((i) => shopLive(db.shops.find((s) => s.id === i.owner)))) return "public";
+  if (products.length && (admin || products.some((i) => i.owner === shop))) return "private"; // محل لسه متوافقش عليه
   return (uid && items.some((i) => i.owner === uid)) || (who && db.photos.some((p) => p.name === name && p.owner === who)) ? "private" : null;
 }
 

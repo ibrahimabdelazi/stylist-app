@@ -6,14 +6,13 @@ import { DEMO_SHOP } from "@/lib/sample";
 import { isCountry } from "@/lib/countries";
 import { DEFAULT_CTX } from "@/lib/i18n";
 import { ctxOf, fail, shopCountry, shopCurrency, viewDB } from "@/lib/server";
+import { freeUntil } from "@/lib/shops";
 import { demand, shopStats } from "@/lib/stats";
-
-const FREE_DAYS = Number(process.env.SHOP_FREE_DAYS || 90); // [تخمين] مدة الفترة المجانية
 
 export async function GET(req: Request) {
   const sid = await getShopId();
   if (!sid) return NextResponse.json({ shop: null });
-  const ctx = ctxOf(req), db = viewDB(ctx), products = db.items.filter((i) => i.source === "shop" && i.owner === sid);
+  const ctx = ctxOf(req), db = viewDB(ctx, undefined, sid), products = db.items.filter((i) => i.source === "shop" && i.owner === sid);
   const shop = db.shops.find((s) => s.id === sid)!, country = shopCountry(shop) ?? ctx.country, at = new Map(db.profiles.map((p) => [p.id, p.country]));
   const local = (owner: string) => (at.get(owner) ?? DEFAULT_CTX.country) === country;
   return NextResponse.json({ shop, currency: shopCurrency(shop, ctx), stats: shopStats(products, db.events, db.wishes), demand: demand(db.items, ctx.lang, local) });
@@ -31,7 +30,7 @@ export async function POST(req: Request) {
   if (link && !/^https?:\/\//.test(link)) return fail(ctx, 400, { ar: "يجب أن يبدأ الرابط بـ https://", en: "The link must start with https://", eg: "الرابط لازم يبدأ بـ https://" });
   const now = new Date();
   const shop = { id: newId("shop"), name, country: isCountry(body.country) ? body.country : ctx.country, link: link || undefined, address: address || undefined, phone: phone || undefined,
-    freeUntil: new Date(now.getTime() + FREE_DAYS * 864e5).toISOString().slice(0, 10), createdAt: now.toISOString() };
+    status: "pending" as const, freeUntil: freeUntil(now), createdAt: now.toISOString() };
   update((db) => db.shops.push(shop));
   await setShopId(shop.id);
   return NextResponse.json({ shop });

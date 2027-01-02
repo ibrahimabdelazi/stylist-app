@@ -57,7 +57,7 @@ it("R1: كل جهاز في الدولاب التجريبي صوره لوحده",
 });
 it("R1: صورة منتج المحل والصور الجاهزة للكل", async () => {
   const image = await shoot();
-  update((db) => db.items.push({ id: "s1", owner: "shop_1", source: "shop", category: "top", name: "x", color: "أبيض", formality: 3, gender: "men", image, createdAt: "" }));
+  update((db) => { db.shops.push({ id: "shop_1", name: "محل", status: "approved", freeUntil: "", createdAt: "" }); return db.items.push({ id: "s1", owner: "shop_1", source: "shop", category: "top", name: "x", color: "أبيض", formality: 3, gender: "men", image, createdAt: "" }); });
   jar.clear();
   expect([await see(image), await see("art-tee-white.webp")]).toEqual([200, 307]);
 });

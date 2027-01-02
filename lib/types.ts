@@ -36,6 +36,8 @@ export interface Item {
   createdAt: string;
 }
 
+export type ShopStatus = "pending" | "approved" | "rejected";
+
 export interface Shop {
   id: string;
   name: string;
@@ -43,6 +45,9 @@ export interface Shop {
   link?: string;
   address?: string;
   country?: string; // المنتجات بتظهر لعملاء نفس البلد. المحل التجريبي من غير بلد، وبيظهر للكل
+  status?: ShopStatus; // من غيرها يبقى مستني (lib/shops.ts)
+  note?: string; // سبب الرفض، بيظهر لصاحب المحل
+  approvedAt?: string;
   freeUntil: string; // نهاية الاشتراك المجاني
   createdAt: string;
 }

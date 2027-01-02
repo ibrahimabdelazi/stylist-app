@@ -8,6 +8,7 @@ import { fitsOccasion } from "@/lib/outfits";
 import { pieceValue } from "@/lib/purchase";
 import { ctxOf, fail, shopCurrency, viewDB, wardrobeOf } from "@/lib/server";
 import { erase, forgetPhotos } from "@/lib/photos";
+import { DEMO_SHOP, DEMO_SHOP_CLOSED } from "@/lib/sample";
 import { lastWorn } from "@/lib/today";
 import { parseItemFields } from "@/lib/validate";
 
@@ -36,6 +37,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params, ctx = ctxOf(req);
   const it = await ownerOf(id);
   if (!it) return fail(ctx, 404, GONE);
+  if (it.owner === DEMO_SHOP) return fail(ctx, 403, DEMO_SHOP_CLOSED);
   const body = await req.json().catch(() => ({}));
   const fields = parseItemFields({ ...it, ...body, image: it.image }, ctx.lang);
   if (typeof fields === "string") return fail(ctx, 400, fields);
@@ -61,6 +63,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { id } = await params;
   const it = await ownerOf(id);
   if (!it) return fail(ctxOf(req), 404, GONE);
+  if (it.owner === DEMO_SHOP) return fail(ctxOf(req), 403, DEMO_SHOP_CLOSED);
   erase(update((db) => {
     db.items = db.items.filter((i) => i.id !== id);
     db.wishes = db.wishes.filter((w) => w.itemId !== id);

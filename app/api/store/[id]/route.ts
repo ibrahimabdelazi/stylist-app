@@ -1,6 +1,6 @@
 // صفحة المنتج، وعدّ اللي فتحوا مكان الشراء
 import { NextResponse } from "next/server";
-import { readDB, update, type DB } from "@/lib/db";
+import { update, type DB } from "@/lib/db";
 import { dayOf } from "@/lib/days";
 import { coveredOccasions, pieceValue } from "@/lib/purchase";
 import { ctxOf, fail, viewDB, wardrobeOf, withShop } from "@/lib/server";
@@ -9,7 +9,7 @@ import { addEvents } from "@/lib/stats";
 import { mySize } from "@/lib/store";
 
 const GONE = { ar: "هذا المنتج غير موجود", en: "That product doesn't exist", eg: "المنتج ده مش موجود" };
-const find = (id: string, db: DB = readDB()) => db.items.find((i) => i.id === id && i.source === "shop");
+const find = (id: string, db: DB) => db.items.find((i) => i.id === id && i.source === "shop");
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const ctx = ctxOf(req), db = viewDB(ctx), item = find((await params).id, db);
@@ -24,7 +24,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const item = find((await params).id);
+  const item = find((await params).id, viewDB(ctxOf(req)));
   if (!item) return fail(ctxOf(req), 404, GONE);
   const who = await getDeviceId();
   update((db) => { db.events = addEvents(db.events, "opened", [item.id], who, dayOf(new Date(), ctxOf(req).tz)); });

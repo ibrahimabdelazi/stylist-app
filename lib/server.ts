@@ -6,6 +6,7 @@ import { isZone } from "./days";
 import { DEFAULT_CTX, isLang, tr, type Ctx, type Text } from "./i18n";
 import { validateOutfit } from "./outfits";
 import { DEMO_SHOP, localizeItem, sampleShop } from "./sample";
+import { shopLive } from "./shops";
 import type { Item, Shop } from "./types";
 
 export type ShownItem = Item & { shopName?: string };
@@ -18,9 +19,13 @@ export function ctxOf(req: Request): Ctx {
 }
 export const fail = (ctx: Ctx, status: number, error: string | Text) => NextResponse.json({ error: typeof error === "string" ? error : tr(ctx.lang)(error) }, { status });
 
-/** البيانات بلغة الزائر وعملة بلده. للقراءة بس: الحفظ دايمًا من خلال update على البيانات الأصلية. */
-export function viewDB(ctx: Ctx, db: DB = readDB()): DB {
-  return { ...db, items: db.items.map((i) => localizeItem(i, ctx)), shops: db.shops.map((s) => (s.id === DEMO_SHOP ? sampleShop(ctx) : s)) };
+/**
+ * البيانات بلغة الزائر وعملة بلده. للقراءة بس: الحفظ دايمًا من خلال update على البيانات الأصلية.
+ * منتجات المحلات اللي لسه متوافقش عليها مش موجودة هنا خالص، غير لصاحب المحل نفسه (ownShop).
+ */
+export function viewDB(ctx: Ctx, db: DB = readDB(), ownShop?: string): DB {
+  const live = new Set(db.shops.filter(shopLive).map((s) => s.id));
+  return { ...db, items: db.items.filter((i) => i.source !== "shop" || i.owner === ownShop || live.has(i.shop?.shopId ?? "")).map((i) => localizeItem(i, ctx)), shops: db.shops.map((s) => (s.id === DEMO_SHOP ? sampleShop(ctx) : s)) };
 }
 
 export const wardrobeOf = (db: DB, uid: string) => db.items.filter((i) => i.source === "wardrobe" && i.owner === uid);

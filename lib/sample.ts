@@ -7,6 +7,7 @@ import { DEFAULT_CTX, tr, type Ctx, type Text } from "./i18n";
 
 export const DEMO_USER = "user_demo";
 // كل الزوار بيشوفوا نفس الدولاب التجريبي، فمحدش يضيف فيه حاجة من عنده
+export const DEMO_SHOP_CLOSED: Text = { ar: "هذا محل تجريبي للمشاهدة فقط. سجّل محلك لتضيف منتجاتك.", en: "This sample shop is view only. Register your shop to add products.", eg: "ده محل تجريبي للمشاهدة بس. سجّل محلك عشان تضيف منتجاتك." };
 export const DEMO_CLOSED: Text = { ar: "هذا دولاب تجريبي يراه كل الزوار، لذلك لا يمكنك الإضافة إليه. أنشئ دولابك من صفحة اليوم.", en: "This sample wardrobe is shared by all visitors, so you can't add to it. Create your own from the Today page.", eg: "ده دولاب تجريبي بيشوفه كل الناس، فمينفعش تضيف فيه. اعمل دولابك من صفحة النهارده." };
 export const DEMO_SHOP = "shop_demo";
 
